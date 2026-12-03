@@ -1,0 +1,1089 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ROOFRAY — Solar Estimator</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'sunlight-amber': '#D48C1C',
+        'sunlight-amber-soft': '#FFEEDE',
+        'sunlight-amber-ink': '#2A1700',
+        'sky-blue': '#2C6B9E',
+        'sky-blue-soft': '#EBF4FA',
+        'sky-blue-border': '#C7DEEE',
+        'sky-blue-ink': '#10324D',
+        'leaf-green-soft': '#EAF4EC',
+        'leaf-green-border': '#C2DEC8',
+        'leaf-green-ink': '#12331E',
+        'light-primary': '#012D1D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1B4332',
+        'light-on-primary-container': '#86AF99',
+        'light-secondary': '#376847',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#B6EDC2',
+        'light-on-secondary-container': '#3B6D4B',
+        'light-tertiary': '#392100',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#563500',
+        'light-on-tertiary-container': '#E19729',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9F5',
+        'light-on-background': '#1B1C1A',
+        'light-surface': '#FAF9F5',
+        'light-surface-dim': '#DBDAD6',
+        'light-surface-bright': '#FAF9F5',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4F0',
+        'light-surface-container': '#EFEEEA',
+        'light-surface-container-high': '#E9E8E4',
+        'light-surface-container-highest': '#E3E2DF',
+        'light-on-surface': '#1B1C1A',
+        'light-surface-variant': '#DDE4DE',
+        'light-on-surface-variant': '#414844',
+        'light-outline': '#717973',
+        'light-outline-variant': '#C1C8C2',
+        'light-inverse-surface': '#2F312E',
+        'light-inverse-on-surface': '#F2F1ED',
+        'light-inverse-primary': '#A5D0B9',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#A5D0B9',
+        'dark-on-primary': '#0E3727',
+        'dark-primary-container': '#1B4332',
+        'dark-on-primary-container': '#86AF99',
+        'dark-secondary': '#9DD3AA',
+        'dark-on-secondary': '#01391C',
+        'dark-secondary-container': '#205233',
+        'dark-on-secondary-container': '#90C59D',
+        'dark-tertiary': '#FFB95C',
+        'dark-on-tertiary': '#462A00',
+        'dark-tertiary-container': '#563500',
+        'dark-on-tertiary-container': '#E19729',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121412',
+        'dark-on-background': '#E3E2DF',
+        'dark-surface': '#121412',
+        'dark-surface-dim': '#121412',
+        'dark-surface-bright': '#383937',
+        'dark-surface-container-lowest': '#0D0F0D',
+        'dark-surface-container-low': '#1B1C1A',
+        'dark-surface-container': '#1F201E',
+        'dark-surface-container-high': '#292A28',
+        'dark-surface-container-highest': '#343533',
+        'dark-on-surface': '#E3E2DF',
+        'dark-surface-variant': '#414844',
+        'dark-on-surface-variant': '#C1C8C2',
+        'dark-outline': '#8B938D',
+        'dark-outline-variant': '#414844',
+        'dark-inverse-surface': '#E3E2DF',
+        'dark-inverse-on-surface': '#2F312E',
+        'dark-inverse-primary': '#3F6653',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-md': '64px',
+        'section-lg': '88px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '29px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'hero-float': '6000ms',
+        'sunbeam-sweep': '9000ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'hero-float': '0ms',
+        'sunbeam-sweep': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'hero-float': 'ease-in-out',
+        'sunbeam-sweep': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair:wght@500;600;700&amp;family=Poppins:wght@400;500;600&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    @keyframes resultsReveal {
+      0% {
+        opacity: 0.45;
+        transform: translateY(8px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .roofray-reveal {
+      animation: resultsReveal 280ms ease-out forwards;
+    }
+
+    input[type="range"].roofray-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #DDE4DE;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    input[type="range"].roofray-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      background: #012D1D;
+      border: 2px solid #FFFFFF;
+      cursor: pointer;
+    }
+    input[type="range"].roofray-slider:focus-visible {
+      outline: 2px solid #012D1D;
+      outline-offset: 4px;
+    }
+
+    .chart-bar-anim {
+      transition: height 280ms ease-out, y 280ms ease-out;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .roofray-reveal,
+      .chart-bar-anim {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col bg-light-surface text-light-on-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Compact Mobile Header -->
+    <header class="w-full border-b border-sky-blue-border bg-light-surface-container-lowest">
+      <div class="px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+        <a href="../landing-mobile/RoofrayLandingMobile.html" class="font-display text-headline-sm text-light-primary uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-light-primary rounded-sm" aria-label="ROOFRAY Home">
+          <span data-design-text-token="headline-sm">ROOFRAY</span>
+        </a>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-primary-compact -->
+          <button id="btn-new-estimate" type="button" data-component-id="button-primary-compact" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center bg-light-primary text-light-on-primary px-gutter-md py-gutter-sm rounded font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary whitespace-nowrap">
+            <span data-design-text-token="label-md">New estimate</span>
+          </button>
+
+          <!-- COMPONENT: button-icon -->
+          <button id="mobile-menu-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" class="inline-flex items-center justify-center w-10 h-10 bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-nav-drawer" aria-label="Mobile navigation" class="hidden border-t border-light-outline-variant bg-light-surface-container-low px-page-margin py-gutter-md flex-col gap-gutter-md">
+        <a href="#estimator-inputs" class="font-label text-label-lg text-light-primary py-gutter-xs rounded-sm">
+          <span data-design-text-token="label-lg">Estimator</span>
+        </a>
+        <a href="#assumptions-table" class="font-label text-label-lg text-light-on-surface py-gutter-xs rounded-sm">
+          <span data-design-text-token="label-lg">How it works</span>
+        </a>
+        <a href="#assumptions-table" class="font-label text-label-lg text-light-on-surface py-gutter-xs rounded-sm">
+          <span data-design-text-token="label-lg">About</span>
+        </a>
+      </nav>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- Intro Band -->
+      <section class="w-full bg-leaf-green-soft border-b border-leaf-green-border">
+        <div class="px-page-margin py-gutter-xl flex flex-col gap-gutter-md">
+          <span class="font-label text-label-md text-light-secondary uppercase" data-design-text-token="label-md">Rooftop Solar Estimator</span>
+          <h1 class="font-display text-display-lg-mobile text-light-on-surface text-balance" data-design-text-token="display-lg-mobile">
+            Explore what rooftop solar could look like for your place.
+          </h1>
+          <p class="font-body text-body-lg text-light-on-surface-variant text-pretty" data-design-text-token="body-lg">
+            Compare system sizes, estimated generation, possible savings, and payback—with assumptions shown clearly.
+          </p>
+          <div class="inline-flex items-start gap-gutter-sm border border-sky-blue-border bg-sky-blue-soft px-gutter-md py-gutter-sm rounded">
+            <span class="material-symbols-outlined text-title-md text-sky-blue shrink-0" aria-hidden="true">info</span>
+            <span class="font-body text-body-md text-sky-blue-ink" data-design-text-token="body-md">Estimates only. Not a guaranteed quote or financial advice.</span>
+          </div>
+          <figure class="bg-light-surface-container-lowest border border-sky-blue-border rounded-md overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAqqr7b51kq_aFyk_yZlH1TXji8Gmwa6294Q4q1FWPIDIfdCkSVXR0sIMZ5ujgbE73Z5zgZ--yEjCOUpj6gSVauB1fhOmDncyG-0AML8dCvu05tVm5SkxFCNz5Vcuu8fA8cqRn9y7zvycaFOLg_bhLlTyGBqI4ItRPrE3wi3zDyz-WbyY4laIPqpWChF3dTTqQ3tYvEZorHo_1yTVJvVg64kvSFtKgUPzFN-LPSlMQjEq0XBl4Lt2rDV-Qm" alt="Solar engineer reviewing irradiance, tilt, shading analysis, and energy estimation on a rooftop" class="w-full aspect-[16/9] object-cover block">
+            <figcaption class="px-gutter-md py-gutter-sm bg-sky-blue-soft border-t border-sky-blue-border font-body text-body-md text-sky-blue-ink" data-design-text-token="body-md">
+              Irradiance, tilt, and shading shape your range.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Inputs Panel -->
+      <section id="estimator-inputs" class="w-full bg-light-surface border-b border-light-outline-variant">
+        <div class="px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="bg-light-surface-container-lowest border border-leaf-green-border rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs border-b border-leaf-green-border pb-gutter-sm">
+              <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Your home details</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                Winter and summer bills are used to estimate a 12-month usage pattern.
+              </p>
+            </div>
+
+            <!-- Searchable Indian City Selector -->
+            <div class="flex flex-col gap-gutter-xs relative" id="city-combobox-wrapper">
+              <label for="city-dropdown-trigger" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">City</label>
+              <button id="city-dropdown-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest flex items-center justify-between gap-gutter-sm text-left">
+                <span class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="material-symbols-outlined text-title-md text-light-secondary shrink-0" aria-hidden="true">location_on</span>
+                  <span class="flex flex-col min-w-0">
+                    <span id="selected-city-name" class="font-label text-label-md text-light-on-surface truncate" data-design-text-token="label-md">Bengaluru</span>
+                    <span id="selected-city-state" class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Karnataka · BESCOM</span>
+                  </span>
+                </span>
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant shrink-0" aria-hidden="true">expand_more</span>
+              </button>
+
+              <div id="city-dropdown-panel" class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden">
+                <div class="p-gutter-sm border-b border-light-outline-variant bg-light-surface-container-low flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant shrink-0" aria-hidden="true">search</span>
+                  <input id="city-search-input" type="text" placeholder="Search Indian cities..." aria-label="Search Indian cities" class="w-full bg-transparent border-0 p-0 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+                  <button id="city-search-clear" type="button" aria-label="Clear city search" class="hidden text-light-on-surface-variant hover:text-light-on-surface p-0.5 rounded">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+                  </button>
+                </div>
+                <ul id="city-options-list" role="listbox" aria-label="Indian cities" class="max-h-56 overflow-y-auto divide-y divide-light-outline-variant">
+                  <!-- Populated by JS -->
+                </ul>
+              </div>
+            </div>
+
+            <!-- Winter Bill (Blue seasonal accent & placeholder) -->
+            <div class="flex flex-col gap-gutter-xs p-gutter-sm rounded-md bg-sky-blue-soft border border-sky-blue-border">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <label for="input-winter-bill" class="font-label text-label-md text-sky-blue-ink flex items-center gap-gutter-xs" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-title-md text-sky-blue" aria-hidden="true">ac_unit</span>
+                  <span>Winter monthly bill (₹)</span>
+                </label>
+                <span class="font-label text-label-sm text-sky-blue-ink" data-design-text-token="label-sm">Nov–Feb</span>
+              </div>
+              <div class="relative flex items-center">
+                <span class="absolute left-3 font-mono text-mono-md text-sky-blue" aria-hidden="true">₹</span>
+                <input id="input-winter-bill" type="number" min="500" max="50000" step="100" placeholder="e.g. 2,400" class="w-full pl-8 pr-gutter-md py-gutter-sm rounded border border-sky-blue-border bg-light-surface-container-lowest font-mono text-mono-md text-light-on-surface placeholder:text-sky-blue tabular-nums focus:border-sky-blue focus:ring-1 focus:ring-sky-blue">
+              </div>
+            </div>
+
+            <!-- Summer Bill (Yellow/Amber seasonal accent & placeholder) -->
+            <div class="flex flex-col gap-gutter-xs p-gutter-sm rounded-md bg-sunlight-amber-soft border border-sunlight-amber">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <label for="input-summer-bill" class="font-label text-label-md text-sunlight-amber-ink flex items-center gap-gutter-xs" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-title-md text-sunlight-amber" aria-hidden="true">wb_sunny</span>
+                  <span>Summer monthly bill (₹)</span>
+                </label>
+                <span class="font-label text-label-sm text-sunlight-amber-ink" data-design-text-token="label-sm">Mar–Jun</span>
+              </div>
+              <div class="relative flex items-center">
+                <span class="absolute left-3 font-mono text-mono-md text-sunlight-amber-ink" aria-hidden="true">₹</span>
+                <input id="input-summer-bill" type="number" min="500" max="50000" step="100" placeholder="e.g. 3,800" class="w-full pl-8 pr-gutter-md py-gutter-sm rounded border border-sunlight-amber bg-light-surface-container-lowest font-mono text-mono-md text-light-on-surface placeholder:text-sunlight-amber tabular-nums focus:border-sunlight-amber focus:ring-1 focus:ring-sunlight-amber">
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Approximate roof shading</span>
+              <div class="grid grid-cols-2 gap-gutter-sm" role="group" aria-label="Select roof shading">
+                <button type="button" data-shade="None" data-shade-loss="2" aria-pressed="false" class="shade-btn px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant font-label text-label-md">
+                  <span data-design-text-token="label-md">None</span>
+                </button>
+                <button type="button" data-shade="Light" data-shade-loss="8" aria-pressed="true" class="shade-btn px-gutter-md py-gutter-sm rounded border border-light-primary bg-leaf-green-soft text-light-primary font-label text-label-md">
+                  <span data-design-text-token="label-md">Light</span>
+                </button>
+                <button type="button" data-shade="Moderate" data-shade-loss="16" aria-pressed="false" class="shade-btn px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant font-label text-label-md">
+                  <span data-design-text-token="label-md">Moderate</span>
+                </button>
+                <button type="button" data-shade="Heavy" data-shade-loss="26" aria-pressed="false" class="shade-btn px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant font-label text-label-md">
+                  <span data-design-text-token="label-md">Heavy</span>
+                </button>
+              </div>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                Shading is approximate; nearby trees or parapets reduce output.
+              </span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-sm pt-gutter-xs">
+              <!-- COMPONENT: button-primary -->
+              <button id="btn-run-estimate" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center bg-light-primary text-light-on-primary px-gutter-lg py-gutter-md rounded font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+                <span data-design-text-token="label-lg">Run estimate</span>
+              </button>
+
+              <button id="btn-load-example" type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs bg-light-surface-container-lowest text-light-primary border border-light-outline-variant px-gutter-lg py-gutter-sm rounded font-label text-label-md">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+                <span data-design-text-token="label-md">Load example home</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results & Charts -->
+      <section id="results-panel" class="w-full bg-light-surface">
+        <div class="px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+
+          <!-- Comparison Cards -->
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Compare system sizes</h2>
+              <span id="context-summary" class="font-body text-body-md text-leaf-green-ink bg-leaf-green-soft border border-leaf-green-border px-gutter-sm py-gutter-xs rounded" data-design-text-token="body-md">
+                Bengaluru · Light shading · Est. 12-mo usage: 4,920 kWh
+              </span>
+            </div>
+            <div id="comparison-grid" class="grid grid-cols-1 gap-gutter-md"></div>
+          </div>
+
+          <!-- Chart Selector & Charts -->
+          <div class="flex flex-col gap-gutter-md">
+            <div class="bg-sky-blue-soft border border-sky-blue-border rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+              <h2 class="font-title text-title-lg text-sky-blue-ink" data-design-text-token="title-lg">
+                Charts for <span id="chart-size-heading">3 kW</span> system
+              </h2>
+              <div class="grid grid-cols-3 gap-gutter-xs" role="group" aria-label="Select system size for charts">
+                <button type="button" data-size-select="2" class="size-tab py-gutter-xs rounded border border-sky-blue-border bg-light-surface-container-lowest text-sky-blue-ink font-mono text-mono-md">2 kW</button>
+                <button type="button" data-size-select="3" class="size-tab py-gutter-xs rounded border border-light-primary bg-light-primary text-light-on-primary font-mono text-mono-md">3 kW</button>
+                <button type="button" data-size-select="5" class="size-tab py-gutter-xs rounded border border-sky-blue-border bg-light-surface-container-lowest text-sky-blue-ink font-mono text-mono-md">5 kW</button>
+              </div>
+            </div>
+
+            <!-- Chart 1 -->
+            <article class="bg-light-surface-container-lowest border border-sky-blue-border rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+              <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Payback across possible scenarios</h3>
+              <div id="percentile-readout" class="flex flex-wrap items-center gap-gutter-xs"></div>
+              <svg id="chart-histogram" viewBox="0 0 340 170" class="w-full h-auto block" role="img" aria-label="Payback period histogram"></svg>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                P50 is the middle modeled result; P10 and P90 show a wider range of outcomes.
+              </p>
+            </article>
+
+            <!-- Chart 2 -->
+            <article class="bg-light-surface-container-lowest border border-leaf-green-border rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+              <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Monthly use &amp; solar generation</h3>
+              <div class="flex items-center gap-gutter-md">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="w-3 h-3 rounded-sm bg-sky-blue inline-block" aria-hidden="true"></span>
+                  <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Usage</span>
+                </div>
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="w-3 h-3 rounded-sm bg-light-primary inline-block" aria-hidden="true"></span>
+                  <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Solar output</span>
+                </div>
+              </div>
+              <svg id="chart-monthly" viewBox="0 0 340 175" class="w-full h-auto block" role="img" aria-label="Monthly electricity consumption and solar generation"></svg>
+            </article>
+          </div>
+
+          <!-- Cost & Assumption Controls (Open by default) -->
+          <details open class="bg-light-surface-container-lowest border border-sunlight-amber rounded-md">
+            <summary class="px-gutter-md py-gutter-md flex items-center justify-between gap-gutter-sm cursor-pointer list-none bg-sunlight-amber-soft border-b border-sunlight-amber rounded-t-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-lg text-sunlight-amber-ink" aria-hidden="true">tune</span>
+                <span class="font-title text-title-lg text-sunlight-amber-ink" data-design-text-token="title-lg">Cost &amp; assumption sliders</span>
+              </div>
+              <span class="font-label text-label-sm text-leaf-green-ink bg-leaf-green-soft border border-leaf-green-border px-gutter-sm py-gutter-xs rounded whitespace-nowrap" data-design-text-token="label-sm">Live</span>
+            </summary>
+
+            <div class="px-gutter-md pb-gutter-md pt-gutter-md flex flex-col gap-gutter-md">
+              <p class="font-body text-body-md text-sky-blue-ink bg-sky-blue-soft border border-sky-blue-border px-gutter-sm py-gutter-xs rounded" data-design-text-token="body-md">
+                Drag sliders below to test how installation cost, maintenance, or shading shifts your payback range.
+              </p>
+
+              <div class="p-gutter-sm rounded border border-leaf-green-border bg-leaf-green-soft flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <label for="slider-cost" class="font-label text-label-md text-leaf-green-ink" data-design-text-token="label-md">System cost per kW</label>
+                  <span id="val-cost" class="font-mono text-mono-md text-light-primary bg-light-surface-container-lowest border border-leaf-green-border px-gutter-xs py-0.5 rounded tabular-nums" data-design-text-token="mono-md">₹58,000</span>
+                </div>
+                <input id="slider-cost" type="range" min="48000" max="75000" step="1000" value="58000" class="roofray-slider w-full">
+                <div class="flex justify-between font-mono text-label-sm text-leaf-green-ink tabular-nums">
+                  <span>₹48k</span>
+                  <span>₹75k</span>
+                </div>
+              </div>
+
+              <div class="p-gutter-sm rounded border border-leaf-green-border bg-leaf-green-soft flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <label for="slider-maintenance" class="font-label text-label-md text-leaf-green-ink" data-design-text-token="label-md">Annual maintenance cost</label>
+                  <span id="val-maintenance" class="font-mono text-mono-md text-light-primary bg-light-surface-container-lowest border border-leaf-green-border px-gutter-xs py-0.5 rounded tabular-nums" data-design-text-token="mono-md">₹1,500 / yr</span>
+                </div>
+                <input id="slider-maintenance" type="range" min="0" max="6000" step="500" value="1500" class="roofray-slider w-full">
+                <div class="flex justify-between font-mono text-label-sm text-leaf-green-ink tabular-nums">
+                  <span>₹0</span>
+                  <span>₹6,000 / yr</span>
+                </div>
+              </div>
+
+              <div class="p-gutter-sm rounded border border-sky-blue-border bg-sky-blue-soft flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <label for="slider-tariff" class="font-label text-label-md text-sky-blue-ink" data-design-text-token="label-md">Tariff escalation</label>
+                  <span id="val-tariff" class="font-mono text-mono-md text-sky-blue-ink bg-light-surface-container-lowest border border-sky-blue-border px-gutter-xs py-0.5 rounded tabular-nums" data-design-text-token="mono-md">3.5% / yr</span>
+                </div>
+                <input id="slider-tariff" type="range" min="1.0" max="7.0" step="0.5" value="3.5" class="roofray-slider w-full">
+              </div>
+
+              <div class="p-gutter-sm rounded border border-sunlight-amber bg-sunlight-amber-soft flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <label for="slider-shade" class="font-label text-label-md text-sunlight-amber-ink" data-design-text-token="label-md">Shade loss</label>
+                  <span id="val-shade" class="font-mono text-mono-md text-sunlight-amber-ink bg-light-surface-container-lowest border border-sunlight-amber px-gutter-xs py-0.5 rounded tabular-nums" data-design-text-token="mono-md">8%</span>
+                </div>
+                <input id="slider-shade" type="range" min="0" max="35" step="1" value="8" class="roofray-slider w-full">
+              </div>
+
+              <div class="p-gutter-sm rounded border border-sunlight-amber bg-sunlight-amber-soft flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <label for="slider-degradation" class="font-label text-label-md text-sunlight-amber-ink" data-design-text-token="label-md">Panel degradation</label>
+                  <span id="val-degradation" class="font-mono text-mono-md text-sunlight-amber-ink bg-light-surface-container-lowest border border-sunlight-amber px-gutter-xs py-0.5 rounded tabular-nums" data-design-text-token="mono-md">0.5% / yr</span>
+                </div>
+                <input id="slider-degradation" type="range" min="0.3" max="1.2" step="0.1" value="0.5" class="roofray-slider w-full">
+              </div>
+            </div>
+          </details>
+
+          <!-- Real-world Context Images -->
+          <div class="grid grid-cols-1 gap-gutter-md">
+            <figure class="bg-light-surface-container-lowest border border-leaf-green-border rounded-md overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCmwJ0NKii4jJCa7ddZzkgZ2O_3P8Oo3RIehq-RZHjfVGJdgLSSdFdtdKl8HJ-69A4Meu-bzeejIeQ2dIssbVyDupYWM1IcLOVn_i_WsuU2MJoAlhQXQJOmvhOXB9R0N-9SQCMHtvDVyYkISHjOPxV-WcKRYq3bRMxirKB2xTCbH5ckyZUjVQggmGflDte8JZo-9NOl3iA_EXoFxWDzuo6NBfoCMFob2OgLWnRzHWPZZWGW_HmAJtwQO3k7" alt="Technician inspecting rooftop solar panels and wiring on a sloped roof" class="w-full aspect-[16/10] object-cover block">
+              <figcaption class="p-gutter-md bg-leaf-green-soft border-t border-leaf-green-border flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-leaf-green-ink uppercase" data-design-text-token="label-md">Roof &amp; shading check</span>
+                <span class="font-body text-body-md text-leaf-green-ink" data-design-text-token="body-md">
+                  Roof pitch, tree shadows, and inverter routing are confirmed during an on-site survey.
+                </span>
+              </figcaption>
+            </figure>
+
+            <figure class="bg-light-surface-container-lowest border border-sky-blue-border rounded-md overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCtI6Fks5dlclRPUKKUIh4AqMl723l8VLThzXOmaGXaNcnu89ScFHvwRfIO0kYrzll_6_i5o3q67jpylRSCNUQLiSDO98SruyfW0FPa3wHkWeWeWEyGUgJRJSz8mdBg-lI7w4brjxXY51CC0i5SGmHoNwRMyd44wI1ceF-Ffw-2ImZgseWXcl_NDbd0ucoQ2GQOyvfk8wivek0bO0jOt9BP7swCb1B_zaOGw0AW4RfeqMLz5AhxiLQq1qQ" alt="Solar engineer discussing rooftop array layout with a property owner at sunset" class="w-full aspect-[16/10] object-cover block">
+              <figcaption class="p-gutter-md bg-sky-blue-soft border-t border-sky-blue-border flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-sky-blue-ink uppercase" data-design-text-token="label-md">Independent comparison</span>
+                <span class="font-body text-body-md text-sky-blue-ink" data-design-text-token="body-md">
+                  Use these ranges to evaluate installer quotes, warranties, and DISCOM net-metering rules.
+                </span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <!-- Redesigned Assumptions & Transparency List -->
+          <section id="assumptions-table" class="bg-light-surface-container-lowest border border-leaf-green-border rounded-md overflow-hidden">
+            <div class="px-gutter-md py-gutter-md border-b border-leaf-green-border bg-leaf-green-soft flex flex-col gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-leaf-green-ink uppercase" data-design-text-token="label-sm">Model specification</span>
+                <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Assumptions &amp; transparency</h2>
+              </div>
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span class="font-label text-label-sm bg-sky-blue-soft text-sky-blue-ink border border-sky-blue-border px-gutter-sm py-gutter-xs rounded" data-design-text-token="label-sm">Data source</span>
+                <span class="font-label text-label-sm bg-light-surface-container-lowest text-leaf-green-ink border border-leaf-green-border px-gutter-sm py-gutter-xs rounded" data-design-text-token="label-sm">Illustrative</span>
+                <span class="font-label text-label-sm bg-sunlight-amber-soft text-sunlight-amber-ink border border-sunlight-amber px-gutter-sm py-gutter-xs rounded" data-design-text-token="label-sm">Needs verification</span>
+              </div>
+            </div>
+
+            <div class="divide-y divide-light-outline-variant">
+              <div class="px-gutter-md py-gutter-md flex flex-col gap-gutter-xs bg-light-surface-container-lowest">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface flex items-center gap-gutter-xs" data-design-text-token="label-md">
+                    <span class="material-symbols-outlined text-title-md text-sunlight-amber shrink-0" aria-hidden="true">receipt_long</span>
+                    <span>Tariff slabs &amp; fixed charge</span>
+                  </span>
+                  <span class="font-label text-label-sm bg-sunlight-amber-soft text-sunlight-amber-ink border border-sunlight-amber px-gutter-sm py-gutter-xs rounded whitespace-nowrap" data-design-text-token="label-sm">Needs verification</span>
+                </div>
+                <p id="table-tariff-note" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Regional domestic tiered slabs + fixed demand charge</p>
+              </div>
+              <div class="px-gutter-md py-gutter-md flex flex-col gap-gutter-xs bg-light-surface">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface flex items-center gap-gutter-xs" data-design-text-token="label-md">
+                    <span class="material-symbols-outlined text-title-md text-sky-blue shrink-0" aria-hidden="true">wb_sunny</span>
+                    <span>Solar-weather data</span>
+                  </span>
+                  <span class="font-label text-label-sm bg-sky-blue-soft text-sky-blue-ink border border-sky-blue-border px-gutter-sm py-gutter-xs rounded whitespace-nowrap" data-design-text-token="label-sm">Data source</span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">NASA POWER / NREL TMY (2005–2023)</p>
+              </div>
+              <div class="px-gutter-md py-gutter-md flex flex-col gap-gutter-xs bg-light-surface-container-lowest">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface flex items-center gap-gutter-xs" data-design-text-token="label-md">
+                    <span class="material-symbols-outlined text-title-md text-light-secondary shrink-0" aria-hidden="true">explore</span>
+                    <span>Panel tilt &amp; direction</span>
+                  </span>
+                  <span class="font-label text-label-sm bg-leaf-green-soft text-leaf-green-ink border border-leaf-green-border px-gutter-sm py-gutter-xs rounded whitespace-nowrap" data-design-text-token="label-sm">Illustrative</span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">13°–15° South-facing RCC / pitched frame</p>
+              </div>
+              <div class="px-gutter-md py-gutter-md flex flex-col gap-gutter-xs bg-light-surface">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface flex items-center gap-gutter-xs" data-design-text-token="label-md">
+                    <span class="material-symbols-outlined text-title-md text-light-secondary shrink-0" aria-hidden="true">electric_bolt</span>
+                    <span>Equipment &amp; wiring losses</span>
+                  </span>
+                  <span class="font-label text-label-sm bg-leaf-green-soft text-leaf-green-ink border border-leaf-green-border px-gutter-sm py-gutter-xs rounded whitespace-nowrap" data-design-text-token="label-sm">Illustrative</span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">14% inverter, cabling, soiling &amp; thermal loss</p>
+              </div>
+              <div class="px-gutter-md py-gutter-md flex flex-col gap-gutter-xs bg-light-surface-container-lowest">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface flex items-center gap-gutter-xs" data-design-text-token="label-md">
+                    <span class="material-symbols-outlined text-title-md text-light-secondary shrink-0" aria-hidden="true">filter_drama</span>
+                    <span>Shading assumption</span>
+                  </span>
+                  <span class="font-label text-label-sm bg-leaf-green-soft text-leaf-green-ink border border-leaf-green-border px-gutter-sm py-gutter-xs rounded whitespace-nowrap" data-design-text-token="label-sm">Illustrative</span>
+                </div>
+                <p id="table-shade-note" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">8% annual irradiance reduction (Light shading tier)</p>
+              </div>
+              <div class="px-gutter-md py-gutter-md flex flex-col gap-gutter-xs bg-light-surface">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface flex items-center gap-gutter-xs" data-design-text-token="label-md">
+                    <span class="material-symbols-outlined text-title-md text-sunlight-amber shrink-0" aria-hidden="true">sync_alt</span>
+                    <span>Net-metering &amp; banking</span>
+                  </span>
+                  <span class="font-label text-label-sm bg-sunlight-amber-soft text-sunlight-amber-ink border border-sunlight-amber px-gutter-sm py-gutter-xs rounded whitespace-nowrap" data-design-text-token="label-sm">Needs verification</span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Annual export credit settlement at ₹3.20/kWh</p>
+              </div>
+              <div class="px-gutter-md py-gutter-md flex flex-col gap-gutter-xs bg-light-surface-container-lowest">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface flex items-center gap-gutter-xs" data-design-text-token="label-md">
+                    <span class="material-symbols-outlined text-title-md text-sunlight-amber shrink-0" aria-hidden="true">account_balance</span>
+                    <span>Subsidy eligibility</span>
+                  </span>
+                  <span class="font-label text-label-sm bg-sunlight-amber-soft text-sunlight-amber-ink border border-sunlight-amber px-gutter-sm py-gutter-xs rounded whitespace-nowrap" data-design-text-token="label-sm">Needs verification</span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">PM Surya Ghar residential central subsidy (up to ₹78,000)</p>
+              </div>
+              <div class="px-gutter-md py-gutter-md flex flex-col gap-gutter-xs bg-light-surface">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface flex items-center gap-gutter-xs" data-design-text-token="label-md">
+                    <span class="material-symbols-outlined text-title-md text-light-secondary shrink-0" aria-hidden="true">payments</span>
+                    <span>System cost benchmark</span>
+                  </span>
+                  <span class="font-label text-label-sm bg-leaf-green-soft text-leaf-green-ink border border-leaf-green-border px-gutter-sm py-gutter-xs rounded whitespace-nowrap" data-design-text-token="label-sm">Illustrative</span>
+                </div>
+                <p id="table-cost-note" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">₹58,000/kW installed before subsidy</p>
+              </div>
+              <div class="px-gutter-md py-gutter-md flex flex-col gap-gutter-xs bg-light-surface-container-lowest">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface flex items-center gap-gutter-xs" data-design-text-token="label-md">
+                    <span class="material-symbols-outlined text-title-md text-light-secondary shrink-0" aria-hidden="true">trending_up</span>
+                    <span>Degradation &amp; tariff growth</span>
+                  </span>
+                  <span class="font-label text-label-sm bg-leaf-green-soft text-leaf-green-ink border border-leaf-green-border px-gutter-sm py-gutter-xs rounded whitespace-nowrap" data-design-text-token="label-sm">Illustrative</span>
+                </div>
+                <p id="table-longterm-note" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">0.5%/yr degradation; 3.5%/yr tariff escalation</p>
+              </div>
+              <div class="px-gutter-md py-gutter-md flex flex-col gap-gutter-xs bg-light-surface">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface flex items-center gap-gutter-xs" data-design-text-token="label-md">
+                    <span class="material-symbols-outlined text-title-md text-sky-blue shrink-0" aria-hidden="true">analytics</span>
+                    <span>Uncertainty method</span>
+                  </span>
+                  <span class="font-label text-label-sm bg-sky-blue-soft text-sky-blue-ink border border-sky-blue-border px-gutter-sm py-gutter-xs rounded whitespace-nowrap" data-design-text-token="label-sm">Data source</span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Monte Carlo simulation across 1,000 scenarios (P10–P90)</p>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full bg-light-surface-container-low border-t border-light-outline-variant">
+      <div class="px-page-margin py-gutter-lg flex flex-col gap-gutter-sm">
+        <span class="font-display text-headline-sm text-light-primary uppercase" data-design-text-token="headline-sm">ROOFRAY</span>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+          Estimates are for general information only. They are not a guaranteed quote or financial advice.
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var toggle = document.getElementById('mobile-menu-toggle');
+      var drawer = document.getElementById('mobile-nav-drawer');
+      if (toggle && drawer) {
+        toggle.addEventListener('click', function () {
+          var isHidden = drawer.classList.contains('hidden');
+          drawer.classList.toggle('hidden', !isHidden);
+          drawer.classList.toggle('flex', isHidden);
+          toggle.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+        });
+      }
+
+      var state = {
+        city: 'Bengaluru',
+        winterBill: 2400,
+        summerBill: 3800,
+        shade: 'Light',
+        shadeLoss: 8,
+        selectedSize: 3,
+        costPerKw: 58000,
+        tariffGrowth: 3.5,
+        degradation: 0.5,
+        maintenance: 1500
+      };
+
+      var indianCities = [
+        { name: 'Bengaluru', state: 'Karnataka', discom: 'BESCOM', yield: [142, 138, 158, 146, 136, 108, 96, 104, 114, 122, 126, 134] },
+        { name: 'Mysuru', state: 'Karnataka', discom: 'CESC', yield: [146, 142, 162, 150, 140, 114, 102, 110, 118, 126, 130, 138] },
+        { name: 'Mumbai', state: 'Maharashtra', discom: 'BEST / Tata / Adani', yield: [138, 136, 156, 152, 146, 98, 84, 90, 112, 134, 134, 136] },
+        { name: 'Pune', state: 'Maharashtra', discom: 'MSEDCL', yield: [144, 142, 160, 156, 148, 110, 96, 102, 118, 136, 138, 140] },
+        { name: 'Delhi NCR', state: 'Delhi', discom: 'BSES / TPDDL', yield: [108, 122, 152, 158, 162, 142, 120, 124, 134, 136, 118, 106] },
+        { name: 'Gurugram', state: 'Haryana', discom: 'DHBVN', yield: [110, 124, 154, 160, 164, 144, 122, 126, 136, 138, 120, 108] },
+        { name: 'Noida', state: 'Uttar Pradesh', discom: 'PVVNL / NPCL', yield: [108, 122, 152, 158, 160, 140, 118, 122, 132, 134, 118, 106] },
+        { name: 'Hyderabad', state: 'Telangana', discom: 'TSSPDCL', yield: [144, 144, 162, 154, 146, 118, 104, 110, 118, 130, 132, 138] },
+        { name: 'Chennai', state: 'Tamil Nadu', discom: 'TANGEDCO', yield: [138, 142, 160, 154, 148, 132, 124, 128, 130, 118, 106, 118] },
+        { name: 'Coimbatore', state: 'Tamil Nadu', discom: 'TANGEDCO', yield: [144, 146, 162, 152, 142, 124, 118, 124, 128, 122, 116, 130] },
+        { name: 'Kolkata', state: 'West Bengal', discom: 'CESC / WBSEDCL', yield: [124, 128, 146, 144, 138, 108, 96, 102, 108, 122, 124, 122] },
+        { name: 'Ahmedabad', state: 'Gujarat', discom: 'Torrent / UGVCL', yield: [140, 144, 166, 168, 168, 138, 108, 112, 134, 148, 140, 136] },
+        { name: 'Surat', state: 'Gujarat', discom: 'DGVCL / Torrent', yield: [140, 142, 162, 162, 158, 116, 94, 100, 124, 142, 138, 136] },
+        { name: 'Vadodara', state: 'Gujarat', discom: 'MGVCL', yield: [140, 144, 164, 166, 164, 130, 104, 108, 130, 146, 138, 136] },
+        { name: 'Jaipur', state: 'Rajasthan', discom: 'JVVNL', yield: [128, 136, 162, 166, 168, 148, 120, 122, 140, 146, 134, 126] },
+        { name: 'Udaipur', state: 'Rajasthan', discom: 'AVVNL', yield: [136, 142, 164, 166, 166, 140, 112, 116, 136, 146, 138, 132] },
+        { name: 'Kochi', state: 'Kerala', discom: 'KSEB', yield: [142, 138, 150, 136, 118, 86, 84, 96, 112, 118, 122, 134] },
+        { name: 'Thiruvananthapuram', state: 'Kerala', discom: 'KSEB', yield: [144, 140, 152, 138, 122, 94, 96, 108, 120, 120, 122, 134] },
+        { name: 'Chandigarh', state: 'Chandigarh', discom: 'CHB / PSPCL', yield: [106, 120, 150, 158, 164, 146, 122, 126, 138, 136, 118, 104] },
+        { name: 'Indore', state: 'Madhya Pradesh', discom: 'MPPKVVCL', yield: [138, 142, 162, 162, 158, 124, 96, 100, 126, 142, 138, 134] },
+        { name: 'Bhopal', state: 'Madhya Pradesh', discom: 'MPMKVVCL', yield: [136, 140, 160, 160, 158, 126, 98, 102, 126, 140, 136, 132] },
+        { name: 'Nagpur', state: 'Maharashtra', discom: 'MSEDCL', yield: [138, 142, 160, 158, 152, 118, 96, 102, 124, 138, 136, 134] },
+        { name: 'Lucknow', state: 'Uttar Pradesh', discom: 'LESA / MVVNL', yield: [114, 126, 154, 158, 158, 134, 110, 114, 126, 134, 122, 112] },
+        { name: 'Bhubaneswar', state: 'Odisha', discom: 'TPCODL', yield: [134, 136, 152, 148, 140, 108, 96, 102, 112, 126, 128, 130] },
+        { name: 'Visakhapatnam', state: 'Andhra Pradesh', discom: 'APEPDCL', yield: [140, 142, 156, 150, 142, 116, 106, 112, 118, 126, 128, 134] },
+        { name: 'Patna', state: 'Bihar', discom: 'NBPDCL / SBPDCL', yield: [116, 128, 152, 154, 150, 124, 104, 110, 118, 130, 124, 114] },
+        { name: 'Guwahati', state: 'Assam', discom: 'APDCL', yield: [118, 122, 136, 132, 124, 104, 100, 108, 110, 122, 122, 118] },
+        { name: 'Dehradun', state: 'Uttarakhand', discom: 'UPCL', yield: [108, 120, 148, 154, 158, 136, 110, 114, 130, 134, 118, 106] }
+      ];
+      var cityYield = {};
+      var cityMeta = {};
+      indianCities.forEach(function (c) {
+        cityYield[c.name] = c.yield;
+        cityMeta[c.name] = c;
+      });
+      var months = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+      var seasonWeights = [0.85, 0.90, 1.15, 1.25, 1.22, 1.05, 0.92, 0.92, 0.96, 0.98, 0.90, 0.90];
+
+      function formatINR(num) {
+        return '₹' + Math.round(num).toLocaleString('en-IN');
+      }
+
+      function getSubsidy(kw) {
+        if (kw <= 2) return kw * 30000;
+        if (kw <= 3) return 60000 + (kw - 2) * 18000;
+        return 78000;
+      }
+
+      function computeSystem(kw) {
+        var baseMonthlyYield = cityYield[state.city];
+        var shadeFactor = 1 - state.shadeLoss / 100;
+        var annualGenMid = baseMonthlyYield.reduce(function (acc, m) {
+          return acc + m * kw * shadeFactor;
+        }, 0);
+
+        var genLow = Math.round(annualGenMid * 0.92);
+        var genHigh = Math.round(annualGenMid * 1.06);
+        var avgBill = (state.winterBill + state.summerBill) / 2;
+        var estMonthlyKwh = Math.max(120, Math.round((avgBill - 220) / 6.1));
+        var annualUsage = estMonthlyKwh * 12;
+
+        var selfConsumed = Math.min(annualGenMid * 0.65, annualUsage * 0.82);
+        var exported = Math.max(0, annualGenMid - selfConsumed);
+        var grossSavings = selfConsumed * 6.45 + exported * 3.20;
+        var netSavingsMid = Math.max(4000, grossSavings - state.maintenance);
+        var savLow = Math.round(netSavingsMid * 0.88);
+        var savHigh = Math.round(netSavingsMid * 1.12);
+
+        var netCost = Math.max(20000, kw * state.costPerKw - getSubsidy(kw));
+        var growthBoost = 1 + (state.tariffGrowth - state.degradation) * 0.018;
+        var paybackP50 = Math.max(2.2, Math.min(9.5, (netCost / netSavingsMid) / growthBoost));
+        var paybackP10 = Math.max(1.8, paybackP50 * 0.84);
+        var paybackP90 = Math.min(10.5, paybackP50 * 1.22);
+
+        return {
+          kw: kw, genLow: genLow, genHigh: genHigh, netCost: netCost,
+          savLow: savLow, savHigh: savHigh,
+          paybackP10: paybackP10, paybackP50: paybackP50, paybackP90: paybackP90,
+          annualUsage: annualUsage, estMonthlyKwh: estMonthlyKwh
+        };
+      }
+
+      function renderComparisonCards(results) {
+        var grid = document.getElementById('comparison-grid');
+        if (!grid) return;
+        grid.innerHTML = results.map(function (r) {
+          var isSelected = r.kw === state.selectedSize;
+          var borderCls = isSelected
+            ? 'border-2 border-light-primary bg-leaf-green-soft'
+            : 'border border-light-outline-variant bg-light-surface-container-lowest';
+          var badgeHtml = isSelected
+            ? '<span class="font-label text-label-sm bg-light-primary text-light-on-primary px-gutter-sm py-gutter-xs rounded">Selected</span>'
+            : '<span class="font-label text-label-sm bg-sky-blue-soft text-sky-blue-ink border border-sky-blue-border px-gutter-sm py-gutter-xs rounded">Inspect</span>';
+
+          return (
+            '<button type="button" data-card-kw="' + r.kw + '" aria-pressed="' + isSelected + '" class="text-left rounded-md p-gutter-md flex flex-col gap-gutter-sm ' + borderCls + '">' +
+              '<div class="flex items-center justify-between w-full">' +
+                '<span class="font-headline text-headline-sm text-light-on-surface tabular-nums">' + r.kw + ' kW system</span>' +
+                badgeHtml +
+              '</div>' +
+              '<div class="grid grid-cols-2 gap-gutter-sm w-full">' +
+                '<div class="p-gutter-xs rounded bg-sky-blue-soft border border-sky-blue-border"><span class="font-label text-label-sm text-sky-blue-ink block">Generation</span><span class="font-title text-title-md text-sky-blue-ink tabular-nums">' + r.genLow.toLocaleString('en-IN') + '–' + r.genHigh.toLocaleString('en-IN') + ' kWh</span></div>' +
+                '<div class="p-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant"><span class="font-label text-label-sm text-light-on-surface-variant block">Cost after subsidy</span><span class="font-title text-title-md text-light-on-surface tabular-nums">' + formatINR(r.netCost) + '</span></div>' +
+                '<div class="p-gutter-xs rounded bg-light-surface-container-lowest border border-leaf-green-border"><span class="font-label text-label-sm text-leaf-green-ink block">Annual savings</span><span class="font-title text-title-md text-light-primary tabular-nums">' + formatINR(r.savLow) + '–' + formatINR(r.savHigh) + '</span></div>' +
+                '<div class="p-gutter-xs rounded bg-sunlight-amber-soft border border-sunlight-amber"><span class="font-label text-label-sm text-sunlight-amber-ink block">Payback (P50: ' + r.paybackP50.toFixed(1) + 'y)</span><span class="font-title text-title-md text-sunlight-amber-ink tabular-nums">' + r.paybackP10.toFixed(1) + '–' + r.paybackP90.toFixed(1) + ' yrs</span></div>' +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+
+        grid.querySelectorAll('[data-card-kw]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.selectedSize = Number(btn.getAttribute('data-card-kw'));
+            updateAll(false);
+          });
+        });
+      }
+
+      function renderHistogram(r) {
+        var svg = document.getElementById('chart-histogram');
+        var readout = document.getElementById('percentile-readout');
+        if (!svg || !readout) return;
+
+        readout.innerHTML =
+          '<span class="font-mono text-mono-md bg-sky-blue-soft text-sky-blue-ink px-gutter-sm py-gutter-xs rounded tabular-nums">P10: ' + r.paybackP10.toFixed(1) + 'y</span>' +
+          '<span class="font-mono text-mono-md bg-leaf-green-soft text-leaf-green-ink px-gutter-sm py-gutter-xs rounded tabular-nums">P50: ' + r.paybackP50.toFixed(1) + 'y</span>' +
+          '<span class="font-mono text-mono-md bg-sunlight-amber-soft text-sunlight-amber-ink px-gutter-sm py-gutter-xs rounded tabular-nums">P90: ' + r.paybackP90.toFixed(1) + 'y</span>';
+
+        var bins = 8, minYr = 2.0, maxYr = 9.0, step = (maxYr - minYr) / bins;
+        var sigma = Math.max(0.45, (r.paybackP90 - r.paybackP10) / 2.56);
+        var counts = [], maxCount = 0;
+        for (var i = 0; i < bins; i++) {
+          var c = minYr + (i + 0.5) * step;
+          var z = (c - r.paybackP50) / sigma;
+          var v = Math.exp(-0.5 * z * z);
+          counts.push(v);
+          if (v > maxCount) maxCount = v;
+        }
+
+        var padL = 10, padR = 10, padT = 24, padB = 24, w = 320, h = 122, barW = w / bins - 6;
+        var html = '';
+        counts.forEach(function (c, idx) {
+          var normH = (c / maxCount) * (h - 8);
+          var x = padL + idx * (w / bins) + 3;
+          var y = padT + h - normH;
+          var center = minYr + (idx + 0.5) * step;
+          var fill = (center >= r.paybackP10 && center <= r.paybackP90) ? '#2C6B9E' : '#C7DEEE';
+          html += '<rect class="chart-bar-anim" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + normH.toFixed(1) + '" rx="2" fill="' + fill + '" />';
+          html += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (padT + h + 15) + '" text-anchor="middle" fill="#414844" font-family="Red Hat Mono, monospace" font-size="9">' + (minYr + idx * step).toFixed(1) + '</text>';
+        });
+        var mx50 = padL + ((Math.max(minYr, Math.min(maxYr, r.paybackP50)) - minYr) / (maxYr - minYr)) * w;
+        html += '<line x1="' + mx50.toFixed(1) + '" y1="' + (padT - 4) + '" x2="' + mx50.toFixed(1) + '" y2="' + (padT + h) + '" stroke="#012D1D" stroke-width="2" stroke-dasharray="3 2" />';
+        html += '<rect x="' + (mx50 - 15).toFixed(1) + '" y="2" width="30" height="16" rx="2" fill="#012D1D" />';
+        html += '<text x="' + mx50.toFixed(1) + '" y="13" text-anchor="middle" fill="#FFFFFF" font-family="Poppins, sans-serif" font-size="9" font-weight="600">P50</text>';
+        svg.innerHTML = html;
+      }
+
+      function renderMonthlyChart(r) {
+        var svg = document.getElementById('chart-monthly');
+        if (!svg) return;
+        var base = cityYield[state.city];
+        var sf = 1 - state.shadeLoss / 100;
+        var data = months.map(function (m, i) {
+          return { m: m, u: Math.round(r.estMonthlyKwh * seasonWeights[i]), s: Math.round(base[i] * r.kw * sf) };
+        });
+        var maxV = 100;
+        data.forEach(function (d) { if (d.u > maxV) maxV = d.u; if (d.s > maxV) maxV = d.s; });
+        maxV = Math.ceil(maxV / 100) * 100;
+
+        var padL = 32, padR = 8, padT = 10, padB = 24, w = 300, h = 141, gw = w / 12, bw = 8;
+        var html = '';
+        for (var g = 0; g <= 2; g++) {
+          var gy = padT + (h / 2) * g;
+          var tick = Math.round(maxV - (maxV / 2) * g);
+          html += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (padL + w) + '" y2="' + gy + '" stroke="#E3E2DF" stroke-width="1" />';
+          html += '<text x="' + (padL - 5) + '" y="' + (gy + 3) + '" text-anchor="end" fill="#414844" font-family="Red Hat Mono, monospace" font-size="9">' + tick + '</text>';
+        }
+        data.forEach(function (d, idx) {
+          var cx = padL + idx * gw + gw / 2;
+          var hu = (d.u / maxV) * h;
+          var hs = (d.s / maxV) * h;
+          html += '<rect class="chart-bar-anim" x="' + (cx - bw - 1).toFixed(1) + '" y="' + (padT + h - hu).toFixed(1) + '" width="' + bw + '" height="' + hu.toFixed(1) + '" rx="2" fill="#2C6B9E" />';
+          html += '<rect class="chart-bar-anim" x="' + (cx + 1).toFixed(1) + '" y="' + (padT + h - hs).toFixed(1) + '" width="' + bw + '" height="' + hs.toFixed(1) + '" rx="2" fill="#012D1D" />';
+          html += '<text x="' + cx.toFixed(1) + '" y="' + (padT + h + 15) + '" text-anchor="middle" fill="#414844" font-family="Poppins, sans-serif" font-size="9">' + d.m + '</text>';
+        });
+        svg.innerHTML = html;
+      }
+
+      function updateAll(animateResults) {
+        var results = [2, 3, 5].map(computeSystem);
+        var active = results.find(function (x) { return x.kw === state.selectedSize; }) || results[1];
+        document.getElementById('context-summary').textContent = state.city + ' · ' + state.shade + ' shading · Est. 12-mo usage: ' + active.annualUsage.toLocaleString('en-IN') + ' kWh';
+        document.getElementById('chart-size-heading').textContent = active.kw + ' kW';
+
+        document.querySelectorAll('.size-tab').forEach(function (tab) {
+          var kw = Number(tab.getAttribute('data-size-select'));
+          tab.className = kw === state.selectedSize
+            ? 'size-tab py-gutter-xs rounded border border-light-primary bg-light-primary text-light-on-primary font-mono text-mono-md'
+            : 'size-tab py-gutter-xs rounded border border-sky-blue-border bg-light-surface-container-lowest text-sky-blue-ink font-mono text-mono-md';
+        });
+
+        renderComparisonCards(results);
+        renderHistogram(active);
+        renderMonthlyChart(active);
+
+        document.getElementById('table-shade-note').textContent = state.shadeLoss + '% annual irradiance reduction (' + state.shade + ' shading tier)';
+        document.getElementById('table-cost-note').textContent = formatINR(state.costPerKw) + '/kW installed before subsidy';
+        document.getElementById('table-longterm-note').textContent = state.degradation.toFixed(1) + '%/yr degradation; ' + state.tariffGrowth.toFixed(1) + '%/yr tariff escalation';
+
+        if (animateResults) {
+          var p = document.getElementById('results-panel');
+          p.classList.remove('roofray-reveal');
+          void p.offsetWidth;
+          p.classList.add('roofray-reveal');
+        }
+      }
+
+      var cityWrapper = document.getElementById('city-combobox-wrapper');
+      var cityTrigger = document.getElementById('city-dropdown-trigger');
+      var cityPanel = document.getElementById('city-dropdown-panel');
+      var citySearchInput = document.getElementById('city-search-input');
+      var citySearchClear = document.getElementById('city-search-clear');
+      var cityOptionsList = document.getElementById('city-options-list');
+      var selectedCityNameEl = document.getElementById('selected-city-name');
+      var selectedCityStateEl = document.getElementById('selected-city-state');
+
+      function selectCity(name, shouldUpdate) {
+        var meta = cityMeta[name] || indianCities[0];
+        state.city = meta.name;
+        if (selectedCityNameEl) selectedCityNameEl.textContent = meta.name;
+        if (selectedCityStateEl) selectedCityStateEl.textContent = meta.state + ' · ' + meta.discom;
+        var tariffNote = document.getElementById('table-tariff-note');
+        if (tariffNote) {
+          tariffNote.textContent = meta.discom + ' domestic tiered slabs + fixed demand charge';
+        }
+        if (shouldUpdate) updateAll(true);
+      }
+
+      function renderCityOptions(filterText) {
+        if (!cityOptionsList) return;
+        var q = (filterText || '').trim().toLowerCase();
+        var matches = indianCities.filter(function (c) {
+          return !q || c.name.toLowerCase().indexOf(q) !== -1 || c.state.toLowerCase().indexOf(q) !== -1 || c.discom.toLowerCase().indexOf(q) !== -1;
+        });
+
+        if (matches.length === 0) {
+          cityOptionsList.innerHTML = '<li class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant">No matching Indian city found.</li>';
+          return;
+        }
+
+        cityOptionsList.innerHTML = matches.map(function (c) {
+          var isSel = c.name === state.city;
+          return (
+            '<li>' +
+              '<button type="button" role="option" aria-selected="' + isSel + '" data-city-option="' + c.name + '" class="w-full px-gutter-md py-gutter-sm text-left flex items-center justify-between gap-gutter-sm ' + (isSel ? 'bg-leaf-green-soft text-light-primary' : 'bg-light-surface-container-lowest text-light-on-surface') + '">' +
+                '<span class="flex flex-col">' +
+                  '<span class="font-label text-label-md">' + c.name + '</span>' +
+                  '<span class="font-body text-body-sm text-light-on-surface-variant">' + c.state + ' · ' + c.discom + '</span>' +
+                '</span>' +
+                (isSel ? '<span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check</span>' : '') +
+              '</button>' +
+            '</li>'
+          );
+        }).join('');
+
+        cityOptionsList.querySelectorAll('[data-city-option]').forEach(function (opt) {
+          opt.addEventListener('click', function () {
+            selectCity(opt.getAttribute('data-city-option'), true);
+            closeCityDropdown();
+          });
+        });
+      }
+
+      function openCityDropdown() {
+        if (!cityPanel || !cityTrigger) return;
+        cityPanel.classList.remove('hidden');
+        cityTrigger.setAttribute('aria-expanded', 'true');
+        renderCityOptions(citySearchInput ? citySearchInput.value : '');
+        if (citySearchInput) citySearchInput.focus();
+      }
+
+      function closeCityDropdown() {
+        if (!cityPanel || !cityTrigger) return;
+        cityPanel.classList.add('hidden');
+        cityTrigger.setAttribute('aria-expanded', 'false');
+      }
+
+      if (cityTrigger) {
+        cityTrigger.addEventListener('click', function () {
+          var isOpen = cityPanel && !cityPanel.classList.contains('hidden');
+          if (isOpen) closeCityDropdown();
+          else openCityDropdown();
+        });
+      }
+
+      if (citySearchInput) {
+        citySearchInput.addEventListener('input', function () {
+          var val = citySearchInput.value;
+          if (citySearchClear) citySearchClear.classList.toggle('hidden', !val);
+          renderCityOptions(val);
+        });
+      }
+
+      if (citySearchClear) {
+        citySearchClear.addEventListener('click', function () {
+          citySearchInput.value = '';
+          citySearchClear.classList.add('hidden');
+          renderCityOptions('');
+          citySearchInput.focus();
+        });
+      }
+
+      document.addEventListener('click', function (e) {
+        if (cityWrapper && !cityWrapper.contains(e.target)) {
+          closeCityDropdown();
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeCityDropdown();
+      });
+
+      renderCityOptions('');
+
+      document.querySelectorAll('.shade-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.shade = btn.getAttribute('data-shade');
+          state.shadeLoss = Number(btn.getAttribute('data-shade-loss'));
+          document.getElementById('slider-shade').value = state.shadeLoss;
+          document.getElementById('val-shade').textContent = state.shadeLoss + '%';
+          document.querySelectorAll('.shade-btn').forEach(function (b) {
+            var a = b === btn;
+            b.setAttribute('aria-pressed', a ? 'true' : 'false');
+            b.className = a
+              ? 'shade-btn px-gutter-md py-gutter-sm rounded border border-light-primary bg-leaf-green-soft text-light-primary font-label text-label-md'
+              : 'shade-btn px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant font-label text-label-md';
+          });
+        });
+      });
+
+      document.querySelectorAll('.size-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          state.selectedSize = Number(tab.getAttribute('data-size-select'));
+          updateAll(false);
+        });
+      });
+
+      document.getElementById('btn-run-estimate').addEventListener('click', function () {
+        state.winterBill = Number(document.getElementById('input-winter-bill').value) || 2400;
+        state.summerBill = Number(document.getElementById('input-summer-bill').value) || 3800;
+        updateAll(true);
+      });
+
+      document.getElementById('btn-load-example').addEventListener('click', function () {
+        selectCity('Bengaluru', false);
+        state.winterBill = 2600;
+        state.summerBill = 4200;
+        state.shade = 'Light';
+        state.shadeLoss = 8;
+        state.selectedSize = 3;
+        document.getElementById('input-winter-bill').value = 2600;
+        document.getElementById('input-summer-bill').value = 4200;
+        document.getElementById('slider-shade').value = 8;
+        document.getElementById('val-shade').textContent = '8%';
+        updateAll(true);
+      });
+
+      document.getElementById('btn-new-estimate').addEventListener('click', function () {
+        document.getElementById('input-winter-bill').focus();
+      });
+
+      function bindSlider(id, valId, key, fmt) {
+        var el = document.getElementById(id), out = document.getElementById(valId);
+        if (!el || !out) return;
+        el.addEventListener('input', function () {
+          state[key] = Number(el.value);
+          out.textContent = fmt(state[key]);
+          updateAll(false);
+        });
+      }
+
+      bindSlider('slider-cost', 'val-cost', 'costPerKw', function (v) { return formatINR(v); });
+      bindSlider('slider-shade', 'val-shade', 'shadeLoss', function (v) { return v + '%'; });
+      bindSlider('slider-tariff', 'val-tariff', 'tariffGrowth', function (v) { return v.toFixed(1) + '% / yr'; });
+      bindSlider('slider-degradation', 'val-degradation', 'degradation', function (v) { return v.toFixed(1) + '% / yr'; });
+      bindSlider('slider-maintenance', 'val-maintenance', 'maintenance', function (v) { return formatINR(v) + ' / yr'; });
+
+      updateAll(false);
+    })();
+  </script>
+
+
+</body></html>

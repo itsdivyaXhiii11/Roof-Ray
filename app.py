@@ -7,6 +7,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from engine.pipeline import USE_MOCK, simulate
+from input_rules import SHADE_LOSS, SUPPORTED_CITIES, build_simulation_input
 
 st.set_page_config(page_title='ROOFRAY', layout='wide')
 st.warning('Estimate only. Not financial advice and not a quote. Assumptions are '
@@ -16,7 +17,7 @@ st.caption('Generation, savings and payback as ranges, not one optimistic number
 if USE_MOCK:
     st.error('Demo mode: these results use placeholder data, not real calculations.')
 
-SHADE = {'None': 0.0, 'Light': 0.05, 'Moderate': 0.12, 'Heavy': 0.25}
+SHADE = SHADE_LOSS
 MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 X_CASE = dict(city='Bengaluru', winter=1500, summer=3000, shade='Moderate')
 
@@ -31,7 +32,7 @@ for k, v in X_CASE.items():
 with st.sidebar:
     st.header('Inputs')
     st.button('Run X case', on_click=load_x)
-    st.selectbox('City', ['Bengaluru', 'Mysuru'], key='city')
+    st.selectbox('City', list(SUPPORTED_CITIES), key='city')
     st.number_input('Winter monthly bill (Rs)', min_value=0, max_value=100000,
                     step=100, key='winter')
     st.number_input('Summer monthly bill (Rs)', min_value=0, max_value=100000,
@@ -42,11 +43,7 @@ with st.sidebar:
 
 @st.cache_data(show_spinner='Running 500 scenarios per size...')
 def run(city, winter, summer, shade):
-    mid = (winter + summer) / 2
-    bills = [winter, winter, summer, summer, summer, summer,
-             mid, mid, mid, mid, winter, winter]
-    return simulate({'city': city, 'monthly_bills': bills,
-                     'shading_loss_monthly': [SHADE[shade]] * 12, 'sizes_kw': [2, 3, 5]})
+    return simulate(build_simulation_input(city, winter, summer, shade))
 
 
 res = run(st.session_state.city, st.session_state.winter,

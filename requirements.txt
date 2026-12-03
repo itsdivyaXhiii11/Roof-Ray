@@ -11,3 +11,5 @@ opencv-python
 anthropic
 python-dotenv
 reportlab
+fastapi
+uvicorn
