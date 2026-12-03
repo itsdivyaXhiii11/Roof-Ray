@@ -1,0 +1,11 @@
+tilt: 12
+azimuth: 180
+gamma_pdc: -0.004
+inverter_eff: 0.96
+soiling: 0.03
+wiring: 0.03
+degradation: 0.006
+tariff_growth: 0.03
+om_pct_of_cost: 0.005
+inverter_replacement_year: 12
+inverter_replacement_pct: 0.10

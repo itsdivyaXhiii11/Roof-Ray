@@ -1,0 +1,13 @@
+pvlib
+numpy
+pandas
+scipy
+pydantic
+pyyaml
+streamlit
+plotly
+pytest
+opencv-python
+anthropic
+python-dotenv
+reportlab

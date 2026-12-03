@@ -1,0 +1,13 @@
+# ILLUSTRATIVE: verify on the DISCOM site. Slabs: [upper kWh, Rs per kWh], null = no limit
+Bengaluru:
+  discom: BESCOM
+  status: ILLUSTRATIVE
+  fixed_charge: 100
+  tax_pct: 0
+  slabs: [[100, 4.5], [200, 6.0], [null, 7.0]]
+Mysuru:
+  discom: CESC
+  status: ILLUSTRATIVE
+  fixed_charge: 100
+  tax_pct: 0
+  slabs: [[100, 4.5], [200, 6.0], [null, 7.0]]

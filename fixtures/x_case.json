@@ -1,0 +1,10 @@
+{
+  "note": "ILLUSTRATIVE test data for X's case",
+  "city": "Bengaluru",
+  "roof_area_m2": 90,
+  "winter_bill": 1500,
+  "summer_bill": 3000,
+  "shading": "Moderate",
+  "sizes_kw": [2, 3, 5],
+  "quotes": []
+}
