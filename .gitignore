@@ -13,3 +13,5 @@ data/sample_photos/*
 # Frontend
 frontend/node_modules/
 frontend/dist/
+web/node_modules/
+web/dist/

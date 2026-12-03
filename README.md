@@ -11,9 +11,33 @@ source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python -m pytest -q
 ```
-After the code is written: `python fetch_data.py`, then `streamlit run app.py`.
 
-Status: skeleton only. Code is still to be written.
+## Run
+
+There are two frontends during the transition:
+
+| App | Stack | Run |
+|---|---|---|
+| Deployable app | FastAPI + React (`api/`, `web/`) | see [DEPLOYMENT.md](DEPLOYMENT.md) |
+| Legacy app | Streamlit (`app.py`) | `streamlit run app.py` |
+
+Quick local start for the deployable app:
+```
+# terminal 1
+uvicorn api.main:app --reload --port 8000
+
+# terminal 2
+cd web && npm install && npm run dev
+```
+
+For a single production URL, build the frontend and let FastAPI serve it:
+```
+cd web && npm ci && npm run build && cd ..
+uvicorn api.main:app --host 0.0.0.0 --port 8000
+```
+Then open http://localhost:8000.
+
+Status: engine and API are implemented. The React app now exposes the full estimator plus ranges, sensitivity, shading, battery, quote audit, consumption, backup, sharing, commercial, complaints, voice input and multilingual summary. Streamlit remains available as the legacy UI.
 
 ## Phases
 | Phase | Work | Owner | Files |
@@ -35,10 +59,32 @@ Person A: Phases 1, 3, 4. Person B: Phases 2, 5, 9.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/contract.md](docs/contract.md).
 
-## Frontend (React + Vite)
+## Frontend (React + Vite, deployed with FastAPI)
 ```
-cd frontend
+cd web
 npm install
-npm run dev
+npm run dev      # http://localhost:5173, /api proxied to :8000
 ```
-Landing page only for now; it is not connected to the Python engine. Design notes: [docs/design-system.md](docs/design-system.md).
+Build for production with `npm run build`; FastAPI serves `web/dist` at `/`. Deployment details: [DEPLOYMENT.md](DEPLOYMENT.md).
+
+## Rooftop visualiser (PM Surya Ghar style)
+The app now mirrors the National Portal's rooftop-visualisation flow:
+
+1. **Rooftop Visualisation form** — State, District, DISCOM, Consumer No,
+   Sanctioned Load, Latitude and Longitude, with Clear / Find my Rooftop.
+2. **How would you like to view your roof?** — Best resolution, Google Solar
+   analytics or Simple 2D.
+3. **Draw on your Rooftop** — pan/zoom Esri satellite imagery, drag a rectangle
+   over the roof, and see panels laid out automatically (500 W, 2 m × 1 m).
+4. **Solar Rooftop System Details** — capacity, annual generation, cost,
+   PM Surya Ghar subsidy, consumer share, payback, IRR, CUF, cumulative savings,
+   monthly generation/bill charts, consumption table, costing parameters and
+   component details. Download report produces a PDF.
+
+Sizing follows the sanctioned load (about 1.2× the connection, capped at 10 kW
+for the residential subsidy), not the entire drawn roof. Demo values are
+pre-filled for Bengaluru; change the latitude/longitude to use another roof.
+This is a visual clone for the project — it is not affiliated with the official
+portal, and consumer numbers are not verified. Imagery © Esri, Maxar, Earthstar
+Geographics. The previous detailed estimator remains under **Roof → Detailed
+Estimate**.

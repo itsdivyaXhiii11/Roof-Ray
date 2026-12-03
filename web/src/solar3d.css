@@ -1,0 +1,292 @@
+@import "tailwindcss";
+
+/* ============================
+   3D Solar Visualiser Styles
+   ============================ */
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Main container – fills the area below the site header */
+.solar3d-container {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 56px);
+  overflow: hidden;
+  background: linear-gradient(135deg, #0a1628 0%, #0f1a2e 50%, #1a0f2e 100%);
+  color: #e2e8f0;
+  user-select: none;
+}
+
+/* 3D App Header – minimal bar inside the 3D page */
+.solar3d-header {
+  position: fixed;
+  top: 56px;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  height: 48px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: rgba(10, 22, 40, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(37, 99, 235, 0.2);
+}
+
+.solar3d-header-left {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.solar3d-brand {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  background: linear-gradient(135deg, #e8912a 0%, #f59e0b 50%, #2563eb 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  white-space: nowrap;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+.solar3d-header-nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.solar3d-header-btn {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #94a3b8;
+  background: none;
+  border: none;
+  padding: 4px 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 6px;
+}
+
+.solar3d-header-btn:hover {
+  color: #fff;
+  background: rgba(255,255,255,0.08);
+}
+
+.solar3d-header-btn.active {
+  color: #e8912a;
+  background: rgba(232, 145, 42, 0.1);
+}
+
+.mobile-only {
+  display: none;
+}
+
+.solar3d-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.solar3d-hand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #e8912a 0%, #f59e0b 100%);
+  color: #0a1628;
+  box-shadow: 0 2px 8px rgba(232, 145, 42, 0.3);
+}
+
+.solar3d-hand-btn:hover {
+  background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(232, 145, 42, 0.4);
+}
+
+.solar3d-hand-btn.active {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #0a1628;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+}
+
+.solar3d-hand-btn.active:hover {
+  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+}
+
+/* Telemetry strip */
+.solar3d-telemetry {
+  position: fixed;
+  top: 106px;
+  right: 16px;
+  z-index: 10;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  background: rgba(10, 22, 40, 0.88);
+  backdrop-filter: blur(12px);
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+  transition: border-color 0.15s ease;
+}
+
+.solar3d-telemetry:hover {
+  border-color: rgba(232, 145, 42, 0.6);
+}
+
+.solar3d-telemetry-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 8px;
+  font-size: 0.6875rem;
+}
+
+.solar3d-telemetry-item {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.solar3d-telemetry-item.sky { color: #7dd3fc; }
+.solar3d-telemetry-item.amber { color: #e8912a; }
+.solar3d-telemetry-item.white { color: #e2e8f0; }
+.solar3d-telemetry-item.green { color: #34d399; }
+.solar3d-telemetry-item.dim { color: #94a3b8; }
+
+.solar3d-sep {
+  color: #475569;
+}
+
+/* Custom scrollbars for analytics drawer */
+.roofray-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.roofray-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.roofray-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 3px;
+}
+
+.roofray-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
+
+/* Range slider styling */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  background: linear-gradient(90deg, #334155, #2563eb);
+  border-radius: 2px;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e8912a, #f59e0b);
+  margin-top: -5px;
+  border: 2px solid #0a1628;
+  box-shadow: 0 0 8px rgba(232, 145, 42, 0.4);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  background: linear-gradient(90deg, #334155, #2563eb);
+  border-radius: 2px;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e8912a, #f59e0b);
+  border: 2px solid #0a1628;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .solar3d-header-nav {
+    display: none;
+  }
+
+  .mobile-only {
+    display: inline-flex;
+  }
+
+  .hide-sm {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .solar3d-header {
+    padding: 0 12px;
+    height: 44px;
+    top: 56px;
+  }
+
+  .solar3d-container {
+    height: calc(100vh - 56px);
+  }
+
+  .solar3d-telemetry {
+    top: 102px;
+    right: 8px;
+    padding: 6px 10px;
+    font-size: 0.6875rem;
+  }
+
+  .hide-md {
+    display: none;
+  }
+}
