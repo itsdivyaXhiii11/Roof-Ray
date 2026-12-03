@@ -603,3 +603,61 @@ else:
     cfg.update_layout(height=360, title="Cumulative cash by year (₹)", xaxis_title="Year")
     st.plotly_chart(cfg, width="stretch")
     st.caption("Larger systems export more, and exports earn the lower credit, so returns flatten once solar exceeds your daytime use. Demand charges are not reduced here, because solar cannot be relied on to cut peak demand. Tax benefits such as depreciation, and any state or open-access rules, are not modelled. Confirm them with your CA and DISCOM.")
+
+from datetime import datetime, timedelta
+st.divider(); st.header("Complaint register and tracking")
+CATS = ["Low generation", "Inverter fault", "Net-meter delay", "Subsidy not received", "Billing error", "Installation defect", "Other"]
+STAT = ["Open", "In progress", "Resolved", "Closed"]
+SLA = {"Low generation": 7, "Inverter fault": 3, "Net-meter delay": 30, "Subsidy not received": 45,
+       "Billing error": 15, "Installation defect": 10, "Other": 15}
+COLS = ["ID", "Created", "Category", "Against", "Description", "Status", "Due", "Notes"]
+if "cmp" not in st.session_state:
+    st.session_state.cmp = pd.DataFrame(columns=COLS)
+
+upc = st.file_uploader("Load saved complaints (CSV)", type="csv", key="cmpup")
+if upc is not None and st.button("Load file"):
+    ld = pd.read_csv(upc)
+    if set(COLS) <= set(ld.columns):
+        st.session_state.cmp = ld[COLS].astype(str)
+        st.rerun()
+    else:
+        st.error("CSV is missing columns: " + ", ".join(sorted(set(COLS) - set(ld.columns))))
+
+with st.form("cmpform", clear_on_submit=True):
+    f1, f2 = st.columns(2)
+    cat = f1.selectbox("Category", CATS)
+    agn = f2.selectbox("Against", ["Installer", "DISCOM (BESCOM etc.)", "Subsidy portal", "Inverter maker", "Other"])
+    desc = st.text_area("What happened?")
+    if st.form_submit_button("Register complaint"):
+        if not desc.strip():
+            st.error("Describe the problem first.")
+        else:
+            now = datetime.now()
+            cid = f"RR-{now:%y%m%d}-{len(st.session_state.cmp) + 1:03d}"
+            row = {"ID": cid, "Created": f"{now:%Y-%m-%d}", "Category": cat, "Against": agn,
+                   "Description": desc.strip(), "Status": "Open",
+                   "Due": f"{(now + timedelta(days=SLA[cat])):%Y-%m-%d}", "Notes": ""}
+            st.session_state.cmp = pd.concat([st.session_state.cmp, pd.DataFrame([row])], ignore_index=True)
+            st.success(f"Registered {cid}. Keep this ID for follow-ups.")
+
+cdf_ = st.session_state.cmp
+if len(cdf_):
+    flt = st.multiselect("Show status", STAT, default=["Open", "In progress"])
+    view = cdf_[cdf_["Status"].isin(flt)]
+    ed_ = st.data_editor(view, hide_index=True, key="cmped", disabled=["ID", "Created", "Category", "Against", "Description", "Due"],
+                         column_config={"Status": st.column_config.SelectboxColumn(options=STAT)})
+    if st.button("Save changes"):
+        st.session_state.cmp.loc[view.index, ["Status", "Notes"]] = ed_[["Status", "Notes"]].values
+        st.rerun()
+    today = datetime.now().strftime("%Y-%m-%d")
+    over = cdf_[(cdf_["Status"].isin(["Open", "In progress"])) & (cdf_["Due"] < today)]
+    k1, k2, k3 = st.columns(3)
+    k1.metric("Total", len(cdf_))
+    k2.metric("Unresolved", int(cdf_["Status"].isin(["Open", "In progress"]).sum()))
+    k3.metric("Past target date", len(over))
+    if len(over):
+        st.warning("Past the target date: " + ", ".join(over["ID"]) + ". Escalate in writing and keep copies.")
+    st.download_button("Download complaints CSV", cdf_.to_csv(index=False), "complaints.csv", "text/csv")
+else:
+    st.info("No complaints registered yet.")
+st.caption("Demo tracker: it stores complaints only in this browser session, so download the CSV to keep them. Target dates are our assumptions, not legal deadlines. File the real complaint with your DISCOM's consumer grievance channel, the installer, or the subsidy portal, and escalate to the consumer forum or ombudsman if unresolved.")
