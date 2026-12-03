@@ -487,3 +487,37 @@ st.dataframe(pd.DataFrame({"Units kWh": units.round(), "Solar kWh": solar_m.roun
                            "Estimated bill ₹": est.round()}, index=MONTHS).T)
 if other and summer / other > 1.4:
     st.info("Summer use is much higher than other months, which is typical of cooling load. Solar output also peaks in these months, which helps.")
+
+st.divider(); st.header("Battery backup estimate")
+st.caption("Which appliances must run during a power cut? Edit watts and hours.")
+APPL = pd.DataFrame({
+    "Appliance": ["LED lights (8)", "Ceiling fans (3)", "Fridge", "WiFi router", "TV", "Laptop", "Water pump", "AC (1.5 ton)"],
+    "Watts": [80, 225, 150, 15, 100, 60, 750, 1500],
+    "Run on backup": [True, True, True, True, False, True, False, False]})
+ae = st.data_editor(APPL, hide_index=True, key="appl", num_rows="dynamic")
+sel = ae[ae["Run on backup"] == True]
+load_w = float(sel["Watts"].sum())
+bk1, bk2, bk3 = st.columns(3)
+dod = bk1.slider("Usable battery depth %", 50, 100, 90) / 100
+inv_eff = bk2.slider("Inverter efficiency %", 80, 98, 92) / 100
+need_h = bk3.slider("Backup hours needed", 1, 24, 4)
+bk_cost = st.number_input("Battery cost ₹/kWh (installed)", 10000, 80000, 30000, 1000, key="bkc")
+
+if load_w <= 0:
+    st.info("Tick at least one appliance.")
+else:
+    brows = []
+    for cap in [2.5, 5, 10, 15]:
+        hrs = cap * 1000 * dod * inv_eff / load_w
+        brows.append({"Battery kWh": cap, "Backup hours": round(hrs, 1),
+                      "Meets need": "Yes" if hrs >= need_h else "No", "Cost ₹": round(cap * bk_cost)})
+    st.metric("Backup load", f"{load_w:,.0f} W")
+    st.dataframe(pd.DataFrame(brows).set_index("Battery kWh"))
+    req = load_w * need_h / (1000 * dod * inv_eff)
+    st.success(f"For {need_h} hours you need about {req:.1f} kWh usable, roughly ₹{req * bk_cost:,.0f} installed.")
+    peak = sel["Watts"].max()
+    st.caption(f"Check the inverter rating too: it must handle the combined peak load, and motors (pump, AC, fridge) draw 3 to 6 times their rated watts when starting. A plain grid-tied solar system shuts down during a power cut, so backup needs a hybrid inverter with a battery. Largest single load: {peak:,.0f} W.")
+    if "AC (1.5 ton)" in sel["Appliance"].values:
+        st.warning("Running an AC on backup needs a very large battery and inverter. Most homes back up lights, fans, fridge and router only.")
+    sol_day = float(gen.mean()) / 30.4 if len(gen) else 0
+    st.caption(f"Typical solar output is about {sol_day:,.1f} kWh/day for {kw} kW, so a cloudy day can leave the battery partly charged.")
