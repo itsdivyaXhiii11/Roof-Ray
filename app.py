@@ -20,7 +20,17 @@ with st.sidebar:
     tilt = st.slider("Tilt°", 0, 40, min(40, int(abs(p["latitude"]))))
     azim = st.slider("Azimuth° (180 = south)", 90, 270, 180)
     loss = st.slider("Other losses %", 0, 30, 10)
-    shade = st.slider("Shading %", 0, 40, 5)
+    st.header("Obstacles")
+    use_obs = st.checkbox("Use obstacle shading", True)
+    obs = []
+    for n, d0 in [("Water tank", (2.0, 3.0, 90, 40)), ("Neighbour building", (8.0, 10.0, 200, 90))]:
+        with st.expander(n):
+            h = st.number_input("Height above panels (m)", 0.0, 50.0, d0[0], 0.5, key=n+"h")
+            dist = st.number_input("Distance from panels (m)", 0.5, 100.0, d0[1], 0.5, key=n+"d")
+            az = st.slider("Direction (compass °, 90=E, 180=S, 270=W)", 0, 359, d0[2], key=n+"a")
+            wd = st.slider("Angular width (°)", 5, 180, d0[3], key=n+"w")
+            obs.append((h, dist, az, wd))
+    shade = st.slider("Other shading % (dust, trees)", 0, 40, 0)
     st.header("Tariff")
     rate = st.number_input("₹/unit", 0.0, 30.0, 5.8, 0.1)
     fixed = st.number_input("Fixed ₹/kW/month", 0.0, 500.0, 150.0, 10.0)
@@ -35,7 +45,16 @@ poa = pvlib.irradiance.get_total_irradiance(
     tmy["dni"], tmy["ghi"], tmy["dhi"])["poa_global"].fillna(0)
 tcell = pvlib.temperature.pvsyst_cell(poa, tmy["temp_air"], tmy["wind_speed"])
 dc = pvlib.pvsystem.pvwatts_dc(poa, tcell, kw*1000, -0.004)
-ac = (dc/1000) * (1 - loss/100) * (1 - shade/100) * 0.96
+mask = np.zeros(len(sp))
+if use_obs:
+    el = sp["apparent_elevation"].values; saz = sp["azimuth"].values
+    for h, dist, az, wd in obs:
+        if h <= 0: continue
+        blk = np.degrees(np.arctan(h / dist))
+        dd = (saz - az + 180) % 360 - 180
+        mask = np.maximum(mask, ((np.abs(dd) <= wd/2) & (el > 0) & (el < blk)).astype(float))
+SHADE_LOSS = 0.8   # share of output lost while an obstacle blocks the sun (diffuse light remains)
+ac = (dc/1000) * (1 - loss/100) * (1 - shade/100) * 0.96 * (1 - SHADE_LOSS*mask)
 gen = ac.groupby(ac.index.month).sum()           # kWh per month
 
 rows, credit = [], 0.0
@@ -255,3 +274,14 @@ fig2.update_layout(barmode="overlay", height=380, xaxis_title="Payback (years)",
                    title=f"{tk} kW: base payback {base:.1f} yrs")
 st.plotly_chart(fig2, use_container_width=True)
 st.caption("Each bar changes one assumption while the others stay at base. 26 means no payback within 25 years.")
+
+st.divider(); st.header("Obstacle shading")
+loc_idx = tmy.index + pd.Timedelta(hours=5.5)
+hm = pd.DataFrame({"m": tmy.index.month, "h": loc_idx.hour, "s": mask}).pivot_table(
+    index="h", columns="m", values="s", aggfunc="mean").loc[5:19]
+fig3 = go.Figure(go.Heatmap(z=hm.values, x=MONTHS[:hm.shape[1]], y=hm.index, colorscale="Reds", colorbar_title="Shaded"))
+fig3.update_layout(height=380, yaxis_title="Hour (IST)", title="Share of time panels are shaded")
+st.plotly_chart(fig3, width="stretch")
+loss_m = (poa * mask).groupby(poa.index.month).sum() / poa.groupby(poa.index.month).sum() * SHADE_LOSS * 100
+st.dataframe(pd.DataFrame({"Shading loss %": loss_m.round(1).values}, index=MONTHS).T)
+st.caption(f"Average yearly shading loss: {loss_m.mean():.1f}%. We compute when the sun is behind each obstacle, hour by hour. Obstacle sizes are manual inputs; while shaded, panels lose 80% of output (assumption). The PVGIS validation above includes this shading, so untick 'Use obstacle shading' to compare like with like.")
