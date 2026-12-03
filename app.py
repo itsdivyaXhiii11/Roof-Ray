@@ -226,3 +226,32 @@ def build_pdf():
     return bytes(pdf.output())
 
 st.download_button("Download PDF report", build_pdf(), "roofray_report.pdf", "application/pdf")
+
+st.divider(); st.header("What matters most (payback sensitivity)")
+tk = st.selectbox("System size (kW)", [2, 3, 4, 5], index=1, key="tk")
+
+def pb_det(f=1.0, growth=0.03, deg=0.005, costf=1.0, rate_f=1.0):
+    s = sim_g(tk, f) * rate_f
+    nc = tk * cost_kw * costf - SUBSIDY(tk)
+    cum = np.cumsum(s * (1 - deg) ** np.arange(25) * (1 + growth) ** np.arange(25))
+    return float(np.argmax(cum >= nc) + 1) if cum[-1] >= nc else 26.0
+
+base = pb_det()
+tests = {
+    "Sunlight / model error (±8%)": (pb_det(f=1.08), pb_det(f=0.92)),
+    "Extra shading (0 to 10%)":     (pb_det(f=1.0), pb_det(f=0.90)),
+    "Tariff growth (0 to 7%/yr)":   (pb_det(growth=0.07), pb_det(growth=0.0)),
+    "Degradation (0.3 to 0.8%/yr)": (pb_det(deg=0.003), pb_det(deg=0.008)),
+    "Installed cost (±15%)":        (pb_det(costf=0.85), pb_det(costf=1.15)),
+    "Tariff rate (±10%)":           (pb_det(rate_f=1.10), pb_det(rate_f=0.90)),
+}
+tor = pd.DataFrame(tests, index=["good", "bad"]).T
+tor["swing"] = (tor["bad"] - tor["good"]).abs()
+tor = tor.sort_values("swing")
+fig2 = go.Figure()
+fig2.add_trace(go.Bar(y=tor.index, x=tor["good"] - base, base=base, orientation="h", name="Favourable", marker_color="#2e7d32"))
+fig2.add_trace(go.Bar(y=tor.index, x=tor["bad"] - base, base=base, orientation="h", name="Unfavourable", marker_color="#c62828"))
+fig2.update_layout(barmode="overlay", height=380, xaxis_title="Payback (years)",
+                   title=f"{tk} kW: base payback {base:.1f} yrs")
+st.plotly_chart(fig2, use_container_width=True)
+st.caption("Each bar changes one assumption while the others stay at base. 26 means no payback within 25 years.")
