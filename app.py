@@ -401,3 +401,55 @@ with hero:
     fan.update_layout(height=380, title=f"{kw} kW: cumulative net cash by year (₹)", xaxis_title="Year")
     st.plotly_chart(fan, width="stretch")
     st.caption("2,000 runs vary sunlight, shading error, tariff growth, degradation and cost, and include an inverter replacement. A range is not a forecast.")
+
+st.divider(); st.header("Quote auditor: claims vs your range")
+st.caption("Enter the installer quotes you received. A price of 0 skips that quote.")
+qcols = st.columns(3)
+qrows, qflags = [], {}
+rg_y = np.random.default_rng(11)
+fy = rg_y.normal(1, sun_sd, NR) * (1 - rg_y.uniform(0, sh_max, NR))
+ylo, ymd, yhi = np.percentile(g1.sum() * fy, [10, 50, 90])
+
+for i, c in enumerate(qcols):
+    with c:
+        st.subheader(f"Quote {i+1}")
+        qk = st.number_input("Size (kW)", 0.5, 20.0, [2.0, 3.0, 5.0][i], 0.5, key=f"qk{i}")
+        qp = st.number_input("Price ₹ (before subsidy)", 0, 3000000, 0, 5000, key=f"qp{i}")
+        qg = st.number_input("Claimed kWh/kW/year (0 = not given)", 0, 3000, 0, 50, key=f"qg{i}")
+        qpb = st.number_input("Claimed payback yrs (0 = not given)", 0.0, 30.0, 0.0, 0.5, key=f"qpb{i}")
+    if qp <= 0:
+        continue
+    sv_q, nc_q, pb_q, cum_q = mc_range(qk)
+    flow_cum = cum_q + nc_q[:, None]                     # undo model cost
+    own = flow_cum - (qp - SUBSIDY(qk))                  # use the quoted price
+    hit = own >= 0
+    pbq = np.where(hit.any(1), hit.argmax(1) + 1, np.nan)
+    ok = pbq[~np.isnan(pbq)]
+    p10, p50, p90 = np.percentile(ok, [10, 50, 90]) if len(ok) else (np.nan,) * 3
+    per_kw = qp / qk
+    flags = []
+    if qg and qg > yhi:
+        flags.append(f"Claims {qg} kWh/kW/yr; your range is {ylo:,.0f} to {yhi:,.0f}. Ask for the simulation behind it.")
+    if qpb and len(ok) and qpb < p10:
+        flags.append(f"Claimed payback {qpb} yrs is faster than 90% of your scenarios (P10 = {p10:.1f}).")
+    if per_kw > cost_kw * (1 + 1.28 * cost_sd + 0.15):
+        flags.append(f"₹{per_kw:,.0f}/kW is well above your cost input (₹{cost_kw:,}/kW).")
+    if per_kw < cost_kw * 0.7:
+        flags.append("Price is unusually low. Ask about panel brand, inverter warranty and net-meter paperwork.")
+    if len(ok) < 0.5 * NR:
+        flags.append("Pays back within 25 years in under half of the scenarios.")
+    qflags[i] = flags
+    qrows.append({"Quote": i + 1, "kW": qk, "₹/kW": round(per_kw),
+                  "Net cost ₹": round(qp - SUBSIDY(qk)),
+                  "Your payback range (yrs)": f"{p10:.1f} to {p90:.1f} (typical {p50:.1f})" if len(ok) else "never",
+                  "Within 6 yrs": f"{np.nansum(pbq <= 6) / NR * 100:.0f}%",
+                  "Verdict": "Check claims" if flags else "Within range"})
+
+if qrows:
+    st.dataframe(pd.DataFrame(qrows).set_index("Quote"), width="stretch")
+    for i, fl in qflags.items():
+        for f_ in fl:
+            st.warning(f"Quote {i+1}: {f_}")
+    st.markdown("**Ask every installer for:** the shading analysis, the generation simulation with its assumptions, panel and inverter warranty, who handles net-metering and subsidy paperwork, and the price if the sanctioned load must be raised.")
+else:
+    st.info("Enter a price for at least one quote to audit it.")
