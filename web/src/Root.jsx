@@ -181,17 +181,17 @@ function HomePage({ onNavigate }) {
             width: "100%",
             height: "100%",
             objectFit: "cover",
-            filter: "brightness(0.4) saturate(1.2)",
+            filter: "brightness(0.7) saturate(1.1) blur(3px)",
           }}
         >
           <source src="/hero-solar.mp4" type="video/mp4" />
         </video>
 
-        {/* Dark gradient overlay over full video */}
+        {/* Subtle dark overlay so text is readable */}
         <div style={{
           position: "absolute",
           inset: 0,
-          background: "linear-gradient(135deg, rgba(10,42,26,0.85) 0%, rgba(20,69,47,0.6) 50%, rgba(13,31,60,0.4) 100%)",
+          background: "rgba(0,0,0,0.35)",
           zIndex: 1,
         }} />
 
