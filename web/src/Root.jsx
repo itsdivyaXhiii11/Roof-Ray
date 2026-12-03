@@ -6,7 +6,7 @@ import SolarShareApp from "./solarshare/SolarShareApp";
 import ChatWidget from "./ChatWidget";
 import { SiteFooter, SiteHeader, LoginModal, useSession } from "./GovChrome";
 import {
-  Bar, BarChart, ResponsiveContainer,
+  Bar, BarChart, CartesianGrid, ResponsiveContainer,
   Tooltip, XAxis, YAxis, Legend,
 } from "recharts";
 import "./RoofVisualiser.css";
@@ -29,6 +29,7 @@ export default function Root() {
   const [view, setView] = useState(viewFromHash);
   const { user, login, logout } = useSession();
   const [loginOpen, setLoginOpen] = useState(false);
+  const [showChat, setShowChat] = useState(false);
 
   useEffect(() => {
     const onHashChange = () => setView(viewFromHash());
@@ -68,7 +69,7 @@ export default function Root() {
       ) : (
         <>
           <div className="gov-main">
-            {view === "home" && <HomePage onNavigate={navigate} />}
+            {view === "home" && <HomePage onNavigate={navigate} setShowChat={setShowChat} />}
             {view === "estimate" && <App />}
             {view === "visualise" && <RoofVisualiser />}
             {view === "monitoring" && <MonitoringPage />}
@@ -89,8 +90,7 @@ export default function Root() {
 /* ==============================
    HOME PAGE – Modern Clean Design
    ============================== */
-function HomePage({ onNavigate }) {
-  const [showChat, setShowChat] = useState(false);
+function HomePage({ onNavigate, setShowChat }) {
   const videoRef = useRef(null);
 
   useEffect(() => {
@@ -158,7 +158,7 @@ function HomePage({ onNavigate }) {
 
   return (
     <div>
-      {/* ── FULL-SCREEN IMAGE HERO ── */}
+      {/* ── SECTION 1: FULL-SCREEN VIDEO HERO ── */}
       <section style={{
         position: "relative",
         width: "100%",
@@ -167,32 +167,34 @@ function HomePage({ onNavigate }) {
         display: "flex",
         alignItems: "center",
       }}>
-        {/* Full-screen image with color treatment */}
-        <div style={{
-          position: "absolute",
-          inset: 0,
-          background: `url('/hero-illustration.jpg') center/cover no-repeat`,
-          filter: "hue-rotate(340deg) saturate(1.3) brightness(1.1) contrast(1.05)",
-          transform: "scale(1.05)",
-        }} />
-        
-        {/* Warm amber overlay for aesthetic feel */}
-        <div style={{
-          position: "absolute",
-          inset: 0,
-          background: "linear-gradient(135deg, rgba(232,145,42,0.15) 0%, rgba(37,99,235,0.08) 50%, rgba(10,42,26,0.2) 100%)",
-          mixBlendMode: "overlay",
-        }} />
+        {/* Video fills entire viewport */}
+        <video
+          ref={videoRef}
+          autoPlay
+          muted
+          loop
+          playsInline
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+          }}
+        >
+          <source src="/hero-solar.mp4" type="video/mp4" />
+        </video>
 
-        {/* Subtle dark overlay so text pops */}
+        {/* Very light dark overlay so text is readable */}
         <div style={{
           position: "absolute",
           inset: 0,
-          background: "rgba(0,0,0,0.25)",
+          background: "rgba(0,0,0,0.2)",
           zIndex: 1,
         }} />
 
-        {/* Centered text content */}
+        {/* Centered text */}
         <div style={{
           position: "relative",
           zIndex: 2,
@@ -273,7 +275,6 @@ function HomePage({ onNavigate }) {
             </button>
           </div>
 
-          {/* Trust indicators */}
           <div style={{
             display: "flex", gap: 28, marginTop: 48,
             color: "rgba(255,255,255,0.35)", fontSize: 13,
@@ -286,7 +287,7 @@ function HomePage({ onNavigate }) {
           </div>
         </div>
 
-        {/* Scroll hint at bottom */}
+        {/* Scroll hint */}
         <div style={{
           position: "absolute",
           bottom: 24,
@@ -303,6 +304,105 @@ function HomePage({ onNavigate }) {
         }}>
           <span>Scroll down</span>
           <span style={{ fontSize: 18 }}>↓</span>
+        </div>
+      </section>
+
+      {/* ── SECTION 2: FULL-SCREEN IMAGE ── */}
+      <section style={{
+        position: "relative",
+        width: "100%",
+        height: "100vh",
+        overflow: "hidden",
+        display: "flex",
+        alignItems: "center",
+      }}>
+        {/* Full-screen image with color treatment */}
+        <div style={{
+          position: "absolute",
+          inset: 0,
+          background: `url('/hero-illustration.jpg') center/cover no-repeat`,
+          filter: "hue-rotate(340deg) saturate(1.3) brightness(1.1) contrast(1.05)",
+          transform: "scale(1.05)",
+        }} />
+        
+        {/* Warm amber overlay */}
+        <div style={{
+          position: "absolute",
+          inset: 0,
+          background: "linear-gradient(135deg, rgba(232,145,42,0.15) 0%, rgba(37,99,235,0.08) 50%, rgba(10,42,26,0.2) 100%)",
+          mixBlendMode: "overlay",
+        }} />
+
+        {/* Dark overlay for text readability */}
+        <div style={{
+          position: "absolute",
+          inset: 0,
+          background: "rgba(0,0,0,0.25)",
+          zIndex: 1,
+        }} />
+
+        {/* Text overlay */}
+        <div style={{
+          position: "relative",
+          zIndex: 2,
+          maxWidth: 700,
+          margin: "0 auto",
+          padding: "40px 32px",
+          width: "100%",
+          textAlign: "center",
+        }}>
+          <h2 style={{
+            fontFamily: "'Playfair Display', Georgia, serif",
+            fontSize: 42, fontWeight: 700, lineHeight: 1.2,
+            margin: "0 0 16px",
+            color: "#fff",
+            textShadow: "0 2px 24px rgba(0,0,0,0.3)",
+          }}>
+            Solar Power Made<br />
+            <span style={{
+              background: "linear-gradient(135deg, #fbbf24, #e8912a)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              backgroundClip: "text",
+            }}>Simple & Accessible</span>
+          </h2>
+          <p style={{
+            fontSize: 17, lineHeight: 1.7,
+            color: "rgba(255,255,255,0.7)",
+            maxWidth: 500, margin: "0 auto 32px",
+          }}>
+            Whether you're a homeowner or just curious — RoofRay gives you instant answers, real estimates, and a complete solar companion.
+          </p>
+          <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+            <button onClick={() => onNavigate("visualise")}
+              style={{
+                padding: "14px 28px", fontSize: 15, fontWeight: 600,
+                fontFamily: "inherit",
+                background: "linear-gradient(135deg, #e8912a, #f59e0b)",
+                color: "#0a2a1a", border: "none", borderRadius: 12,
+                cursor: "pointer",
+                boxShadow: "0 4px 20px rgba(232,145,42,0.3)",
+                transition: "all 0.2s ease",
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-2px)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; }}>
+              ☀️ Get Started
+            </button>
+            <button onClick={() => onNavigate("subsidies")}
+              style={{
+                padding: "14px 28px", fontSize: 15, fontWeight: 500,
+                fontFamily: "inherit",
+                background: "rgba(255,255,255,0.1)", color: "#fff",
+                border: "1px solid rgba(255,255,255,0.2)", borderRadius: 12,
+                cursor: "pointer",
+                backdropFilter: "blur(8px)",
+                transition: "all 0.2s ease",
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.18)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.1)"; }}>
+              💰 View Subsidies
+            </button>
+          </div>
         </div>
       </section>
 
