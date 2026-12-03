@@ -720,3 +720,46 @@ if vt.strip():
     else:
         st.warning("No bill, tariff, size or place found in the text. Say numbers as digits where possible.")
 st.caption("Audio is sent to Google's free speech service for transcription, so avoid reading out personal details. Recognition can be wrong, so always check the values before applying.")
+
+st.divider(); st.header("Plain-language summary / सारांश / ಸಾರಾಂಶ")
+sl = st.radio("Language", ["English", "हिन्दी", "ಕನ್ನಡ"], horizontal=True, key="sumlang")
+_sv, _nc, _pb, _cum = R[kw]
+_ok = _pb[~np.isnan(_pb)]
+_a, _b = np.percentile(_sv, [10, 90])
+_c = np.median(_nc)
+_w = int(round(np.nansum(_pb <= 6) / NR * 100))
+_gen = f"{gen.sum():,.0f}"
+_place = p["name"]
+if len(_ok):
+    _q1, _q2, _q3 = np.percentile(_ok, [10, 50, 90])
+    _pbtxt = {"English": f"Payback is likely between {_q1:.1f} and {_q3:.1f} years (typical {_q2:.1f}).",
+              "हिन्दी": f"लागत वापस आने में {_q1:.1f} से {_q3:.1f} साल लग सकते हैं (सामान्यतः {_q2:.1f} साल)।",
+              "ಕನ್ನಡ": f"ಹೂಡಿಕೆ ಮರಳಿ ಬರಲು {_q1:.1f} ರಿಂದ {_q3:.1f} ವರ್ಷ ಬೇಕಾಗಬಹುದು (ಸಾಮಾನ್ಯವಾಗಿ {_q2:.1f} ವರ್ಷ)."}[sl]
+else:
+    _pbtxt = {"English": "Under these inputs the system does not pay back within 25 years.",
+              "हिन्दी": "इन इनपुट के साथ 25 साल में लागत वापस नहीं आती।",
+              "ಕನ್ನಡ": "ಈ ಇನ್‌ಪುಟ್‌ಗಳೊಂದಿಗೆ 25 ವರ್ಷಗಳಲ್ಲಿ ಹೂಡಿಕೆ ಮರಳುವುದಿಲ್ಲ."}[sl]
+
+TXT = {
+ "English": f"For a {kw} kW system in {_place}: expected generation is about {_gen} units a year. "
+            f"Yearly saving is likely between ₹{_a:,.0f} and ₹{_b:,.0f}. Cost after subsidy is about ₹{_c:,.0f}. "
+            f"{_pbtxt} In {_w}% of scenarios it pays back within 6 years. "
+            f"This is an estimate, not a quote or financial advice.",
+ "हिन्दी": f"{_place} में {kw} किलोवाट सिस्टम से साल भर में लगभग {_gen} यूनिट बिजली बनने का अनुमान है। "
+           f"सालाना बचत ₹{_a:,.0f} से ₹{_b:,.0f} के बीच रहने की संभावना है। सब्सिडी के बाद लागत लगभग ₹{_c:,.0f} होगी। "
+           f"{_pbtxt} {_w}% परिदृश्यों में 6 साल के भीतर लागत वापस आ जाती है। "
+           f"यह केवल एक अनुमान है, कोटेशन या वित्तीय सलाह नहीं।",
+ "ಕನ್ನಡ": f"{_place}ನಲ್ಲಿ {kw} ಕಿಲೋವ್ಯಾಟ್ ವ್ಯವಸ್ಥೆಯಿಂದ ವರ್ಷಕ್ಕೆ ಸುಮಾರು {_gen} ಯೂನಿಟ್ ವಿದ್ಯುತ್ ಉತ್ಪಾದನೆಯಾಗುವ ನಿರೀಕ್ಷೆಯಿದೆ. "
+          f"ವಾರ್ಷಿಕ ಉಳಿತಾಯ ₹{_a:,.0f} ರಿಂದ ₹{_b:,.0f} ನಡುವೆ ಇರುವ ಸಾಧ್ಯತೆ ಇದೆ. ಸಬ್ಸಿಡಿ ನಂತರದ ವೆಚ್ಚ ಸುಮಾರು ₹{_c:,.0f}. "
+          f"{_pbtxt} {_w}% ಸನ್ನಿವೇಶಗಳಲ್ಲಿ 6 ವರ್ಷಗಳೊಳಗೆ ಹೂಡಿಕೆ ಮರಳುತ್ತದೆ. "
+          f"ಇದು ಕೇವಲ ಅಂದಾಜು, ಕೊಟೇಶನ್ ಅಥವಾ ಹಣಕಾಸು ಸಲಹೆ ಅಲ್ಲ.",
+}
+GLOS = {
+ "English": "**Terms:** Payback = years to recover the cost. Net metering = exported units are credited on your bill. Subsidy = government support that lowers the cost. kW = system size.",
+ "हिन्दी": "**शब्द:** पेबैक = लागत वापस आने के साल। नेट मीटरिंग = ग्रिड को भेजी गई यूनिट बिल में जुड़ती हैं। सब्सिडी = सरकारी सहायता जो लागत घटाती है। kW = सिस्टम का आकार।",
+ "ಕನ್ನಡ": "**ಪದಗಳು:** ಪೇಬ್ಯಾಕ್ = ವೆಚ್ಚ ಮರಳಿ ಬರಲು ಬೇಕಾದ ವರ್ಷಗಳು. ನೆಟ್ ಮೀಟರಿಂಗ್ = ಗ್ರಿಡ್‌ಗೆ ಕಳುಹಿಸಿದ ಯೂನಿಟ್‌ಗಳು ಬಿಲ್‌ನಲ್ಲಿ ಜಮೆಯಾಗುತ್ತವೆ. ಸಬ್ಸಿಡಿ = ವೆಚ್ಚ ಕಡಿಮೆ ಮಾಡುವ ಸರ್ಕಾರಿ ಸಹಾಯ. kW = ವ್ಯವಸ್ಥೆಯ ಗಾತ್ರ.",
+}
+st.success(TXT[sl])
+st.markdown(GLOS[sl])
+st.download_button("Download summary (txt)", TXT[sl], "roofray_summary.txt", "text/plain")
+st.caption("The text is a fixed template filled with the engine's numbers, so it never invents figures. Only this summary is translated; the rest of the app is in English. Have a native speaker check the wording before the demo.")
