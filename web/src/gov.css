@@ -972,6 +972,10 @@ body {
   60% { transform: translateX(-4px); }
   80% { transform: translateX(4px); }
 }
+@keyframes bounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(8px); }
+}
 
 /* ---------------------------------------------------------- responsive */
 

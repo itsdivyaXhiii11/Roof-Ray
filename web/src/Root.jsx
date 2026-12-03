@@ -158,15 +158,16 @@ function HomePage({ onNavigate }) {
 
   return (
     <div>
-      {/* ── Premium Video Hero ── */}
+      {/* ── FULL-SCREEN VIDEO HERO ── */}
       <section style={{
         position: "relative",
+        width: "100%",
+        height: "100vh",
         overflow: "hidden",
-        minHeight: "90vh",
         display: "flex",
         alignItems: "center",
       }}>
-        {/* Video Background */}
+        {/* Video Background - fills entire viewport */}
         <video
           ref={videoRef}
           autoPlay
@@ -175,191 +176,259 @@ function HomePage({ onNavigate }) {
           playsInline
           style={{
             position: "absolute",
-            inset: 0,
+            top: 0,
+            left: 0,
             width: "100%",
             height: "100%",
             objectFit: "cover",
-            filter: "brightness(0.35) saturate(1.3)",
+            filter: "brightness(0.4) saturate(1.2)",
           }}
         >
           <source src="/hero-solar.mp4" type="video/mp4" />
         </video>
 
-        {/* Dark gradient overlay */}
+        {/* Dark gradient overlay over full video */}
         <div style={{
           position: "absolute",
           inset: 0,
-          background: "linear-gradient(135deg, rgba(10,42,26,0.88) 0%, rgba(20,69,47,0.65) 50%, rgba(13,31,60,0.5) 100%)",
+          background: "linear-gradient(135deg, rgba(10,42,26,0.85) 0%, rgba(20,69,47,0.6) 50%, rgba(13,31,60,0.4) 100%)",
           zIndex: 1,
         }} />
 
-        {/* Content */}
+        {/* Centered text content */}
         <div style={{
           position: "relative",
           zIndex: 2,
-          maxWidth: 1100,
+          maxWidth: 800,
           margin: "0 auto",
-          padding: "80px 32px",
+          padding: "40px 32px",
           width: "100%",
+          textAlign: "center",
         }}>
           <div style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 48,
-            flexWrap: "wrap",
+            display: "inline-flex", alignItems: "center", gap: 8,
+            background: "rgba(255,255,255,0.1)", backdropFilter: "blur(12px)",
+            border: "1px solid rgba(255,255,255,0.15)",
+            borderRadius: 20, padding: "6px 16px 6px 6px", marginBottom: 28,
+            fontSize: 13, color: "rgba(255,255,255,0.75)",
           }}>
-            {/* Left: Text */}
-            <div style={{ flex: "1 1 460px" }}>
-              <div style={{
-                display: "inline-flex", alignItems: "center", gap: 8,
-                background: "rgba(255,255,255,0.1)", backdropFilter: "blur(12px)",
-                border: "1px solid rgba(255,255,255,0.15)",
-                borderRadius: 20, padding: "6px 16px 6px 6px", marginBottom: 24,
-                fontSize: 13, color: "rgba(255,255,255,0.75)",
-              }}>
-                <span style={{
-                  background: "linear-gradient(135deg, #e8912a, #f59e0b)",
-                  color: "#0a2a1a", borderRadius: 14, padding: "2px 10px",
-                  fontSize: 11, fontWeight: 700,
-                }}>NEW</span>
-                AI-powered solar assistant is now live
-              </div>
+            <span style={{
+              background: "linear-gradient(135deg, #e8912a, #f59e0b)",
+              color: "#0a2a1a", borderRadius: 14, padding: "2px 10px",
+              fontSize: 11, fontWeight: 700,
+            }}>NEW</span>
+            AI-powered solar assistant is now live
+          </div>
 
-              <h1 style={{
-                fontFamily: "'Playfair Display', Georgia, serif",
-                fontSize: 52, fontWeight: 700, lineHeight: 1.1,
-                margin: "0 0 16px",
-                color: "#fff",
-                letterSpacing: "-0.03em",
-                textShadow: "0 2px 24px rgba(0,0,0,0.3)",
-              }}>
-                Your Solar Journey,<br />
-                <span style={{
-                  background: "linear-gradient(135deg, #fbbf24, #e8912a, #f59e0b)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                  backgroundClip: "text",
-                }}>Simplified</span>
-              </h1>
+          <h1 style={{
+            fontFamily: "'Playfair Display', Georgia, serif",
+            fontSize: 56, fontWeight: 700, lineHeight: 1.15,
+            margin: "0 0 20px",
+            color: "#fff",
+            letterSpacing: "-0.03em",
+            textShadow: "0 2px 30px rgba(0,0,0,0.4)",
+          }}>
+            Your Solar Journey,<br />
+            <span style={{
+              background: "linear-gradient(135deg, #fbbf24, #e8912a, #f59e0b)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              backgroundClip: "text",
+            }}>Simplified</span>
+          </h1>
 
-              <p style={{
-                fontSize: 17, lineHeight: 1.7,
-                color: "rgba(255,255,255,0.7)",
-                maxWidth: 500, margin: "0 0 32px",
-              }}>
-                From AI call assistant to real-time monitoring — everything you need to go solar, all in one place. No jargon, no pressure.
-              </p>
+          <p style={{
+            fontSize: 18, lineHeight: 1.7,
+            color: "rgba(255,255,255,0.7)",
+            maxWidth: 560, margin: "0 auto 36px",
+          }}>
+            From AI call assistant to real-time monitoring — everything you need to go solar, all in one place. No jargon, no pressure.
+          </p>
 
-              <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-                <button onClick={() => onNavigate("visualise")}
-                  style={{
-                    padding: "14px 32px", fontSize: 16, fontWeight: 600,
-                    fontFamily: "inherit",
-                    background: "linear-gradient(135deg, #e8912a, #f59e0b)",
-                    color: "#0a2a1a", border: "none", borderRadius: 12,
-                    cursor: "pointer",
-                    boxShadow: "0 4px 24px rgba(232,145,42,0.35)",
-                    transition: "all 0.2s ease",
-                  }}
-                  onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = "0 8px 32px rgba(232,145,42,0.5)"; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = "0 4px 24px rgba(232,145,42,0.35)"; }}>
-                  ☀️ Get Your Solar Estimate
-                </button>
-                <button onClick={() => setShowChat(true)}
-                  style={{
-                    padding: "14px 32px", fontSize: 16, fontWeight: 500,
-                    fontFamily: "inherit",
-                    background: "rgba(255,255,255,0.1)", color: "#fff",
-                    border: "1px solid rgba(255,255,255,0.2)", borderRadius: 12,
-                    cursor: "pointer",
-                    backdropFilter: "blur(8px)",
-                    transition: "all 0.2s ease",
-                  }}
-                  onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.18)"; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.1)"; }}>
-                  📞 Talk to AI Assistant
-                </button>
-              </div>
+          <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+            <button onClick={() => onNavigate("visualise")}
+              style={{
+                padding: "16px 36px", fontSize: 16, fontWeight: 600,
+                fontFamily: "inherit",
+                background: "linear-gradient(135deg, #e8912a, #f59e0b)",
+                color: "#0a2a1a", border: "none", borderRadius: 12,
+                cursor: "pointer",
+                boxShadow: "0 4px 24px rgba(232,145,42,0.35)",
+                transition: "all 0.2s ease",
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = "0 8px 32px rgba(232,145,42,0.5)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = "0 4px 24px rgba(232,145,42,0.35)"; }}>
+              ☀️ Get Your Solar Estimate
+            </button>
+            <button onClick={() => setShowChat(true)}
+              style={{
+                padding: "16px 36px", fontSize: 16, fontWeight: 500,
+                fontFamily: "inherit",
+                background: "rgba(255,255,255,0.1)", color: "#fff",
+                border: "1px solid rgba(255,255,255,0.2)", borderRadius: 12,
+                cursor: "pointer",
+                backdropFilter: "blur(8px)",
+                transition: "all 0.2s ease",
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.18)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.1)"; }}>
+              📞 Talk to AI Assistant
+            </button>
+          </div>
 
-              {/* Trust indicators */}
-              <div style={{
-                display: "flex", gap: 28, marginTop: 44,
-                color: "rgba(255,255,255,0.35)", fontSize: 13,
-                flexWrap: "wrap",
-              }}>
-                <span>⚡ No signup required</span>
-                <span>🔒 Your data is private</span>
-                <span>🇮🇳 Built for Indian homes</span>
-                <span>📊 Powered by PVGIS</span>
-              </div>
-            </div>
-
-            {/* Right: Styled Illustration */}
-            <div style={{
-              flex: "1 1 360px",
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-            }}>
-              <div style={{
-                position: "relative",
-                width: "100%",
-                maxWidth: 420,
-                aspectRatio: "1",
-                borderRadius: 24,
-                overflow: "hidden",
-                boxShadow: "0 24px 80px rgba(0,0,0,0.5)",
-                border: "1px solid rgba(255,255,255,0.08)",
-              }}>
-                {/* Image with color treatment */}
-                <div style={{
-                  position: "absolute",
-                  inset: 0,
-                  background: `url('/hero-illustration.jpg') center/cover no-repeat`,
-                  filter: "hue-rotate(5deg) saturate(1.2) brightness(1.05) contrast(1.05)",
-                }} />
-                {/* Warm amber overlay for aesthetic solar feel */}
-                <div style={{
-                  position: "absolute",
-                  inset: 0,
-                  background: "linear-gradient(135deg, rgba(232,145,42,0.12) 0%, rgba(37,99,235,0.08) 50%, rgba(10,42,26,0.15) 100%)",
-                  mixBlendMode: "overlay",
-                }} />
-                {/* Sun glow */}
-                <div style={{
-                  position: "absolute",
-                  top: "-15%",
-                  right: "-15%",
-                  width: "70%",
-                  height: "70%",
-                  background: "radial-gradient(circle, rgba(251,191,36,0.12) 0%, transparent 70%)",
-                  borderRadius: "50%",
-                  pointerEvents: "none",
-                }} />
-                {/* Subtle border accent */}
-                <div style={{
-                  position: "absolute",
-                  inset: 0,
-                  borderRadius: 24,
-                  border: "1px solid rgba(255,255,255,0.06)",
-                  pointerEvents: "none",
-                }} />
-              </div>
-            </div>
+          {/* Trust indicators */}
+          <div style={{
+            display: "flex", gap: 28, marginTop: 48,
+            color: "rgba(255,255,255,0.35)", fontSize: 13,
+            flexWrap: "wrap", justifyContent: "center",
+          }}>
+            <span>⚡ No signup required</span>
+            <span>🔒 Your data is private</span>
+            <span>🇮🇳 Built for Indian homes</span>
+            <span>📊 Powered by PVGIS</span>
           </div>
         </div>
 
-        {/* Bottom fade to next section */}
+        {/* Scroll hint at bottom */}
         <div style={{
           position: "absolute",
-          bottom: 0,
-          left: 0,
-          right: 0,
-          height: 100,
-          background: "linear-gradient(to top, var(--rr-paper) 0%, transparent 100%)",
-          zIndex: 2,
-          pointerEvents: "none",
+          bottom: 24,
+          left: "50%",
+          transform: "translateX(-50%)",
+          zIndex: 3,
+          color: "rgba(255,255,255,0.3)",
+          fontSize: 12,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 4,
+          animation: "bounce 2s infinite",
+        }}>
+          <span>Scroll down</span>
+          <span style={{ fontSize: 18 }}>↓</span>
+        </div>
+      </section>
+
+      {/* ── Styled Illustration Section Below Video ── */}
+      <section style={{
+        background: "linear-gradient(180deg, #0a2a1a 0%, #14452f 100%)",
+        padding: "80px 32px",
+        position: "relative",
+        overflow: "hidden",
+      }}>
+        {/* Decorative glow */}
+        <div style={{
+          position: "absolute", top: "-30%", right: "-10%",
+          width: 500, height: 500,
+          background: "radial-gradient(circle, rgba(232,145,42,0.08) 0%, transparent 70%)",
+          borderRadius: "50%", pointerEvents: "none",
         }} />
+        <div style={{
+          position: "absolute", bottom: "-20%", left: "-10%",
+          width: 400, height: 400,
+          background: "radial-gradient(circle, rgba(37,99,235,0.06) 0%, transparent 70%)",
+          borderRadius: "50%", pointerEvents: "none",
+        }} />
+
+        <div style={{
+          maxWidth: 960,
+          margin: "0 auto",
+          display: "flex",
+          alignItems: "center",
+          gap: 48,
+          flexWrap: "wrap",
+          position: "relative",
+          zIndex: 1,
+        }}>
+          {/* Left: Image */}
+          <div style={{ flex: "1 1 380px" }}>
+            <div style={{
+              position: "relative",
+              width: "100%",
+              maxWidth: 440,
+              aspectRatio: "1",
+              borderRadius: 24,
+              overflow: "hidden",
+              boxShadow: "0 24px 80px rgba(0,0,0,0.4)",
+              border: "1px solid rgba(255,255,255,0.08)",
+              margin: "0 auto",
+            }}>
+              <div style={{
+                position: "absolute",
+                inset: 0,
+                background: `url('/hero-illustration.jpg') center/cover no-repeat`,
+                filter: "hue-rotate(5deg) saturate(1.2) brightness(1.05) contrast(1.05)",
+              }} />
+              <div style={{
+                position: "absolute",
+                inset: 0,
+                background: "linear-gradient(135deg, rgba(232,145,42,0.12) 0%, rgba(37,99,235,0.08) 50%, rgba(10,42,26,0.15) 100%)",
+                mixBlendMode: "overlay",
+              }} />
+              <div style={{
+                position: "absolute",
+                top: "-15%",
+                right: "-15%",
+                width: "70%",
+                height: "70%",
+                background: "radial-gradient(circle, rgba(251,191,36,0.12) 0%, transparent 70%)",
+                borderRadius: "50%",
+                pointerEvents: "none",
+              }} />
+              <div style={{
+                position: "absolute",
+                inset: 0,
+                borderRadius: 24,
+                border: "1px solid rgba(255,255,255,0.06)",
+                pointerEvents: "none",
+              }} />
+            </div>
+          </div>
+
+          {/* Right: Text */}
+          <div style={{ flex: "1 1 380px" }}>
+            <h2 style={{
+              fontFamily: "'Playfair Display', Georgia, serif",
+              fontSize: 34, fontWeight: 700, lineHeight: 1.2,
+              margin: "0 0 16px",
+              color: "#fff",
+            }}>
+              Solar Power Made<br />
+              <span style={{
+                background: "linear-gradient(135deg, #fbbf24, #e8912a)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                backgroundClip: "text",
+              }}>Simple & Accessible</span>
+            </h2>
+            <p style={{
+              fontSize: 15, lineHeight: 1.7,
+              color: "rgba(255,255,255,0.65)",
+              margin: "0 0 24px",
+            }}>
+              Whether you're a homeowner looking to reduce bills or just curious about solar —
+              RoofRay gives you instant answers, real estimates, and a complete solar companion.
+            </p>
+            <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+              {[
+                { icon: "⚡", label: "Instant Estimates" },
+                { icon: "💰", label: "Subsidy Finder" },
+                { icon: "📊", label: "Live Monitoring" },
+              ].map((item) => (
+                <div key={item.label} style={{
+                  display: "flex", alignItems: "center", gap: 8,
+                  background: "rgba(255,255,255,0.06)",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  borderRadius: 10, padding: "10px 16px",
+                  color: "rgba(255,255,255,0.8)", fontSize: 13,
+                }}>
+                  <span>{item.icon}</span>
+                  <span>{item.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* ── Stats Bar ── */}
