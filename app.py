@@ -453,3 +453,37 @@ if qrows:
     st.markdown("**Ask every installer for:** the shading analysis, the generation simulation with its assumptions, panel and inverter warranty, who handles net-metering and subsidy paperwork, and the price if the sanctioned load must be raised.")
 else:
     st.info("Enter a price for at least one quote to audit it.")
+
+st.divider(); st.header("Consumption tracking")
+up = st.file_uploader("Upload readings CSV (columns: date, units), or edit the table below", type="csv")
+base_units = [max(bills[i] - fixed*sload*1.09, 0) / (rate * 1.09) for i in range(12)]
+if up:
+    d = pd.read_csv(up)
+    d.columns = [c.strip().lower() for c in d.columns]
+    d["date"] = pd.to_datetime(d["date"], dayfirst=True)
+    units = d.groupby(d["date"].dt.month)["units"].sum().reindex(range(1, 13)).fillna(0).values
+else:
+    ed = st.data_editor(pd.DataFrame({"Month": MONTHS, "Units kWh": np.round(base_units)}),
+                        hide_index=True, key="cons")
+    units = ed["Units kWh"].values.astype(float)
+
+solar_m = gen.reindex(range(1, 13)).values
+summer = units[2:6].mean(); other = np.r_[units[:2], units[6:]].mean()
+m1, m2, m3, m4 = st.columns(4)
+m1.metric("Yearly use", f"{units.sum():,.0f} kWh")
+m2.metric("Average per day", f"{units.sum()/365:,.1f} kWh")
+m3.metric("Peak month", MONTHS[int(units.argmax())], f"{units.max():,.0f} kWh")
+m4.metric("Summer vs other months", f"{summer/other:.2f}x" if other else "n/a")
+
+cov = np.minimum(solar_m, units).sum() / units.sum() * 100 if units.sum() else 0
+st.metric(f"Share of use met by {kw} kW solar (monthly basis)", f"{cov:.0f}%")
+tr = go.Figure()
+tr.add_trace(go.Bar(x=MONTHS, y=units, name="Consumption kWh"))
+tr.add_trace(go.Scatter(x=MONTHS, y=solar_m, name="Solar kWh", line=dict(width=3)))
+tr.update_layout(height=360, title="Consumption vs solar by month")
+st.plotly_chart(tr, width="stretch")
+est = units * rate * 1.09 + fixed * sload * 1.09
+st.dataframe(pd.DataFrame({"Units kWh": units.round(), "Solar kWh": solar_m.round(),
+                           "Estimated bill ₹": est.round()}, index=MONTHS).T)
+if other and summer / other > 1.4:
+    st.info("Summer use is much higher than other months, which is typical of cooling load. Solar output also peaks in these months, which helps.")
