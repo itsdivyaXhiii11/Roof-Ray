@@ -1,13 +1,9 @@
+streamlit
 pvlib
 numpy
 pandas
 scipy
-pydantic
-pyyaml
-streamlit
+requests
 plotly
-pytest
-opencv-python
-anthropic
-python-dotenv
-reportlab
+fpdf2
+pyyaml
