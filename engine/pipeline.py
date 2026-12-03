@@ -17,7 +17,7 @@ else:
 def build_assumptions(cfg, inp, t):
     d, s = cfg['defaults'], cfg['subsidy']
     slabs = '; '.join(
-        ('above that' if u is None else 'up to ' + str(u) + ' kWh') + ': Rs ' + str(r)
+        (('all units' if len(t['slabs']) == 1 else 'above that') if u is None else 'up to ' + str(u) + ' kWh') + ': Rs ' + str(r)
         for u, r in t['slabs'])
     sunlight = ('MOCK placeholder numbers' if USE_MOCK
                 else 'Hourly typical year, cached in data/')

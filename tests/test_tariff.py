@@ -5,7 +5,8 @@ from engine import tariff
 from settings import load_config
 
 cfg = load_config()
-T = cfg["tariffs"]["Bengaluru"]
+# fixed example tariff, so hand checks do not change when real rates are updated
+T = {"slabs": [[100, 4.5], [200, 6.0], [None, 7.0]], "fixed_charge": 100, "tax_pct": 0}
 
 
 def test_bill_points():
@@ -13,6 +14,11 @@ def test_bill_points():
     assert tariff.bill_amount(100, T) == 550
     assert tariff.bill_amount(150, T) == 850
     assert tariff.bill_amount(250, T) == 1500
+
+
+def test_configured_tariff():
+    t = cfg["tariffs"]["Bengaluru"]
+    assert tariff.bill_amount(100, t) == pytest.approx((100 * 6.15 + 450) * 1.09)
 
 
 def test_inverse():

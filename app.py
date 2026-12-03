@@ -275,5 +275,5 @@ report += ['', 'Quote check ({} kW at {}): {}'.format(
 report += ['', 'Assumptions:'] + [
     '- {Assumption}: {Value} [{Status}]'.format(**row) for row in assumptions.to_dict('records')]
 st.download_button('Download this estimate', '\n'.join(report), 'roofray_estimate.txt')
-st.caption('Estimate only. Not financial advice and not a quote. Tariffs and costs are '
-           'illustrative; verify with your DISCOM and installers.')
+st.caption('Estimate only. Not financial advice and not a quote. Tariffs are from third-party '
+           'summaries and costs are illustrative; verify with your DISCOM and installers.')
