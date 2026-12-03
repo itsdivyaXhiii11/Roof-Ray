@@ -34,3 +34,11 @@ Person A: Phases 1, 3, 4. Person B: Phases 2, 5, 9.
 (Phase 5 belongs to A in the full plan, but B writes it in round 1.)
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/contract.md](docs/contract.md).
+
+## Frontend (React + Vite)
+```
+cd frontend
+npm install
+npm run dev
+```
+Landing page only for now; it is not connected to the Python engine. Design notes: [docs/design-system.md](docs/design-system.md).
