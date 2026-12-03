@@ -672,18 +672,19 @@ vl = st.selectbox("Language", {"English (India)": "en-IN", "Hindi": "hi-IN", "Ka
 LANG = {"English (India)": "en-IN", "Hindi": "hi-IN", "Kannada": "kn-IN"}[vl]
 st.caption('Try: "my monthly bill is 2500 rupees, tariff 6 rupees per unit, 3 kilowatt, Mumbai" or "summer bill 4000 winter bill 2000".')
 audio = st.audio_input("Record")
-if audio is not None:
+if audio is not None and st.session_state.get("last_audio") != (hash(audio.getvalue()), LANG):
+    st.session_state["last_audio"] = (hash(audio.getvalue()), LANG)
     try:
         rec = sr.Recognizer()
         with sr.AudioFile(io.BytesIO(audio.getvalue())) as src:
             clip = rec.record(src)
-        st.session_state["vtext"] = rec.recognize_google(clip, language=LANG)
+        st.session_state["vt_box"] = rec.recognize_google(clip, language=LANG)
     except sr.UnknownValueError:
         st.warning("Could not understand the audio. Speak closer to the mic and try again.")
     except Exception as e:
         st.error(f"Transcription failed (needs internet): {e}")
 
-vt = st.text_area("Transcript (edit if needed)", st.session_state.get("vtext", ""), key="vt_box")
+vt = st.text_area("Transcript (edit if needed)", key="vt_box")
 
 def parse_voice(t):
     t = t.lower().replace(",", "")
