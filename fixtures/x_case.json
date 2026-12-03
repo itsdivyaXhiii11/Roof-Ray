@@ -5,6 +5,44 @@
   "winter_bill": 1500,
   "summer_bill": 3000,
   "shading": "Moderate",
-  "sizes_kw": [2, 3, 5],
-  "quotes": []
+  "sizes_kw": [
+    2,
+    3,
+    5
+  ],
+  "quotes": [
+    {
+      "installer": "Sample A",
+      "kw": 2,
+      "price": 130000,
+      "claimed_savings": 17000,
+      "claimed_payback": 4.5,
+      "includes": [
+        "structure",
+        "gst",
+        "warranty"
+      ]
+    },
+    {
+      "installer": "Sample B",
+      "kw": 3,
+      "price": 195000,
+      "claimed_savings": 30000,
+      "claimed_payback": 3.5,
+      "includes": [
+        "structure",
+        "gst"
+      ]
+    },
+    {
+      "installer": "Sample C",
+      "kw": 5,
+      "price": 300000,
+      "claimed_savings": 48000,
+      "claimed_payback": 3.0,
+      "includes": [
+        "gst"
+      ]
+    }
+  ]
 }
