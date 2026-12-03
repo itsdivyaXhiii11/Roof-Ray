@@ -360,7 +360,7 @@ function HomePage({ onNavigate, setShowChat }) {
         </div>
       </section>
 
-      {/* ── Blur Card Carousel ── */}
+      {/* ── Expandable Accordion Cards ── */}
       <section style={{
         background: "linear-gradient(135deg, #0a2a1a 0%, #14452f 50%, #0d1f3c 100%)",
         padding: "80px 32px",
@@ -394,7 +394,7 @@ function HomePage({ onNavigate, setShowChat }) {
           </p>
         </div>
 
-        <FlashcardCarousel features={features} onNavigate={onNavigate} />
+        <ExpandableCards features={features} onNavigate={onNavigate} />
       </section>
 
       {/* ── How It Works ── */}
@@ -519,158 +519,158 @@ function HomePage({ onNavigate, setShowChat }) {
 }
 
 /* ==============================
-   FLASHCARD CAROUSEL COMPONENT
+   EXPANDABLE ACCORDION CARDS
    ============================== */
-function FlashcardCarousel({ features, onNavigate }) {
-  const [active, setActive] = useState(0);
-  const [direction, setDirection] = useState("next");
-  const intervalRef = useRef(null);
+function ExpandableCards({ features, onNavigate }) {
+  const [expanded, setExpanded] = useState(null);
 
-  const startAutoPlay = useCallback(() => {
-    clearInterval(intervalRef.current);
-    intervalRef.current = setInterval(() => {
-      setDirection("next");
-      setActive((prev) => (prev + 1) % features.length);
-    }, 4000);
-  }, [features.length]);
-
-  useEffect(() => {
-    startAutoPlay();
-    return () => clearInterval(intervalRef.current);
-  }, [startAutoPlay]);
-
-  const goTo = (index) => {
-    setDirection(index > active ? "next" : "prev");
-    setActive(index);
-    startAutoPlay();
+  const toggle = (index) => {
+    setExpanded(expanded === index ? null : index);
   };
-
-  const f = features[active];
 
   return (
     <div style={{
-      maxWidth: 520,
+      maxWidth: 700,
       margin: "0 auto",
+      display: "flex",
+      flexDirection: "column",
+      gap: 12,
       position: "relative",
+      zIndex: 1,
     }}>
-      {/* Blur Glass Card */}
-      <div
-        onClick={() => { f.onClick(); }}
-        style={{
-          background: "rgba(255,255,255,0.08)",
-          backdropFilter: "blur(20px)",
-          WebkitBackdropFilter: "blur(20px)",
-          borderRadius: 20,
-          padding: "40px 36px",
-          boxShadow: "0 8px 40px rgba(0,0,0,0.2)",
-          border: "1px solid rgba(255,255,255,0.1)",
-          cursor: "pointer",
-          transition: "all 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
-          animation: direction === "next" ? "slideInRight 0.5s ease" : "slideInLeft 0.5s ease",
-          position: "relative",
-          overflow: "hidden",
-        }}
-        onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px) scale(1.01)"; e.currentTarget.style.boxShadow = "0 16px 56px rgba(0,0,0,0.3)"; e.currentTarget.style.borderColor = "rgba(255,255,255,0.2)"; }}
-        onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0) scale(1)"; e.currentTarget.style.boxShadow = "0 8px 40px rgba(0,0,0,0.2)"; e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; }}
-      >
-        {/* Gradient accent bar */}
-        <div style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 3,
-          background: `linear-gradient(90deg, ${f.color}, rgba(255,255,255,0.3))`,
-          opacity: 0.6,
-        }} />
-
-        {/* Icon */}
-        <div style={{
-          width: 52, height: 52, borderRadius: 14,
-          background: `rgba(255,255,255,0.1)`,
-          backdropFilter: "blur(8px)",
-          border: "1px solid rgba(255,255,255,0.08)",
-          display: "flex", alignItems: "center", justifyContent: "center",
-          fontSize: 24, marginBottom: 20,
-        }}>
-          {f.icon}
-        </div>
-
-        {/* Title */}
-        <h3 style={{
-          margin: "0 0 8px",
-          fontSize: 20, fontWeight: 700,
-          color: "#fff",
-          fontFamily: "'Playfair Display', Georgia, serif",
-        }}>
-          {f.title}
-        </h3>
-
-        {/* Description */}
-        <p style={{
-          margin: "0 0 20px",
-          fontSize: 15, lineHeight: 1.7,
-          color: "rgba(255,255,255,0.6)",
-        }}>
-          {f.desc}
-        </p>
-
-        {/* CTA */}
-        <span style={{
-          color: f.color,
-          fontSize: 14, fontWeight: 600,
-          display: "inline-flex", alignItems: "center", gap: 6,
-          opacity: 0.9,
-        }}>
-          {f.title.includes("Call") ? "Try now" :
-           f.title.includes("Estimate") ? "Get started" :
-           f.title.includes("Analyzer") ? "Analyze" :
-           f.title.includes("Sunlight") ? "Evaluate" :
-           f.title.includes("Subsidies") ? "Explore" :
-           f.title.includes("Monitoring") ? "View dashboard" :
-           f.title.includes("Battery") ? "Optimize" :
-           f.title.includes("Share") ? "Start sharing" :
-           "Check now"}
-          <span style={{ fontSize: 18, transition: "transform 0.2s" }}>→</span>
-        </span>
-      </div>
-
-      {/* Navigation Dots */}
-      <div style={{
-        display: "flex",
-        justifyContent: "center",
-        gap: 8,
-        marginTop: 28,
-      }}>
-        {features.map((_, i) => (
-          <button
+      {features.map((f, i) => {
+        const isOpen = expanded === i;
+        return (
+          <div
             key={i}
-            onClick={() => goTo(i)}
-            style={{
-              width: i === active ? 28 : 8,
-              height: 8,
-              borderRadius: 4,
-              border: "none",
-              background: i === active ? "rgba(255,255,255,0.8)" : "rgba(255,255,255,0.2)",
-              cursor: "pointer",
-              transition: "all 0.3s ease",
-              padding: 0,
+            onClick={() => {
+              if (isOpen) {
+                f.onClick();
+              } else {
+                toggle(i);
+              }
             }}
-            aria-label={`Slide ${i + 1}`}
-          />
-        ))}
-      </div>
+            style={{
+              background: "rgba(255,255,255,0.06)",
+              backdropFilter: "blur(16px)",
+              WebkitBackdropFilter: "blur(16px)",
+              borderRadius: 16,
+              border: `1px solid ${isOpen ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.06)"}`,
+              cursor: "pointer",
+              transition: "all 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
+              overflow: "hidden",
+              padding: isOpen ? "28px" : "18px 24px",
+              boxShadow: isOpen ? "0 8px 32px rgba(0,0,0,0.3)" : "none",
+            }}
+            onMouseEnter={(e) => {
+              if (!isOpen) {
+                e.currentTarget.style.background = "rgba(255,255,255,0.1)";
+                e.currentTarget.style.borderColor = "rgba(255,255,255,0.12)";
+              }
+            }}
+            onMouseLeave={(e) => {
+              if (!isOpen) {
+                e.currentTarget.style.background = "rgba(255,255,255,0.06)";
+                e.currentTarget.style.borderColor = "rgba(255,255,255,0.06)";
+              }
+            }}
+          >
+            {/* Header row */}
+            <div style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 16,
+            }}>
+              {/* Icon */}
+              <div style={{
+                width: 40,
+                height: 40,
+                borderRadius: 10,
+                background: "rgba(255,255,255,0.08)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 18,
+                flexShrink: 0,
+                transition: "all 0.3s ease",
+                transform: isOpen ? "scale(1.1)" : "scale(1)",
+              }}>
+                {f.icon}
+              </div>
 
-      {/* Counter */}
-      <div style={{
-        textAlign: "center",
-        marginTop: 8,
-        fontSize: 12,
-        color: "rgba(255,255,255,0.3)",
-        fontVariantNumeric: "tabular-nums",
-      }}>
-        {String(active + 1).padStart(2, "0")} / {String(features.length).padStart(2, "0")}
-      </div>
+              {/* Title */}
+              <div style={{ flex: 1 }}>
+                <h3 style={{
+                  margin: 0,
+                  fontSize: isOpen ? 18 : 15,
+                  fontWeight: 600,
+                  color: "#fff",
+                  transition: "font-size 0.3s ease",
+                }}>
+                  {f.title}
+                </h3>
+              </div>
+
+              {/* Expand indicator */}
+              <div style={{
+                width: 28,
+                height: 28,
+                borderRadius: "50%",
+                background: isOpen ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.06)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 14,
+                color: "rgba(255,255,255,0.5)",
+                transition: "all 0.3s ease",
+                transform: isOpen ? "rotate(45deg)" : "rotate(0deg)",
+                flexShrink: 0,
+              }}>
+                +
+              </div>
+            </div>
+
+            {/* Expanded content */}
+            <div style={{
+              maxHeight: isOpen ? 200 : 0,
+              opacity: isOpen ? 1 : 0,
+              overflow: "hidden",
+              transition: "all 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
+            }}>
+              <p style={{
+                margin: "16px 0 20px",
+                fontSize: 14,
+                lineHeight: 1.7,
+                color: "rgba(255,255,255,0.6)",
+              }}>
+                {f.desc}
+              </p>
+              <div style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                color: f.color,
+                fontSize: 13,
+                fontWeight: 600,
+                padding: "8px 16px",
+                background: "rgba(255,255,255,0.06)",
+                borderRadius: 8,
+                border: "1px solid rgba(255,255,255,0.06)",
+              }}>
+                {f.title.includes("Call") ? "Try now" :
+                 f.title.includes("Estimate") ? "Get started" :
+                 f.title.includes("Analyzer") ? "Analyze" :
+                 f.title.includes("Sunlight") ? "Evaluate" :
+                 f.title.includes("Subsidies") ? "Explore" :
+                 f.title.includes("Monitoring") ? "View dashboard" :
+                 f.title.includes("Battery") ? "Optimize" :
+                 f.title.includes("Share") ? "Start sharing" :
+                 "Check now"} →
+              </div>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
