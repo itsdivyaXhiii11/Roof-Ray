@@ -87,216 +87,388 @@ export default function Root() {
 }
 
 /* ==============================
-   HOME PAGE – Full Feature Hub
+   HOME PAGE – Modern Clean Design
    ============================== */
 function HomePage({ onNavigate }) {
   const [showChat, setShowChat] = useState(false);
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.play().catch(() => {});
+    }
+  }, []);
 
   const features = [
     {
-      icon: "📞",
-      title: "AI Call Assistant",
+      icon: "📞", title: "AI Call Assistant",
       desc: "Call our toll-free number. Our AI asks about your home & energy needs, then auto-fills your estimate online.",
-      action: "Try voice call",
-      tag: "New",
+      color: "#7c3aed", bg: "#f0e8ff",
       onClick: () => setShowChat(true),
     },
     {
-      icon: "☀️",
-      title: "Instant Solar Estimate",
+      icon: "☀️", title: "Instant Solar Estimate",
       desc: "Enter your address and get an instant rooftop solar analysis — no signup needed.",
-      action: "Get estimate →",
+      color: "#e8912a", bg: "#fef3e2",
       onClick: () => onNavigate("visualise"),
     },
     {
-      icon: "📊",
-      title: "Energy Analyzer",
+      icon: "📊", title: "Energy Analyzer",
       desc: "Compare your energy usage vs solar generation. Know exactly how much you'll save.",
-      action: "Analyze →",
+      color: "#2563eb", bg: "#e8f0fe",
       onClick: () => onNavigate("estimate"),
     },
     {
-      icon: "🔍",
-      title: "Rooftop Sunlight Evaluation",
+      icon: "🔍", title: "Rooftop Sunlight Evaluation",
       desc: "3D analysis of your roof's solar potential — shading, tilt, orientation, and more.",
-      action: "Evaluate →",
+      color: "#0d9488", bg: "#eefbf8",
       onClick: () => onNavigate("solar3d"),
     },
     {
-      icon: "💰",
-      title: "Local Subsidies & Schemes",
+      icon: "💰", title: "Local Subsidies & Schemes",
       desc: "Find every subsidy, scheme, and tax benefit available in your state and district.",
-      action: "View subsidies →",
+      color: "#2d6a4f", bg: "#e8f5ee",
       onClick: () => onNavigate("subsidies"),
     },
     {
-      icon: "📱",
-      title: "Real-Time Monitoring",
+      icon: "📱", title: "Real-Time Monitoring",
       desc: "Track your solar generation, consumption, and real savings — updated live.",
-      action: "Monitor →",
+      color: "#0891b2", bg: "#ecfeff",
       onClick: () => onNavigate("monitoring"),
     },
     {
-      icon: "🔋",
-      title: "Battery Optimizer",
+      icon: "🔋", title: "Battery Optimizer",
       desc: "Add a battery to store excess energy. Optimize your usage and cut grid dependence.",
-      action: "Optimize →",
+      color: "#7c3aed", bg: "#f0e8ff",
       onClick: () => onNavigate("battery"),
     },
     {
-      icon: "⚡",
-      title: "Share Extra Electricity",
+      icon: "⚡", title: "Share Extra Electricity",
       desc: "Sell your surplus solar power to neighbours or export it to the grid for credits.",
-      action: "Share →",
+      color: "#e8912a", bg: "#fef3e2",
       onClick: () => onNavigate("solarshare"),
     },
     {
-      icon: "🛠️",
-      title: "Fault Detection & Service",
+      icon: "🛠️", title: "Fault Detection & Service",
       desc: "AI detects faults instantly and auto-connects you with an authorized service centre near you.",
-      action: "Check system →",
+      color: "#dc2626", bg: "#fce8e6",
       onClick: () => onNavigate("fault"),
-    },
-    {
-      icon: "🔄",
-      title: "Proactive Callbacks",
-      desc: "We call you back automatically with updates on your estimate, savings, and system health.",
-      action: "Set reminders →",
-      tag: "Coming soon",
-      onClick: () => {},
     },
   ];
 
   return (
     <div>
-      {/* ── Hero Section ── */}
+      {/* ── Premium Video Hero ── */}
       <section style={{
-        background: "linear-gradient(160deg, #f7f6f2 0%, #e8f0fe 40%, #f0e8ff 100%)",
-        borderBottom: "1px solid var(--rr-line)",
-        padding: "60px 32px 48px",
         position: "relative",
         overflow: "hidden",
+        minHeight: "90vh",
+        display: "flex",
+        alignItems: "center",
+      }}>
+        {/* Video Background */}
+        <video
+          ref={videoRef}
+          autoPlay
+          muted
+          loop
+          playsInline
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            filter: "brightness(0.35) saturate(1.3)",
+          }}
+        >
+          <source src="/hero-solar.mp4" type="video/mp4" />
+        </video>
+
+        {/* Dark gradient overlay */}
+        <div style={{
+          position: "absolute",
+          inset: 0,
+          background: "linear-gradient(135deg, rgba(10,42,26,0.88) 0%, rgba(20,69,47,0.65) 50%, rgba(13,31,60,0.5) 100%)",
+          zIndex: 1,
+        }} />
+
+        {/* Content */}
+        <div style={{
+          position: "relative",
+          zIndex: 2,
+          maxWidth: 1100,
+          margin: "0 auto",
+          padding: "80px 32px",
+          width: "100%",
+        }}>
+          <div style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 48,
+            flexWrap: "wrap",
+          }}>
+            {/* Left: Text */}
+            <div style={{ flex: "1 1 460px" }}>
+              <div style={{
+                display: "inline-flex", alignItems: "center", gap: 8,
+                background: "rgba(255,255,255,0.1)", backdropFilter: "blur(12px)",
+                border: "1px solid rgba(255,255,255,0.15)",
+                borderRadius: 20, padding: "6px 16px 6px 6px", marginBottom: 24,
+                fontSize: 13, color: "rgba(255,255,255,0.75)",
+              }}>
+                <span style={{
+                  background: "linear-gradient(135deg, #e8912a, #f59e0b)",
+                  color: "#0a2a1a", borderRadius: 14, padding: "2px 10px",
+                  fontSize: 11, fontWeight: 700,
+                }}>NEW</span>
+                AI-powered solar assistant is now live
+              </div>
+
+              <h1 style={{
+                fontFamily: "'Playfair Display', Georgia, serif",
+                fontSize: 52, fontWeight: 700, lineHeight: 1.1,
+                margin: "0 0 16px",
+                color: "#fff",
+                letterSpacing: "-0.03em",
+                textShadow: "0 2px 24px rgba(0,0,0,0.3)",
+              }}>
+                Your Solar Journey,<br />
+                <span style={{
+                  background: "linear-gradient(135deg, #fbbf24, #e8912a, #f59e0b)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                  backgroundClip: "text",
+                }}>Simplified</span>
+              </h1>
+
+              <p style={{
+                fontSize: 17, lineHeight: 1.7,
+                color: "rgba(255,255,255,0.7)",
+                maxWidth: 500, margin: "0 0 32px",
+              }}>
+                From AI call assistant to real-time monitoring — everything you need to go solar, all in one place. No jargon, no pressure.
+              </p>
+
+              <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+                <button onClick={() => onNavigate("visualise")}
+                  style={{
+                    padding: "14px 32px", fontSize: 16, fontWeight: 600,
+                    fontFamily: "inherit",
+                    background: "linear-gradient(135deg, #e8912a, #f59e0b)",
+                    color: "#0a2a1a", border: "none", borderRadius: 12,
+                    cursor: "pointer",
+                    boxShadow: "0 4px 24px rgba(232,145,42,0.35)",
+                    transition: "all 0.2s ease",
+                  }}
+                  onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = "0 8px 32px rgba(232,145,42,0.5)"; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = "0 4px 24px rgba(232,145,42,0.35)"; }}>
+                  ☀️ Get Your Solar Estimate
+                </button>
+                <button onClick={() => setShowChat(true)}
+                  style={{
+                    padding: "14px 32px", fontSize: 16, fontWeight: 500,
+                    fontFamily: "inherit",
+                    background: "rgba(255,255,255,0.1)", color: "#fff",
+                    border: "1px solid rgba(255,255,255,0.2)", borderRadius: 12,
+                    cursor: "pointer",
+                    backdropFilter: "blur(8px)",
+                    transition: "all 0.2s ease",
+                  }}
+                  onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.18)"; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.1)"; }}>
+                  📞 Talk to AI Assistant
+                </button>
+              </div>
+
+              {/* Trust indicators */}
+              <div style={{
+                display: "flex", gap: 28, marginTop: 44,
+                color: "rgba(255,255,255,0.35)", fontSize: 13,
+                flexWrap: "wrap",
+              }}>
+                <span>⚡ No signup required</span>
+                <span>🔒 Your data is private</span>
+                <span>🇮🇳 Built for Indian homes</span>
+                <span>📊 Powered by PVGIS</span>
+              </div>
+            </div>
+
+            {/* Right: Styled Illustration */}
+            <div style={{
+              flex: "1 1 360px",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+            }}>
+              <div style={{
+                position: "relative",
+                width: "100%",
+                maxWidth: 420,
+                aspectRatio: "1",
+                borderRadius: 24,
+                overflow: "hidden",
+                boxShadow: "0 24px 80px rgba(0,0,0,0.5)",
+                border: "1px solid rgba(255,255,255,0.08)",
+              }}>
+                {/* Image with color treatment */}
+                <div style={{
+                  position: "absolute",
+                  inset: 0,
+                  background: `url('/hero-illustration.jpg') center/cover no-repeat`,
+                  filter: "hue-rotate(5deg) saturate(1.2) brightness(1.05) contrast(1.05)",
+                }} />
+                {/* Warm amber overlay for aesthetic solar feel */}
+                <div style={{
+                  position: "absolute",
+                  inset: 0,
+                  background: "linear-gradient(135deg, rgba(232,145,42,0.12) 0%, rgba(37,99,235,0.08) 50%, rgba(10,42,26,0.15) 100%)",
+                  mixBlendMode: "overlay",
+                }} />
+                {/* Sun glow */}
+                <div style={{
+                  position: "absolute",
+                  top: "-15%",
+                  right: "-15%",
+                  width: "70%",
+                  height: "70%",
+                  background: "radial-gradient(circle, rgba(251,191,36,0.12) 0%, transparent 70%)",
+                  borderRadius: "50%",
+                  pointerEvents: "none",
+                }} />
+                {/* Subtle border accent */}
+                <div style={{
+                  position: "absolute",
+                  inset: 0,
+                  borderRadius: 24,
+                  border: "1px solid rgba(255,255,255,0.06)",
+                  pointerEvents: "none",
+                }} />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom fade to next section */}
+        <div style={{
+          position: "absolute",
+          bottom: 0,
+          left: 0,
+          right: 0,
+          height: 100,
+          background: "linear-gradient(to top, var(--rr-paper) 0%, transparent 100%)",
+          zIndex: 2,
+          pointerEvents: "none",
+        }} />
+      </section>
+
+      {/* ── Stats Bar ── */}
+      <section style={{
+        background: "#fff",
+        borderBottom: "1px solid var(--rr-line)",
+        padding: "28px 32px",
       }}>
         <div style={{
-          position: "absolute", top: "-30%", right: "-10%",
-          width: 500, height: 500,
-          background: "radial-gradient(circle, rgba(232,145,42,0.08) 0%, transparent 70%)",
-          borderRadius: "50%", pointerEvents: "none",
-        }} />
-        <div style={{ maxWidth: 960, margin: "0 auto", position: "relative", zIndex: 1 }}>
-          <div style={{
-            display: "inline-flex", alignItems: "center", gap: 8,
-            background: "rgba(255,255,255,0.8)", border: "1px solid var(--rr-line)",
-            borderRadius: 20, padding: "6px 16px 6px 6px", marginBottom: 20,
-            fontSize: 13, color: "var(--rr-muted)",
-          }}>
-            <span style={{
-              background: "linear-gradient(135deg, #e8912a, #2563eb)",
-              color: "#fff", borderRadius: 14, padding: "2px 10px",
-              fontSize: 11, fontWeight: 600,
-            }}>NEW</span>
-            AI-powered solar assistant now live
-          </div>
-          <h1 style={{
-            fontFamily: "'Playfair Display', Georgia, serif",
-            fontSize: 44, fontWeight: 700, lineHeight: 1.1,
-            margin: "0 0 16px", maxWidth: 700,
-            background: "linear-gradient(135deg, #0a2a1a 0%, #14452f 40%, #2563eb 100%)",
-            WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}>
-            Your Complete Solar<br />Companion
-          </h1>
-          <p style={{
-            fontSize: 17, lineHeight: 1.6, color: "var(--rr-muted)",
-            maxWidth: 560, margin: "0 0 28px",
-          }}>
-            From AI call assistant to real-time monitoring — everything you need
-            to go solar, all in one place.
-          </p>
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-            <button className="gov-btn" onClick={() => onNavigate("visualise")}
-              style={{ padding: "14px 28px", fontSize: 16 }}>
-              ☀️ Get Your Solar Estimate
-            </button>
-            <button className="gov-btn-outline" onClick={() => setShowChat(true)}
-              style={{ padding: "14px 28px", fontSize: 16 }}>
-              📞 Talk to AI Assistant
-            </button>
-          </div>
+          maxWidth: 960, margin: "0 auto",
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+          gap: 24, textAlign: "center",
+        }}>
+          {[
+            { num: "10,000+", label: "Estimates Generated" },
+            { num: "₹50Cr+", label: "Potential Savings" },
+            { num: "2,500+", label: "Homes Analyzed" },
+            { num: "95%", label: "Satisfaction Rate" },
+          ].map((s) => (
+            <div key={s.label}>
+              <div style={{ fontSize: 24, fontWeight: 700, color: "var(--rr-forest)" }}>
+                {s.num}
+              </div>
+              <div style={{ fontSize: 13, color: "var(--rr-dim)", marginTop: 2 }}>
+                {s.label}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* ── Feature Grid ── */}
-      <section style={{ maxWidth: 1100, margin: "0 auto", padding: "48px 32px 64px" }}>
+      {/* ── Feature Cards ── */}
+      <section style={{
+        maxWidth: 960, margin: "0 auto",
+        padding: "56px 32px 64px",
+      }}>
         <div style={{ textAlign: "center", marginBottom: 40 }}>
           <h2 style={{
             fontFamily: "'Playfair Display', Georgia, serif",
             fontSize: 30, fontWeight: 700, margin: "0 0 8px",
-            background: "linear-gradient(135deg, #0a2a1a 0%, #14452f 40%, #2563eb 100%)",
-            WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
+            color: "var(--rr-forest)",
           }}>
-            Everything You Need, Under One Roof
+            Everything You Need
           </h2>
-          <p style={{ color: "var(--rr-muted)", fontSize: 15, maxWidth: 600, margin: "0 auto" }}>
-            From the first call to daily monitoring — we've got you covered at every step.
+          <p style={{ color: "var(--rr-muted)", fontSize: 15, maxWidth: 500, margin: "0 auto" }}>
+            From your first inquiry to daily monitoring — we've got you covered at every step of your solar journey.
           </p>
         </div>
 
         <div style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
-          gap: 20,
+          gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
+          gap: 16,
         }}>
           {features.map((f, i) => (
             <button key={i} onClick={f.onClick}
               style={{
-                background: "var(--grad-card)",
-                backdropFilter: "blur(8px)",
+                background: "#fff",
                 border: "1px solid var(--rr-line)",
-                borderRadius: 16,
-                padding: "24px 22px",
+                borderRadius: 14,
+                padding: "20px",
                 textAlign: "left",
                 cursor: "pointer",
                 fontFamily: "inherit",
-                transition: "all 0.25s ease",
+                transition: "all 0.2s ease",
                 display: "flex",
                 flexDirection: "column",
                 gap: 10,
-                position: "relative",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.transform = "translateY(-4px)";
-                e.currentTarget.style.boxShadow = "0 12px 32px rgba(0,0,0,0.08)";
+                e.currentTarget.style.transform = "translateY(-3px)";
+                e.currentTarget.style.boxShadow = "0 12px 28px rgba(0,0,0,0.06)";
+                e.currentTarget.style.borderColor = f.color;
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = "translateY(0)";
                 e.currentTarget.style.boxShadow = "none";
+                e.currentTarget.style.borderColor = "var(--rr-line)";
               }}>
-              {f.tag && (
-                <span style={{
-                  position: "absolute", top: 12, right: 12,
-                  background: f.tag === "New" ? "linear-gradient(135deg, #e8912a, #f59e0b)" : "var(--rr-line)",
-                  color: f.tag === "New" ? "#fff" : "var(--rr-muted)",
-                  fontSize: 10, fontWeight: 600, padding: "2px 8px",
-                  borderRadius: 10, letterSpacing: "0.05em",
-                }}>
-                  {f.tag}
-                </span>
-              )}
-              <div style={{ fontSize: 32 }}>{f.icon}</div>
-              <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: "var(--rr-forest)" }}>
+              <div style={{
+                width: 40, height: 40, borderRadius: 10,
+                background: f.bg, display: "flex", alignItems: "center",
+                justifyContent: "center", fontSize: 20,
+              }}>
+                {f.icon}
+              </div>
+              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: "var(--rr-forest)" }}>
                 {f.title}
               </h3>
-              <p style={{ margin: 0, fontSize: 13.5, color: "var(--rr-muted)", lineHeight: 1.55 }}>
+              <p style={{
+                margin: 0, fontSize: 13, color: "var(--rr-muted)",
+                lineHeight: 1.55, flex: 1,
+              }}>
                 {f.desc}
               </p>
               <span style={{
-                color: "var(--rr-sky)", fontSize: 13, fontWeight: 500,
+                color: f.color, fontSize: 13, fontWeight: 500,
                 marginTop: 4,
               }}>
-                {f.action} →
+                {f.title.includes("Call") ? "Try now →" :
+                 f.title.includes("Estimate") ? "Get started →" :
+                 f.title.includes("Analyzer") ? "Analyze →" :
+                 f.title.includes("Sunlight") ? "Evaluate →" :
+                 f.title.includes("Subsidies") ? "Explore →" :
+                 f.title.includes("Monitoring") ? "View dashboard →" :
+                 f.title.includes("Battery") ? "Optimize →" :
+                 f.title.includes("Share") ? "Start sharing →" :
+                 "Check now →"}
               </span>
             </button>
           ))}
@@ -305,48 +477,49 @@ function HomePage({ onNavigate }) {
 
       {/* ── How It Works ── */}
       <section style={{
-        background: "#f7f6f2",
+        background: "linear-gradient(135deg, #f7f6f2 0%, #e8f0fe 100%)",
         borderTop: "1px solid var(--rr-line)",
         borderBottom: "1px solid var(--rr-line)",
-        padding: "48px 32px",
+        padding: "56px 32px",
       }}>
         <div style={{ maxWidth: 960, margin: "0 auto" }}>
           <h2 style={{
             fontFamily: "'Playfair Display', Georgia, serif",
-            fontSize: 26, fontWeight: 700, margin: "0 0 32px", textAlign: "center",
-            background: "linear-gradient(135deg, #0a2a1a 0%, #14452f 40%, #2563eb 100%)",
-            WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
+            fontSize: 28, fontWeight: 700, margin: "0 0 36px", textAlign: "center",
+            color: "var(--rr-forest)",
           }}>
             How It Works
           </h2>
           <div style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-            gap: 24,
+            gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+            gap: 20,
           }}>
             {[
-              { step: "01", title: "Call or Click", desc: "Call our toll-free number or search your address online." },
-              { step: "02", title: "AI Analyzes", desc: "Our AI evaluates your roof, energy use, and local schemes." },
-              { step: "03", title: "Get Your Estimate", desc: "Instant solar potential, cost, savings & payback." },
-              { step: "04", title: "Monitor & Save", desc: "Track generation, optimize with battery, share excess." },
+              { step: "01", icon: "📞", title: "Call or Click", desc: "Call our toll-free number or search your address online." },
+              { step: "02", icon: "🤖", title: "AI Analyzes", desc: "Our AI evaluates your roof, energy use, and local schemes." },
+              { step: "03", icon: "☀️", title: "Get Your Estimate", desc: "Instant solar potential, cost, savings & payback." },
+              { step: "04", icon: "📊", title: "Monitor & Save", desc: "Track generation, optimize with battery, share excess." },
             ].map((item) => (
               <div key={item.step} style={{
                 textAlign: "center",
-                padding: "24px 16px",
-                background: "rgba(255,255,255,0.7)",
-                borderRadius: 12,
+                padding: "28px 20px",
+                background: "#fff",
+                borderRadius: 14,
                 border: "1px solid var(--rr-line)",
+                position: "relative",
               }}>
                 <div style={{
-                  width: 44, height: 44, borderRadius: "50%",
+                  position: "absolute", top: -12, left: "50%",
+                  transform: "translateX(-50%)",
+                  width: 28, height: 28, borderRadius: "50%",
                   background: "linear-gradient(135deg, #0a2a1a, #14452f)",
                   color: "#fff", display: "flex", alignItems: "center",
-                  justifyContent: "center", fontSize: 16, fontWeight: 700,
-                  margin: "0 auto 12px",
+                  justifyContent: "center", fontSize: 12, fontWeight: 700,
                 }}>
                   {item.step}
                 </div>
+                <div style={{ fontSize: 36, marginTop: 8, marginBottom: 12 }}>{item.icon}</div>
                 <h3 style={{ margin: "0 0 6px", fontSize: 15, fontWeight: 600, color: "var(--rr-forest)" }}>
                   {item.title}
                 </h3>
@@ -359,63 +532,100 @@ function HomePage({ onNavigate }) {
         </div>
       </section>
 
-      {/* ── AI Chat CTA ── */}
-      <section style={{ padding: "48px 32px", textAlign: "center" }}>
+      {/* ── CTA Section ── */}
+      <section style={{
+        background: "linear-gradient(135deg, #0a2a1a 0%, #14452f 50%, #0d1f3c 100%)",
+        padding: "64px 32px",
+        textAlign: "center",
+      }}>
         <div style={{ maxWidth: 600, margin: "0 auto" }}>
-          <div style={{ fontSize: 48, marginBottom: 12 }}>📞</div>
+          <div style={{
+            width: 64, height: 64, borderRadius: "50%",
+            background: "rgba(232,145,42,0.2)",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            margin: "0 auto 16px", fontSize: 28,
+          }}>
+            📞
+          </div>
           <h2 style={{
             fontFamily: "'Playfair Display', Georgia, serif",
-            fontSize: 26, fontWeight: 700, margin: "0 0 8px",
-            color: "var(--rr-forest)",
+            fontSize: 28, fontWeight: 700, margin: "0 0 8px",
+            color: "#fff",
           }}>
-            Call Our AI Assistant
+            Not Sure Where to Start?
           </h2>
-          <p style={{ color: "var(--rr-muted)", fontSize: 15, lineHeight: 1.6, margin: "0 0 20px" }}>
-            Not sure where to start? Call our toll-free number. Our AI will ask about
-            your home and energy needs, then auto-fill everything online for you.
+          <p style={{
+            color: "rgba(255,255,255,0.6)", fontSize: 15, lineHeight: 1.6,
+            margin: "0 0 24px",
+          }}>
+            Call our toll-free number. Our AI will ask about your home and energy needs,
+            then auto-fill everything online for you.
           </p>
           <div style={{
-            display: "inline-flex", alignItems: "center", gap: 12,
-            background: "var(--rr-leaf-soft)", border: "1px solid var(--rr-leaf-border)",
-            borderRadius: 12, padding: "16px 24px",
+            display: "inline-flex", alignItems: "center", gap: 16,
+            background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.12)",
+            borderRadius: 16, padding: "20px 28px",
           }}>
-            <span style={{ fontSize: 24 }}>📞</span>
-            <div>
-              <div style={{ fontSize: 20, fontWeight: 700, color: "var(--rr-forest)" }}>
+            <span style={{ fontSize: 28 }}>📞</span>
+            <div style={{ textAlign: "left" }}>
+              <div style={{ fontSize: 22, fontWeight: 700, color: "#fff", letterSpacing: "0.02em" }}>
                 1800-XXX-XXXX
               </div>
-              <div style={{ fontSize: 13, color: "var(--rr-muted)" }}>
+              <div style={{ fontSize: 13, color: "rgba(255,255,255,0.5)", marginTop: 2 }}>
                 Toll-free · 24/7 · Hindi, English & regional languages
               </div>
             </div>
           </div>
+          <div style={{ marginTop: 20 }}>
+            <button onClick={() => setShowChat(true)}
+              style={{
+                padding: "12px 24px", fontSize: 15, fontWeight: 500,
+                fontFamily: "inherit",
+                background: "rgba(255,255,255,0.1)", color: "#fff",
+                border: "1px solid rgba(255,255,255,0.2)", borderRadius: 10,
+                cursor: "pointer",
+              }}>
+              💬 Chat with AI instead
+            </button>
+          </div>
         </div>
       </section>
 
-      {/* ── Chat Widget Overlay ── */}
+      {/* ── Chat Overlay ── */}
       {showChat && (
         <div style={{
           position: "fixed", inset: 0, zIndex: 99999,
-          background: "rgba(10,42,26,0.5)", backdropFilter: "blur(4px)",
+          background: "rgba(10,42,26,0.6)", backdropFilter: "blur(6px)",
           display: "flex", alignItems: "center", justifyContent: "center",
           padding: 24,
         }} onClick={() => setShowChat(false)}>
           <div style={{
             background: "#fff", borderRadius: 20,
-            maxWidth: 480, width: "100%", padding: 32,
-            boxShadow: "0 32px 80px rgba(0,0,0,0.25)",
+            maxWidth: 440, width: "100%", padding: 32,
+            boxShadow: "0 40px 100px rgba(0,0,0,0.3)",
             position: "relative",
           }} onClick={(e) => e.stopPropagation()}>
             <button onClick={() => setShowChat(false)}
               style={{
-                position: "absolute", top: 12, right: 16,
-                background: "none", border: "none", fontSize: 24,
+                position: "absolute", top: 14, right: 18,
+                background: "none", border: "none", fontSize: 22,
                 color: "var(--rr-muted)", cursor: "pointer",
-              }}>
+                width: 32, height: 32, borderRadius: 8,
+                display: "flex", alignItems: "center", justifyContent: "center",
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = "var(--rr-line)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = "none"; }}>
               ×
             </button>
             <div style={{ textAlign: "center", marginBottom: 20 }}>
-              <div style={{ fontSize: 40, marginBottom: 8 }}>🤖</div>
+              <div style={{
+                width: 56, height: 56, borderRadius: "50%",
+                background: "linear-gradient(135deg, #e8912a, #f59e0b)",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                fontSize: 28, margin: "0 auto 12px",
+              }}>
+                🤖
+              </div>
               <h3 style={{ margin: 0, fontSize: 18, color: "var(--rr-forest)" }}>
                 AI Solar Assistant
               </h3>
@@ -424,16 +634,16 @@ function HomePage({ onNavigate }) {
               </p>
             </div>
             <div style={{
-              background: "var(--rr-leaf-soft)", borderRadius: 12,
-              padding: 16, marginBottom: 16, fontSize: 14,
-              color: "var(--rr-forest)", lineHeight: 1.6,
+              background: "linear-gradient(135deg, var(--rr-leaf-soft), #e8f0fe)",
+              borderRadius: 12, padding: 16, marginBottom: 16,
+              fontSize: 14, color: "var(--rr-forest)", lineHeight: 1.6,
             }}>
               <b>📞 Call 1800-XXX-XXXX</b> or chat below. Our AI will ask:
-              <ul style={{ margin: "8px 0 0", paddingLeft: 20 }}>
-                <li>Your home type & location</li>
-                <li>Monthly electricity bill</li>
-                <li>Roof type & size</li>
-                <li>Energy needs & goals</li>
+              <ul style={{ margin: "8px 0 0", paddingLeft: 20, display: "flex", flexDirection: "column", gap: 4 }}>
+                <li>🏠 Your home type &amp; location</li>
+                <li>💡 Monthly electricity bill</li>
+                <li>🏗️ Roof type &amp; size</li>
+                <li>🎯 Energy needs &amp; goals</li>
               </ul>
             </div>
             <div style={{ display: "flex", gap: 8 }}>
@@ -443,10 +653,11 @@ function HomePage({ onNavigate }) {
                   flex: 1, height: 48, borderRadius: 10,
                   border: "1.5px solid var(--rr-outline)",
                   padding: "0 14px", fontSize: 14, outline: "none",
+                  fontFamily: "inherit",
                 }}
               />
-              <button className="gov-btn" style={{ padding: "0 20px", fontSize: 14 }}>
-                Send
+              <button className="gov-btn" style={{ padding: "0 20px", fontSize: 14, borderRadius: 10 }}>
+                Send →
               </button>
             </div>
             <p style={{ fontSize: 12, color: "var(--rr-dim)", margin: "12px 0 0", textAlign: "center" }}>
@@ -465,8 +676,6 @@ function HomePage({ onNavigate }) {
 function MonitoringPage() {
   const [timeframe, setTimeframe] = useState("day");
 
-  // Mock data for demo
-  const now = new Date();
   const todayGen = 24.7;
   const todayUse = 18.2;
   const todayExport = 6.5;
@@ -481,30 +690,34 @@ function MonitoringPage() {
   }));
 
   return (
-    <div className="gov-page">
+    <div style={{ maxWidth: 960, margin: "0 auto", padding: "32px 24px 56px" }}>
       <div style={{
         display: "flex", justifyContent: "space-between", alignItems: "flex-start",
         gap: 16, flexWrap: "wrap", marginBottom: 24,
       }}>
         <div>
-          <div className="gov-page-title" style={{ fontSize: 28, marginBottom: 4 }}>
-            📊 Real-Time Monitoring
-          </div>
+          <h1 style={{
+            fontFamily: "'Playfair Display', Georgia, serif",
+            fontSize: 28, fontWeight: 700, margin: "0 0 4px",
+            color: "var(--rr-forest)",
+          }}>
+            📊 Live Monitoring
+          </h1>
           <p style={{ color: "var(--rr-muted)", fontSize: 14, margin: 0 }}>
-            Live solar generation, consumption & savings
+            Real-time solar generation, consumption & savings
           </p>
         </div>
-        <div style={{ display: "flex", gap: 6 }}>
+        <div style={{ display: "flex", gap: 4, background: "var(--rr-paper)", borderRadius: 10, padding: 3 }}>
           {["day", "week", "month", "year"].map((t) => (
-            <button key={t}
-              onClick={() => setTimeframe(t)}
+            <button key={t} onClick={() => setTimeframe(t)}
               style={{
                 padding: "6px 14px", borderRadius: 8, fontSize: 13,
-                border: `1.5px solid ${timeframe === t ? "var(--rr-sky)" : "var(--rr-outline)"}`,
-                background: timeframe === t ? "var(--rr-sky-soft)" : "transparent",
-                color: timeframe === t ? "var(--rr-sky)" : "var(--rr-muted)",
+                border: "none",
+                background: timeframe === t ? "#fff" : "transparent",
+                color: timeframe === t ? "var(--rr-forest)" : "var(--rr-muted)",
                 fontWeight: timeframe === t ? 600 : 400,
                 cursor: "pointer", fontFamily: "inherit",
+                boxShadow: timeframe === t ? "0 1px 4px rgba(0,0,0,0.06)" : "none",
               }}>
               {t.charAt(0).toUpperCase() + t.slice(1)}
             </button>
@@ -512,92 +725,125 @@ function MonitoringPage() {
         </div>
       </div>
 
-      {/* Live Status */}
+      {/* Live Status Bar */}
       <div style={{
         background: "linear-gradient(135deg, #0a2a1a, #14452f)",
         borderRadius: 16, padding: "24px 28px", marginBottom: 20,
-        color: "#fff", display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-        gap: 20,
+        color: "#fff",
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+        gap: 16,
       }}>
         <div>
-          <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 4 }}>CURRENT STATUS</div>
+          <div style={{ fontSize: 11, opacity: 0.5, marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.08em" }}>Status</div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <span style={{
-              width: 10, height: 10, borderRadius: "50%",
+              width: 8, height: 8, borderRadius: "50%",
               background: "#34d399", display: "inline-block",
-              animation: "pulse 2s infinite",
             }} />
-            <span style={{ fontSize: 16, fontWeight: 600 }}>System Active</span>
+            <span style={{ fontSize: 15, fontWeight: 600 }}>System Active</span>
           </div>
         </div>
         <div>
-          <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 4 }}>GENERATING NOW</div>
-          <div style={{ fontSize: 22, fontWeight: 700 }}>3.2 kW</div>
+          <div style={{ fontSize: 11, opacity: 0.5, marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.08em" }}>Generating Now</div>
+          <div style={{ fontSize: 24, fontWeight: 700 }}>3.2 kW</div>
         </div>
         <div>
-          <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 4 }}>TODAY'S GENERATION</div>
-          <div style={{ fontSize: 22, fontWeight: 700 }}>{todayGen} kWh</div>
+          <div style={{ fontSize: 11, opacity: 0.5, marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.08em" }}>Today's Gen</div>
+          <div style={{ fontSize: 24, fontWeight: 700 }}>{todayGen} kWh</div>
         </div>
         <div>
-          <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 4 }}>TODAY'S USAGE</div>
-          <div style={{ fontSize: 22, fontWeight: 700 }}>{todayUse} kWh</div>
+          <div style={{ fontSize: 11, opacity: 0.5, marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.08em" }}>Today's Usage</div>
+          <div style={{ fontSize: 24, fontWeight: 700 }}>{todayUse} kWh</div>
         </div>
       </div>
 
-      {/* KPI Cards */}
-      <div className="rtse-kpis" style={{ marginBottom: 20 }}>
-        <div><span>Total generated</span><b>{totalGen.toLocaleString()} kWh</b><small>lifetime</small></div>
-        <div><span>Total savings</span><b>₹{totalSavings.toLocaleString()}</b><small>@ ₹7/kWh</small></div>
-        <div><span>CO₂ avoided</span><b>{co2Saved} tonnes</b><small>equivalent</small></div>
-        <div><span>Exported today</span><b>{todayExport} kWh</b><small>to grid</small></div>
+      {/* KPI Grid */}
+      <div style={{
+        display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+        gap: 12, marginBottom: 20,
+      }}>
+        {[
+          { label: "Total Generated", value: `${totalGen.toLocaleString()} kWh`, sub: "lifetime" },
+          { label: "Total Savings", value: `₹${totalSavings.toLocaleString()}`, sub: "@ ₹7/kWh" },
+          { label: "CO₂ Avoided", value: `${co2Saved} tonnes`, sub: "equivalent" },
+          { label: "Exported Today", value: `${todayExport} kWh`, sub: "to grid" },
+        ].map((kpi) => (
+          <div key={kpi.label} style={{
+            background: "#fff", border: "1px solid var(--rr-line)",
+            borderRadius: 12, padding: "16px 18px",
+          }}>
+            <div style={{ fontSize: 11, color: "var(--rr-dim)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}>
+              {kpi.label}
+            </div>
+            <div style={{ fontSize: 20, fontWeight: 700, color: "var(--rr-forest)" }}>
+              {kpi.value}
+            </div>
+            <div style={{ fontSize: 12, color: "var(--rr-dim)", marginTop: 2 }}>
+              {kpi.sub}
+            </div>
+          </div>
+        ))}
       </div>
 
-      {/* Hourly Chart */}
-      <div className="gov-card" style={{ marginBottom: 20 }}>
-        <h3>Today's Generation vs Consumption</h3>
-        <ResponsiveContainer width="100%" height={280}>
+      {/* Chart */}
+      <div style={{
+        background: "#fff", border: "1px solid var(--rr-line)",
+        borderRadius: 14, padding: "24px", marginBottom: 20,
+      }}>
+        <h3 style={{ margin: "0 0 16px", fontSize: 15, fontWeight: 600, color: "var(--rr-forest)" }}>
+          Today's Generation vs Consumption
+        </h3>
+        <ResponsiveContainer width="100%" height={260}>
           <BarChart data={hours}>
-            <CartesianGrid strokeDasharray="3 3" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#f0efeb" />
             <XAxis dataKey="time" tick={{ fontSize: 11 }} interval={3} />
             <YAxis />
             <Tooltip />
             <Legend />
-            <Bar dataKey="gen" name="Solar Generation (kWh)" fill="#e8912a" />
-            <Bar dataKey="use" name="Consumption (kWh)" fill="#2563eb" />
+            <Bar dataKey="gen" name="Solar (kWh)" fill="#e8912a" radius={[3,3,0,0]} />
+            <Bar dataKey="use" name="Usage (kWh)" fill="#2563eb" radius={[3,3,0,0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
 
-      {/* Stats Grid */}
-      <div className="rtse-panels">
-        <div className="gov-card">
-          <h3>Monthly Performance</h3>
-          <div style={{ fontSize: 28, fontWeight: 700, color: "var(--rr-forest)" }}>
+      {/* Bottom Grid */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+        <div style={{
+          background: "#fff", border: "1px solid var(--rr-line)",
+          borderRadius: 14, padding: "24px",
+        }}>
+          <h3 style={{ margin: "0 0 12px", fontSize: 15, fontWeight: 600, color: "var(--rr-forest)" }}>
+            Monthly Performance
+          </h3>
+          <div style={{ fontSize: 32, fontWeight: 700, color: "var(--rr-forest)" }}>
             720 kWh
           </div>
-          <p>This month's generation<br />
-            <span style={{ color: "var(--rr-leaf)" }}>↑ 12%</span> vs last month
+          <p style={{ margin: "4px 0 0", fontSize: 14, color: "var(--rr-muted)" }}>
+            This month's generation<br />
+            <span style={{ color: "var(--rr-leaf)", fontWeight: 600 }}>↑ 12%</span> vs last month
           </p>
         </div>
-        <div className="gov-card">
-          <h3>System Health</h3>
-          <div style={{ display: "flex", gap: 12, flexDirection: "column" }}>
+        <div style={{
+          background: "#fff", border: "1px solid var(--rr-line)",
+          borderRadius: 14, padding: "24px",
+        }}>
+          <h3 style={{ margin: "0 0 16px", fontSize: 15, fontWeight: 600, color: "var(--rr-forest)" }}>
+            System Health
+          </h3>
+          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             {[
               { label: "Inverter", status: "✅ Online", pct: 100 },
               { label: "Panels", status: "✅ Clean", pct: 98 },
               { label: "Battery", status: "✅ 78% charged", pct: 78 },
-              { label: "Grid Connection", status: "✅ Active", pct: 100 },
+              { label: "Grid", status: "✅ Active", pct: 100 },
             ].map((item) => (
               <div key={item.label}>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 }}>
-                  <span>{item.label}</span>
-                  <span style={{ color: "var(--rr-leaf)" }}>{item.status}</span>
+                  <span style={{ color: "var(--rr-muted)" }}>{item.label}</span>
+                  <span style={{ color: "var(--rr-leaf)", fontWeight: 500 }}>{item.status}</span>
                 </div>
-                <div style={{
-                  height: 4, background: "var(--rr-line)", borderRadius: 2,
-                  overflow: "hidden",
-                }}>
+                <div style={{ height: 4, background: "var(--rr-line)", borderRadius: 2, overflow: "hidden" }}>
                   <div style={{
                     width: `${item.pct}%`, height: "100%",
                     background: "linear-gradient(90deg, var(--rr-leaf), var(--rr-amber))",
@@ -610,7 +856,7 @@ function MonitoringPage() {
         </div>
       </div>
 
-      <p className="gov-disclaimer">
+      <p style={{ fontSize: 13, color: "var(--rr-dim)", marginTop: 24, lineHeight: 1.5 }}>
         Monitoring data is for demo purposes. Connect your actual inverter for real-time tracking.
       </p>
     </div>
@@ -633,58 +879,85 @@ function BatteryPage() {
   const paybackYears = (batteryCost / (monthlySaving * 12)).toFixed(1);
 
   return (
-    <div className="gov-page">
-      <div className="gov-page-title" style={{ fontSize: 28, marginBottom: 24 }}>
+    <div style={{ maxWidth: 960, margin: "0 auto", padding: "32px 24px 56px" }}>
+      <h1 style={{
+        fontFamily: "'Playfair Display', Georgia, serif",
+        fontSize: 28, fontWeight: 700, margin: "0 0 4px",
+        color: "var(--rr-forest)",
+      }}>
         🔋 Battery Optimizer
-      </div>
+      </h1>
+      <p style={{ color: "var(--rr-muted)", fontSize: 14, margin: "0 0 24px" }}>
+        Add a battery to store excess solar energy and reduce grid dependence
+      </p>
 
-      <div className="rtse-panels" style={{ marginBottom: 20 }}>
-        <div className="gov-card">
-          <h3>Battery Size</h3>
-          <div style={{ fontSize: 36, fontWeight: 700, color: "var(--rr-forest)" }}>
-            {batterySize} kWh
+      {/* Sliders */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 20 }}>
+        <div style={{ background: "#fff", border: "1px solid var(--rr-line)", borderRadius: 14, padding: "24px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+            <h3 style={{ margin: 0, fontSize: 14, fontWeight: 500, color: "var(--rr-muted)" }}>Battery Size</h3>
+            <span style={{ fontSize: 24, fontWeight: 700, color: "var(--rr-forest)" }}>{batterySize} kWh</span>
           </div>
           <input type="range" min="2" max="20" step="1"
-            value={batterySize}
-            onChange={(e) => setBatterySize(+e.target.value)}
-            style={{ width: "100%", marginTop: 8, accentColor: "var(--rr-amber)" }}
-          />
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "var(--rr-dim)" }}>
-            <span>2 kWh</span>
-            <span>20 kWh</span>
+            value={batterySize} onChange={(e) => setBatterySize(+e.target.value)}
+            style={{ width: "100%", accentColor: "var(--rr-amber)" }} />
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "var(--rr-dim)", marginTop: 4 }}>
+            <span>2 kWh</span><span>20 kWh</span>
           </div>
         </div>
-        <div className="gov-card">
-          <h3>Solar System Size</h3>
-          <div style={{ fontSize: 36, fontWeight: 700, color: "var(--rr-forest)" }}>
-            {solarSize} kW
+        <div style={{ background: "#fff", border: "1px solid var(--rr-line)", borderRadius: 14, padding: "24px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+            <h3 style={{ margin: 0, fontSize: 14, fontWeight: 500, color: "var(--rr-muted)" }}>Solar System</h3>
+            <span style={{ fontSize: 24, fontWeight: 700, color: "var(--rr-forest)" }}>{solarSize} kW</span>
           </div>
           <input type="range" min="1" max="10" step="0.5"
-            value={solarSize}
-            onChange={(e) => setSolarSize(+e.target.value)}
-            style={{ width: "100%", marginTop: 8, accentColor: "var(--rr-amber)" }}
-          />
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "var(--rr-dim)" }}>
-            <span>1 kW</span>
-            <span>10 kW</span>
+            value={solarSize} onChange={(e) => setSolarSize(+e.target.value)}
+            style={{ width: "100%", accentColor: "var(--rr-amber)" }} />
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "var(--rr-dim)", marginTop: 4 }}>
+            <span>1 kW</span><span>10 kW</span>
           </div>
         </div>
       </div>
 
-      <div className="rtse-kpis" style={{ marginBottom: 20 }}>
-        <div><span>Battery cost</span><b>₹{batteryCost.toLocaleString()}</b></div>
-        <div><span>Self-sufficiency</span><b>{selfSufficiency}%</b><small>reduced grid dependence</small></div>
-        <div><span>Grid dependence</span><b>{gridDepend}%</b></div>
-        <div><span>Monthly saving</span><b>₹{monthlySaving.toLocaleString()}</b></div>
-        <div><span>Payback</span><b>{paybackYears} yrs</b></div>
-        <div><span>Usable storage</span><b>{dailyStorage} kWh</b><small>90% DoD</small></div>
+      {/* KPI Grid */}
+      <div style={{
+        display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
+        gap: 12, marginBottom: 20,
+      }}>
+        {[
+          { label: "Battery Cost", value: `₹${batteryCost.toLocaleString()}` },
+          { label: "Self-Sufficiency", value: `${selfSufficiency}%`, sub: "reduced grid" },
+          { label: "Grid Dependence", value: `${gridDepend}%` },
+          { label: "Monthly Saving", value: `₹${monthlySaving.toLocaleString()}` },
+          { label: "Payback Period", value: `${paybackYears} yrs` },
+          { label: "Usable Storage", value: `${dailyStorage} kWh`, sub: "90% DoD" },
+        ].map((kpi) => (
+          <div key={kpi.label} style={{
+            background: "#fff", border: "1px solid var(--rr-line)",
+            borderRadius: 12, padding: "14px 16px",
+          }}>
+            <div style={{ fontSize: 11, color: "var(--rr-dim)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}>
+              {kpi.label}
+            </div>
+            <div style={{ fontSize: 18, fontWeight: 700, color: "var(--rr-forest)" }}>
+              {kpi.value}
+            </div>
+            {kpi.sub && <div style={{ fontSize: 11, color: "var(--rr-dim)", marginTop: 2 }}>{kpi.sub}</div>}
+          </div>
+        ))}
       </div>
 
-      <div className="gov-card" style={{ marginBottom: 20 }}>
-        <h3>Energy Flow</h3>
+      {/* Energy Flow */}
+      <div style={{
+        background: "#fff", border: "1px solid var(--rr-line)",
+        borderRadius: 14, padding: "24px", marginBottom: 20,
+      }}>
+        <h3 style={{ margin: "0 0 16px", fontSize: 15, fontWeight: 600, color: "var(--rr-forest)" }}>
+          Energy Flow
+        </h3>
         <div style={{
           display: "flex", alignItems: "center", justifyContent: "center",
-          gap: 24, padding: "20px 0", flexWrap: "wrap",
+          gap: 20, flexWrap: "wrap",
         }}>
           {[
             { label: "Solar Panels", icon: "☀️", value: `${solarSize} kW`, color: "#e8912a" },
@@ -693,30 +966,46 @@ function BatteryPage() {
             { label: "Grid Export", icon: "⚡", value: `${gridDepend}%`, color: "#7c3aed" },
           ].map((item) => (
             <div key={item.label} style={{
-              textAlign: "center", padding: 16,
-              background: "rgba(247,246,242,0.8)",
-              borderRadius: 12, border: `2px solid ${item.color}20`,
-              minWidth: 120,
+              textAlign: "center", padding: "16px 20px",
+              background: "var(--rr-paper)", borderRadius: 12,
+              border: `1px solid ${item.color}30`, minWidth: 110,
             }}>
               <div style={{ fontSize: 28, marginBottom: 4 }}>{item.icon}</div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: item.color }}>{item.value}</div>
+              <div style={{ fontSize: 17, fontWeight: 700, color: item.color }}>{item.value}</div>
               <div style={{ fontSize: 11, color: "var(--rr-dim)", marginTop: 2 }}>{item.label}</div>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="gov-card">
-        <h3>Optimization Tips</h3>
-        <ul style={{ color: "var(--rr-muted)", fontSize: 14, lineHeight: 2, paddingLeft: 20 }}>
-          <li>Run heavy appliances (washing machine, AC) during peak solar hours (10 AM - 3 PM)</li>
-          <li>Set battery to charge during off-peak grid hours if tariff is lower</li>
-          <li>A {batterySize}kWh battery covers about {selfSufficiency}% of your nightly usage</li>
-          <li>Consider time-of-day tariffs to maximize savings with battery</li>
-        </ul>
+      {/* Tips */}
+      <div style={{
+        background: "#fff", border: "1px solid var(--rr-line)",
+        borderRadius: 14, padding: "24px",
+      }}>
+        <h3 style={{ margin: "0 0 12px", fontSize: 15, fontWeight: 600, color: "var(--rr-forest)" }}>
+          Optimization Tips
+        </h3>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          {[
+            "Run heavy appliances (washing machine, AC) during peak solar hours (10 AM - 3 PM)",
+            "Set battery to charge during off-peak grid hours if tariff is lower",
+            `A ${batterySize}kWh battery covers about ${selfSufficiency}% of your nightly usage`,
+            "Consider time-of-day tariffs to maximize savings with battery",
+          ].map((tip, i) => (
+            <div key={i} style={{
+              display: "flex", gap: 10, alignItems: "flex-start",
+              padding: "10px 14px", background: "var(--rr-paper)",
+              borderRadius: 8, fontSize: 13, color: "var(--rr-muted)",
+            }}>
+              <span style={{ color: "var(--rr-amber)", flexShrink: 0 }}>💡</span>
+              <span>{tip}</span>
+            </div>
+          ))}
+        </div>
       </div>
 
-      <p className="gov-disclaimer">
+      <p style={{ fontSize: 13, color: "var(--rr-dim)", marginTop: 20, lineHeight: 1.5 }}>
         Battery economics depend on your local tariff structure, usage pattern, and available subsidies.
       </p>
     </div>
@@ -758,27 +1047,49 @@ function FaultDetectionPage() {
   ];
 
   return (
-    <div className="gov-page">
-      <div className="gov-page-title" style={{ fontSize: 28, marginBottom: 24 }}>
+    <div style={{ maxWidth: 960, margin: "0 auto", padding: "32px 24px 56px" }}>
+      <h1 style={{
+        fontFamily: "'Playfair Display', Georgia, serif",
+        fontSize: 28, fontWeight: 700, margin: "0 0 4px",
+        color: "var(--rr-forest)",
+      }}>
         🛠️ Fault Detection & Service
-      </div>
+      </h1>
+      <p style={{ color: "var(--rr-muted)", fontSize: 14, margin: "0 0 24px" }}>
+        AI detects faults instantly and connects you with authorized service centres
+      </p>
 
-      <div className="gov-card" style={{ marginBottom: 20 }}>
-        <div style={{ display: "flex", gap: 16, alignItems: "flex-end", flexWrap: "wrap" }}>
-          <div className="gov-field" style={{ flex: 1, minWidth: 200 }}>
-            <span>System ID / Consumer No.</span>
+      {/* Search Bar */}
+      <div style={{
+        background: "#fff", border: "1px solid var(--rr-line)",
+        borderRadius: 14, padding: "24px", marginBottom: 20,
+      }}>
+        <div style={{ display: "flex", gap: 12, alignItems: "flex-end", flexWrap: "wrap" }}>
+          <div style={{ flex: 1, minWidth: 200 }}>
+            <div style={{ fontSize: 13, fontWeight: 500, color: "var(--rr-forest)", marginBottom: 6 }}>
+              System ID / Consumer No.
+            </div>
             <input value={systemId} onChange={(e) => setSystemId(e.target.value)}
-              placeholder="Enter your system ID" />
+              placeholder="Enter your system ID"
+              style={{
+                width: "100%", height: 44, padding: "0 14px", fontSize: 14,
+                border: "1.5px solid var(--rr-outline)", borderRadius: 10,
+                fontFamily: "inherit", outline: "none",
+              }} />
           </div>
           <button className="gov-btn" onClick={runDiagnostic} disabled={scanning}
-            style={{ padding: "10px 24px", height: 44 }}>
+            style={{ padding: "10px 24px", height: 44, fontSize: 14 }}>
             {scanning ? "🔍 Scanning..." : "🔍 Run Diagnostic"}
           </button>
         </div>
       </div>
 
       {scanning && (
-        <div className="gov-card" style={{ textAlign: "center", padding: "40px 32px", marginBottom: 20 }}>
+        <div style={{
+          background: "#fff", border: "1px solid var(--rr-line)",
+          borderRadius: 14, padding: "40px 32px", marginBottom: 20,
+          textAlign: "center",
+        }}>
           <div style={{ fontSize: 40, marginBottom: 12 }}>🔍</div>
           <div style={{ fontSize: 15, color: "var(--rr-muted)" }}>
             Running full system diagnostic...
@@ -800,30 +1111,30 @@ function FaultDetectionPage() {
 
       {results && (
         <>
-          {/* Overall Status */}
+          {/* Status Banner */}
           <div style={{
             background: results.status === "healthy"
               ? "linear-gradient(135deg, #e8f5ee, #f0faf2)"
               : "linear-gradient(135deg, #fef3e2, #fff5e6)",
-            borderRadius: 16, padding: "24px 28px", marginBottom: 20,
+            borderRadius: 14, padding: "20px 24px", marginBottom: 20,
             border: `1px solid ${results.status === "healthy" ? "var(--rr-leaf-border)" : "var(--rr-amber-border)"}`,
           }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
               <div style={{
-                width: 56, height: 56, borderRadius: "50%",
+                width: 48, height: 48, borderRadius: "50%",
                 background: results.status === "healthy"
                   ? "linear-gradient(135deg, #2d6a4f, #40916c)"
                   : "linear-gradient(135deg, #e8912a, #f59e0b)",
                 display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: 28,
+                fontSize: 24, flexShrink: 0,
               }}>
                 {results.status === "healthy" ? "✅" : "⚠️"}
               </div>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 18, fontWeight: 700, color: "var(--rr-forest)" }}>
+              <div>
+                <div style={{ fontSize: 16, fontWeight: 700, color: "var(--rr-forest)" }}>
                   System Health Score: {results.score}/100
                 </div>
-                <p style={{ margin: "4px 0 0", fontSize: 14, color: "var(--rr-muted)" }}>
+                <p style={{ margin: "2px 0 0", fontSize: 14, color: "var(--rr-muted)" }}>
                   {results.message}
                 </p>
               </div>
@@ -831,22 +1142,23 @@ function FaultDetectionPage() {
           </div>
 
           {/* Check List */}
-          <div className="gov-card" style={{ marginBottom: 20 }}>
-            <h3>Diagnostic Results</h3>
-            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <div style={{
+            background: "#fff", border: "1px solid var(--rr-line)",
+            borderRadius: 14, padding: "24px", marginBottom: 20,
+          }}>
+            <h3 style={{ margin: "0 0 16px", fontSize: 15, fontWeight: 600, color: "var(--rr-forest)" }}>
+              Diagnostic Results
+            </h3>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {results.checks.map((check) => (
                 <div key={check.name} style={{
                   display: "flex", alignItems: "center", gap: 12,
                   padding: "12px 16px",
-                  background: check.status === "pass"
-                    ? "rgba(232,245,238,0.6)"
-                    : "rgba(254,243,226,0.6)",
+                  background: check.status === "pass" ? "var(--rr-leaf-soft)" : "var(--rr-amber-soft)",
                   borderRadius: 10,
-                  border: `1px solid ${
-                    check.status === "pass" ? "var(--rr-leaf-border)" : "var(--rr-amber-border)"
-                  }`,
+                  border: `1px solid ${check.status === "pass" ? "var(--rr-leaf-border)" : "var(--rr-amber-border)"}`,
                 }}>
-                  <span style={{ fontSize: 20 }}>
+                  <span style={{ fontSize: 18, flexShrink: 0 }}>
                     {check.status === "pass" ? "✅" : "⚠️"}
                   </span>
                   <div>
@@ -862,16 +1174,20 @@ function FaultDetectionPage() {
             </div>
           </div>
 
-          {/* Service Centers */}
-          <div className="gov-card">
-            <h3>🔧 Authorized Service Centres Near You</h3>
+          {/* Service Centres */}
+          <div style={{
+            background: "#fff", border: "1px solid var(--rr-line)",
+            borderRadius: 14, padding: "24px",
+          }}>
+            <h3 style={{ margin: "0 0 16px", fontSize: 15, fontWeight: 600, color: "var(--rr-forest)" }}>
+              🔧 Authorized Service Centres Near You
+            </h3>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {serviceCenters.map((sc) => (
                 <div key={sc.name} style={{
                   display: "flex", alignItems: "center", justifyContent: "space-between",
                   gap: 12, padding: "14px 16px",
-                  background: "rgba(247,246,242,0.8)",
-                  borderRadius: 10,
+                  background: "var(--rr-paper)", borderRadius: 10,
                   border: `1px solid ${sc.authorized ? "var(--rr-leaf-border)" : "var(--rr-line)"}`,
                   flexWrap: "wrap",
                 }}>
@@ -905,7 +1221,7 @@ function FaultDetectionPage() {
         </>
       )}
 
-      <p className="gov-disclaimer">
+      <p style={{ fontSize: 13, color: "var(--rr-dim)", marginTop: 24, lineHeight: 1.5 }}>
         Fault detection is for demo purposes. Always consult a certified technician for actual system issues.
       </p>
     </div>
@@ -988,23 +1304,48 @@ function SubsidiesPage() {
   const current = stateSubsidies[selectedState] || stateSubsidies["Karnataka"];
 
   return (
-    <div className="gov-page">
-      <div className="gov-page-title" style={{ fontSize: 28, marginBottom: 24 }}>
-        💰 Local Subsidies & Schemes
-      </div>
+    <div style={{ maxWidth: 960, margin: "0 auto", padding: "32px 24px 56px" }}>
+      <h1 style={{
+        fontFamily: "'Playfair Display', Georgia, serif",
+        fontSize: 28, fontWeight: 700, margin: "0 0 4px",
+        color: "var(--rr-forest)",
+      }}>
+        💰 Subsidies & Schemes
+      </h1>
+      <p style={{ color: "var(--rr-muted)", fontSize: 14, margin: "0 0 24px" }}>
+        Find every subsidy, scheme, and tax benefit available in your state and district
+      </p>
 
-      <div className="gov-card" style={{ marginBottom: 20 }}>
+      {/* Selectors */}
+      <div style={{
+        background: "#fff", border: "1px solid var(--rr-line)",
+        borderRadius: 14, padding: "24px", marginBottom: 20,
+      }}>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
-          <div className="gov-field">
-            <span>Select State</span>
-            <select value={selectedState} onChange={(e) => setSelectedState(e.target.value)}>
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 500, color: "var(--rr-forest)", marginBottom: 6 }}>
+              Select State
+            </div>
+            <select value={selectedState} onChange={(e) => setSelectedState(e.target.value)}
+              style={{
+                width: "100%", height: 44, padding: "0 14px", fontSize: 14,
+                border: "1.5px solid var(--rr-outline)", borderRadius: 10,
+                fontFamily: "inherit", outline: "none", background: "#fff",
+              }}>
               <option>Karnataka</option>
               <option>Maharashtra</option>
             </select>
           </div>
-          <div className="gov-field">
-            <span>Select District</span>
-            <select value={selectedDistrict} onChange={(e) => setSelectedDistrict(e.target.value)}>
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 500, color: "var(--rr-forest)", marginBottom: 6 }}>
+              Select District
+            </div>
+            <select value={selectedDistrict} onChange={(e) => setSelectedDistrict(e.target.value)}
+              style={{
+                width: "100%", height: 44, padding: "0 14px", fontSize: 14,
+                border: "1.5px solid var(--rr-outline)", borderRadius: 10,
+                fontFamily: "inherit", outline: "none", background: "#fff",
+              }}>
               {(districts[selectedState] || []).map((d) => (
                 <option key={d}>{d}</option>
               ))}
@@ -1013,27 +1354,38 @@ function SubsidiesPage() {
         </div>
       </div>
 
-      {/* Central Subsidy */}
-      <div className="gov-card" style={{ marginBottom: 16, borderLeft: "3px solid var(--rr-sky)" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
-          <span style={{ fontSize: 28 }}>🏛️</span>
+      {/* Central */}
+      <div style={{
+        background: "#fff", border: "1px solid var(--rr-line)",
+        borderRadius: 14, padding: "24px", marginBottom: 16,
+        borderLeft: "3px solid var(--rr-sky)",
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+          <span style={{ fontSize: 24 }}>🏛️</span>
           <div>
-            <h3 style={{ margin: 0 }}>{current.central.name}</h3>
+            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: "var(--rr-forest)" }}>
+              {current.central.name}
+            </h3>
             <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--rr-muted)" }}>
               {current.central.details}
             </p>
           </div>
         </div>
-        <div className="gov-table-wrap">
-          <table className="gov-table">
+        <div style={{ overflowX: "auto" }}>
+          <table style={{
+            width: "100%", borderCollapse: "collapse", fontSize: 14,
+          }}>
             <thead>
-              <tr><th>System Size</th><th>Subsidy Amount</th></tr>
+              <tr>
+                <th style={{ textAlign: "left", padding: "8px 12px", background: "var(--rr-leaf-soft)", color: "var(--rr-forest)", fontWeight: 600, borderBottom: "1px solid var(--rr-line)" }}>System Size</th>
+                <th style={{ textAlign: "left", padding: "8px 12px", background: "var(--rr-leaf-soft)", color: "var(--rr-forest)", fontWeight: 600, borderBottom: "1px solid var(--rr-line)" }}>Subsidy Amount</th>
+              </tr>
             </thead>
             <tbody>
               {current.central.slabs.map((slab) => (
                 <tr key={slab.upto}>
-                  <td>Up to {slab.upto}</td>
-                  <td><b>{slab.amount}</b></td>
+                  <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--rr-line)", color: "var(--rr-muted)" }}>Up to {slab.upto}</td>
+                  <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--rr-line)", fontWeight: 600, color: "var(--rr-forest)" }}>{slab.amount}</td>
                 </tr>
               ))}
             </tbody>
@@ -1041,67 +1393,84 @@ function SubsidiesPage() {
         </div>
       </div>
 
-      {/* State Subsidy */}
-      <div className="gov-card" style={{ marginBottom: 16, borderLeft: "3px solid var(--rr-amber)" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
-          <span style={{ fontSize: 28 }}>🏗️</span>
+      {/* State */}
+      <div style={{
+        background: "#fff", border: "1px solid var(--rr-line)",
+        borderRadius: 14, padding: "24px", marginBottom: 16,
+        borderLeft: "3px solid var(--rr-amber)",
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+          <span style={{ fontSize: 24 }}>🏗️</span>
           <div>
-            <h3 style={{ margin: 0 }}>{current.state.name}</h3>
+            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: "var(--rr-forest)" }}>
+              {current.state.name}
+            </h3>
             <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--rr-muted)" }}>
               {current.state.details}
             </p>
           </div>
         </div>
-        <ul style={{ color: "var(--rr-muted)", fontSize: 14, lineHeight: 2, paddingLeft: 20, margin: 0 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {current.state.benefits.map((b, i) => (
-            <li key={i}>{b}</li>
+            <div key={i} style={{
+              display: "flex", gap: 8, alignItems: "center",
+              fontSize: 14, color: "var(--rr-muted)",
+            }}>
+              <span style={{ color: "var(--rr-amber)" }}>✓</span>
+              <span>{b}</span>
+            </div>
           ))}
-        </ul>
+        </div>
       </div>
 
-      {/* DISCOM Benefits */}
-      <div className="gov-card" style={{ marginBottom: 20, borderLeft: "3px solid var(--rr-leaf)" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
-          <span style={{ fontSize: 28 }}>⚡</span>
+      {/* DISCOM */}
+      <div style={{
+        background: "#fff", border: "1px solid var(--rr-line)",
+        borderRadius: 14, padding: "24px", marginBottom: 20,
+        borderLeft: "3px solid var(--rr-leaf)",
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+          <span style={{ fontSize: 24 }}>⚡</span>
           <div>
-            <h3 style={{ margin: 0 }}>{current.discom.name}</h3>
+            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: "var(--rr-forest)" }}>
+              {current.discom.name}
+            </h3>
             <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--rr-muted)" }}>
               {current.discom.details}
             </p>
           </div>
         </div>
-        <ul style={{ color: "var(--rr-muted)", fontSize: 14, lineHeight: 2, paddingLeft: 20, margin: 0 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {current.discom.benefits.map((b, i) => (
-            <li key={i}>{b}</li>
+            <div key={i} style={{
+              display: "flex", gap: 8, alignItems: "center",
+              fontSize: 14, color: "var(--rr-muted)",
+            }}>
+              <span style={{ color: "var(--rr-leaf)" }}>✓</span>
+              <span>{b}</span>
+            </div>
           ))}
-        </ul>
+        </div>
       </div>
 
       {/* Tax Benefits */}
-      <div className="gov-card" style={{ marginBottom: 20 }}>
-        <h3>💰 Tax Benefits</h3>
-        <div style={{ display: "grid", gap: 12 }}>
+      <div style={{
+        background: "#fff", border: "1px solid var(--rr-line)",
+        borderRadius: 14, padding: "24px", marginBottom: 20,
+      }}>
+        <h3 style={{ margin: "0 0 16px", fontSize: 15, fontWeight: 600, color: "var(--rr-forest)" }}>
+          💰 Tax Benefits
+        </h3>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {[
-            {
-              title: "Accelerated Depreciation",
-              desc: "Businesses can claim 40% depreciation on solar assets in the first year under Income Tax Act.",
-              pct: "40%",
-            },
-            {
-              title: "GST Reduction",
-              desc: "Solar panels and inverters attract 5% GST (reduced from 18%).",
-              pct: "5%",
-            },
-            {
-              title: "Customs Duty Exemption",
-              desc: "Certain solar components imported for renewable energy projects are exempt from customs duty.",
-              pct: "0%",
-            },
+            { title: "Accelerated Depreciation", desc: "Businesses can claim 40% depreciation on solar assets in the first year under Income Tax Act.", pct: "40%" },
+            { title: "GST Reduction", desc: "Solar panels and inverters attract 5% GST (reduced from 18%).", pct: "5%" },
+            { title: "Customs Duty Exemption", desc: "Certain solar components imported for renewable energy projects are exempt from customs duty.", pct: "0%" },
           ].map((benefit) => (
             <div key={benefit.title} style={{
               display: "flex", justifyContent: "space-between", alignItems: "center",
               gap: 16, padding: "12px 16px",
-              background: "rgba(247,246,242,0.8)", borderRadius: 10,
+              background: "var(--rr-paper)", borderRadius: 10,
             }}>
               <div>
                 <div style={{ fontWeight: 600, fontSize: 14, color: "var(--rr-forest)" }}>
@@ -1111,9 +1480,7 @@ function SubsidiesPage() {
                   {benefit.desc}
                 </div>
               </div>
-              <span style={{
-                fontSize: 18, fontWeight: 700, color: "var(--rr-leaf)", whiteSpace: "nowrap",
-              }}>
+              <span style={{ fontSize: 18, fontWeight: 700, color: "var(--rr-leaf)", whiteSpace: "nowrap" }}>
                 {benefit.pct}
               </span>
             </div>
@@ -1121,14 +1488,14 @@ function SubsidiesPage() {
         </div>
       </div>
 
-      {/* Action CTA */}
+      {/* CTA */}
       <div style={{
         background: "linear-gradient(135deg, var(--rr-leaf-soft), rgba(232,245,238,0.5))",
-        borderRadius: 16, padding: "24px 28px",
+        borderRadius: 14, padding: "24px 28px",
         border: "1px solid var(--rr-leaf-border)",
         textAlign: "center",
       }}>
-        <h3 style={{ margin: "0 0 8px", color: "var(--rr-forest)" }}>
+        <h3 style={{ margin: "0 0 8px", color: "var(--rr-forest)", fontSize: 16 }}>
           Ready to claim your subsidies?
         </h3>
         <p style={{ color: "var(--rr-muted)", fontSize: 14, margin: "0 0 16px" }}>
@@ -1140,9 +1507,8 @@ function SubsidiesPage() {
         </button>
       </div>
 
-      <p className="gov-disclaimer">
-        Subsidy information is indicative. Verify all amounts and eligibility on the official PM Surya Ghar portal
-        and with your local DISCOM.
+      <p style={{ fontSize: 13, color: "var(--rr-dim)", marginTop: 20, lineHeight: 1.5 }}>
+        Subsidy information is indicative. Verify all amounts and eligibility on the official PM Surya Ghar portal and with your local DISCOM.
       </p>
     </div>
   );

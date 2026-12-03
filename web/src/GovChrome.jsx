@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 
 const NAV = [
   { label: "Home", view: "home" },
-  { label: "Solar Estimate", view: "estimate" },
-  { label: "Rooftop Visualiser", view: "visualise" },
-  { label: "3D Visualiser", view: "solar3d" },
-  { label: "Monitoring", view: "monitoring" },
+  { label: "Estimate", view: "visualise" },
+  { label: "Analyzer", view: "estimate" },
+  { label: "3D View", view: "solar3d" },
+  { label: "Monitor", view: "monitoring" },
   { label: "Battery", view: "battery" },
-  { label: "SolarShare", view: "solarshare" },
-  { label: "Fault Detection", view: "fault" },
+  { label: "Share", view: "solarshare" },
+  { label: "Service", view: "fault" },
   { label: "Subsidies", view: "subsidies" },
 ];
 
@@ -139,16 +139,16 @@ export function SiteFooter({ onNavigate }) {
           <span className="rr-footer-note">Independent · Transparent · Indian</span>
         </div>
         <div className="rr-footer-col">
-          <h4>Tools</h4>
+          <h4>Platform</h4>
           <button onClick={() => onNavigate("home")}>Home</button>
-          <button onClick={() => onNavigate("estimate")}>Solar Estimate</button>
-          <button onClick={() => onNavigate("visualise")}>Rooftop Visualiser</button>
-          <button onClick={() => onNavigate("solar3d")}>3D Visualiser</button>
-          <button onClick={() => onNavigate("monitoring")}>Monitoring</button>
+          <button onClick={() => onNavigate("visualise")}>Solar Estimate</button>
+          <button onClick={() => onNavigate("estimate")}>Energy Analyzer</button>
+          <button onClick={() => onNavigate("solar3d")}>3D Sunlight Analysis</button>
+          <button onClick={() => onNavigate("monitoring")}>Live Monitoring</button>
           <button onClick={() => onNavigate("battery")}>Battery Optimizer</button>
-          <button onClick={() => onNavigate("solarshare")}>SolarShare</button>
+          <button onClick={() => onNavigate("solarshare")}>Solar Sharing</button>
           <button onClick={() => onNavigate("fault")}>Fault Detection</button>
-          <button onClick={() => onNavigate("subsidies")}>Subsidies</button>
+          <button onClick={() => onNavigate("subsidies")}>Subsidies & Schemes</button>
         </div>
         <div className="rr-footer-col">
           <h4>Resources</h4>

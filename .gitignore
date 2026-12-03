@@ -47,3 +47,7 @@ web/dist/
 
 # MediaPipe (large binaries)
 web/public/mediapipe/
+
+# Large media assets (videos, images)
+web/public/hero-solar.mp4
+web/public/hero-illustration.jpg
