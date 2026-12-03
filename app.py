@@ -70,6 +70,7 @@ df = pd.DataFrame(rows, columns=["Month","Used kWh","Solar kWh","Bill with solar
 
 save = (df["Bill now ₹"] - df["Bill with solar ₹"]).sum()
 cost = kw*cost_kw; net_cost = cost - SUBSIDY(kw)
+hero = st.container()
 c1,c2,c3,c4 = st.columns(4)
 c1.metric("Generation/yr", f"{gen.sum():,.0f} kWh", f"{gen.sum()/kw:,.0f} kWh/kW")
 c2.metric("Savings/yr", f"₹{save:,.0f}")
@@ -326,3 +327,77 @@ if all(r["Payback (yrs)"] == "never" or not r["Pays back in 10-yr life"] for r i
 else:
     st.warning("Battery may pay back only under the settings above. Check the metering rule with your DISCOM.")
 st.caption("Assumed daytime/evening load split, 90% usable depth, ~10-year battery life. Backup power during outages is a benefit not counted here.")
+
+with hero:
+    st.header("Results as ranges (P10 to P90)")
+    with st.expander("Uncertainty assumptions (editable)", expanded=False):
+        u1, u2, u3 = st.columns(3)
+        sun_sd = u1.slider("Sunlight / model error ±%", 0, 15, 6) / 100
+        sh_max = u1.slider("Extra shading error up to %", 0, 20, 8) / 100
+        g_rng = tuple(x / 100 for x in u2.slider("Tariff growth %/yr", 0, 12, (0, 7)))
+        d_rng = tuple(x / 100 for x in u2.slider("Degradation %/yr", 0.0, 2.0, (0.3, 0.8), 0.1))
+        cost_sd = u3.slider("Installed cost error ±%", 0, 30, 10) / 100
+        inv_cost = u3.number_input("Inverter replacement ₹/kW", 0, 30000, 8000, 500)
+        inv_year = u3.slider("Inverter replaced in year", 8, 15, 11)
+    NR = 2000
+
+    def mc_range(k):
+        rg = np.random.default_rng(7)
+        f = rg.normal(1, sun_sd, NR) * (1 - rg.uniform(0, sh_max, NR))
+        gr = rg.uniform(*g_rng, NR); dg = rg.uniform(*d_rng, NR); cfac = rg.normal(1, cost_sd, NR)
+        credit, new = np.zeros(NR), np.zeros(NR)
+        for i in range(1, 13):
+            u = max(bills[i-1] - fixed*sload*1.09, 0) / (rate * 1.09)
+            g = g1[i] * k * f
+            new += np.maximum(u - g - credit, 0) * rate * 1.09 + fixed*sload*1.09
+            credit = np.maximum(g + credit - u, 0)
+        sv = sum(bills) - new
+        t = np.arange(25)
+        flow = sv[:, None] * ((1 - dg)[:, None] ** t) * ((1 + gr)[:, None] ** t)
+        flow[:, inv_year - 1] -= inv_cost * k
+        nc = k * cost_kw * cfac - SUBSIDY(k)
+        cum = np.cumsum(flow, axis=1) - nc[:, None]
+        hit = cum >= 0
+        pb = np.where(hit.any(1), hit.argmax(1) + 1, np.nan)
+        return sv, nc, pb, cum
+
+    def rng3(x, fmt):
+        x = x[~np.isnan(x)]
+        if len(x) == 0: return "never"
+        lo, md, hi = np.percentile(x, [10, 50, 90])
+        return f"{fmt(lo)} to {fmt(hi)} (typical {fmt(md)})"
+
+    R = {k_: mc_range(k_) for k_ in [2, 3, 4, 5]}
+    if kw not in R: R[kw] = mc_range(kw)
+    sv, nc, pb, cum = R[kw]
+    h1, h2, h3, h4 = st.columns(4)
+    h1.metric(f"Savings/yr, {kw} kW", rng3(sv, lambda v: f"₹{v:,.0f}").split(" (")[0])
+    h2.metric("Cost after subsidy", rng3(nc, lambda v: f"₹{v/1000:,.0f}k").split(" (")[0])
+    h3.metric("Payback", rng3(pb, lambda v: f"{v:.1f}").split(" (")[0] + " yrs")
+    h4.metric("Pays back within 6 yrs", f"{np.nansum(pb <= 6) / NR * 100:.0f}% of runs")
+
+    tab = []
+    for k_, (sv_, nc_, pb_, cum_) in R.items():
+        tab.append({"kW": k_, "Savings/yr": rng3(sv_, lambda v: f"₹{v:,.0f}"),
+                    "Payback (yrs)": rng3(pb_, lambda v: f"{v:.1f}"),
+                    "25-yr net gain": rng3(cum_[:, -1], lambda v: f"₹{v/1000:,.0f}k"),
+                    "Within 6 yrs": f"{np.nansum(pb_ <= 6) / NR * 100:.0f}%",
+                    "Loss in 25 yrs": f"{(cum_[:, -1] < 0).mean() * 100:.0f}%"})
+    st.dataframe(pd.DataFrame(tab).set_index("kW"), width="stretch")
+
+    med = {k_: np.median(v[3][:, -1]) for k_, v in R.items()}
+    top = max(med.values())
+    good = [k_ for k_, m in med.items() if m >= 0.9 * top]
+    st.success(f"Sizes within 10% of the best typical 25-year gain: {', '.join(str(x) for x in good)} kW. "
+               f"Larger systems add cost faster than savings once your bill is mostly offset.")
+
+    yrs = np.arange(1, 26)
+    p10, p50, p90 = np.percentile(cum, [10, 50, 90], axis=0)
+    fan = go.Figure()
+    fan.add_trace(go.Scatter(x=yrs, y=p90, line=dict(width=0), showlegend=False))
+    fan.add_trace(go.Scatter(x=yrs, y=p10, fill="tonexty", line=dict(width=0), name="P10 to P90 range"))
+    fan.add_trace(go.Scatter(x=yrs, y=p50, name="Typical (P50)", line=dict(width=3)))
+    fan.add_hline(y=0, line_dash="dot")
+    fan.update_layout(height=380, title=f"{kw} kW: cumulative net cash by year (₹)", xaxis_title="Year")
+    st.plotly_chart(fan, width="stretch")
+    st.caption("2,000 runs vary sunlight, shading error, tariff growth, degradation and cost, and include an inverter replacement. A range is not a forecast.")
