@@ -5,7 +5,7 @@ import numpy as np
 
 from engine import finance, montecarlo
 
-USE_MOCK = True  # set to False when Person A's code is ready
+USE_MOCK = False  # set to False when Person A's code is ready
 
 if USE_MOCK:
     from engine.mock import generation, load_config, tariff
