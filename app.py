@@ -672,6 +672,19 @@ VLANG = {"English (India)": "en-IN", "Hindi": "hi-IN", "Kannada": "kn-IN", "Tami
 vl = st.selectbox("Language", list(VLANG), key="vlang")
 LANG = VLANG[vl]
 st.caption('Try: "my monthly bill is 2500 rupees, tariff 6 rupees per unit, 3 kilowatt, Mumbai" or "summer bill 4000 winter bill 2000".')
+@st.cache_resource(show_spinner="Loading speech model (first time only, about a minute)...")
+def whisper_model():
+    from faster_whisper import WhisperModel
+    return WhisperModel("small", device="cpu", compute_type="int8")   # use "base" if memory is tight
+
+WL = {"en-IN": "en", "hi-IN": "hi", "kn-IN": "kn", "ta-IN": "ta", "te-IN": "te",
+      "mr-IN": "mr", "bn-IN": "bn", "gu-IN": "gu", "ml-IN": "ml", "pa-IN": "pa"}
+HINT = "Bill 3000 rupees. Tariff 6 rupees per unit. 4 kilowatt solar. Bengaluru, Mysuru, Mumbai, Pune, Delhi, Chennai, Hyderabad."
+
+def transcribe(raw, lang):
+    segs, _ = whisper_model().transcribe(io.BytesIO(raw), language=WL[lang], initial_prompt=HINT, beam_size=5)
+    return " ".join(x.text for x in segs).strip()
+
 audio = st.audio_input("Record")
 if audio is not None and st.session_state.get("last_audio") != (hash(audio.getvalue()), LANG):
     st.session_state["last_audio"] = (hash(audio.getvalue()), LANG)
@@ -679,7 +692,11 @@ if audio is not None and st.session_state.get("last_audio") != (hash(audio.getva
         rec = sr.Recognizer()
         with sr.AudioFile(io.BytesIO(audio.getvalue())) as src:
             clip = rec.record(src)
-        st.session_state["vt_box"] = rec.recognize_google(clip, language=LANG)
+        try:
+            st.session_state["vt_box"] = transcribe(audio.getvalue(), LANG)
+        except Exception as we:
+            st.caption(f"Whisper unavailable ({we}); using Google instead.")
+            st.session_state["vt_box"] = rec.recognize_google(clip, language=LANG)
     except sr.UnknownValueError:
         st.warning("Could not understand the audio. Speak closer to the mic and try again.")
     except Exception as e:
