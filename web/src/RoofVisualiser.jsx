@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import {
   Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer,
@@ -8,68 +8,23 @@ import { STATES } from "./india";
 import "./gov.css";
 
 const API = import.meta.env.VITE_API_BASE ?? "";
+const TILE = 256;
+const IMAGERY = (z, x, y) =>
+  `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
+
+const lon2x = (lon, z) => ((lon + 180) / 360) * 2 ** z * TILE;
+const lat2y = (lat, z) => {
+  const r = (lat * Math.PI) / 180;
+  return ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * 2 ** z * TILE;
+};
+const x2lon = (x, z) => (x / (2 ** z * TILE)) * 360 - 180;
+const y2lat = (y, z) => {
+  const n = Math.PI - (2 * Math.PI * y) / (2 ** z * TILE);
+  return (180 / Math.PI) * Math.atan(Math.sinh(n));
+};
 
 const subsidy = (kw) => 30000 * Math.min(kw, 2) + 18000 * Math.max(0, Math.min(kw, 3) - 2);
 const inr = (n, d = 0) => (n == null || Number.isNaN(n) ? "—" : Number(n).toLocaleString("en-IN", { maximumFractionDigits: d }));
-
-/* ── Animated sun icon ── */
-function SunIcon() {
-  return (
-    <svg width="48" height="48" viewBox="0 0 48 48" fill="none" style={{ animation: "spin 20s linear infinite" }}>
-      <circle cx="24" cy="24" r="10" fill="url(#sunGrad)" />
-      {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => {
-        const rad = (a * Math.PI) / 180;
-        return (
-          <line key={a} x1={24 + 14 * Math.cos(rad)} y1={24 + 14 * Math.sin(rad)}
-            x2={24 + 18 * Math.cos(rad)} y2={24 + 18 * Math.sin(rad)}
-            stroke="#e8912a" strokeWidth="2.5" strokeLinecap="round"
-            style={{ animation: "pulseRay 2s ease-in-out infinite", animationDelay: `${a * 0.02}s` }} />
-        );
-      })}
-      <defs>
-        <radialGradient id="sunGrad" cx="50%" cy="50%">
-          <stop offset="0%" stopColor="#fbbf24" />
-          <stop offset="100%" stopColor="#e8912a" />
-        </radialGradient>
-      </defs>
-    </svg>
-  );
-}
-
-/* ── Floating particle background ── */
-function Particles() {
-  return (
-    <div style={{ position: "fixed", inset: 0, pointerEvents: "none", overflow: "hidden", zIndex: 0 }}>
-      {Array.from({ length: 15 }).map((_, i) => (
-        <div key={i} style={{
-          position: "absolute",
-          width: Math.random() * 6 + 3,
-          height: Math.random() * 6 + 3,
-          borderRadius: "50%",
-          background: i % 3 === 0 ? "rgba(232, 145, 42, 0.2)" : i % 3 === 1 ? "rgba(37, 99, 235, 0.15)" : "rgba(124, 58, 237, 0.12)",
-          left: `${Math.random() * 100}%`,
-          top: `${Math.random() * 100}%`,
-          animation: `float${i % 3} ${6 + Math.random() * 8}s ease-in-out infinite`,
-          animationDelay: `${Math.random() * 5}s`,
-        }} />
-      ))}
-      <style>{`
-        @keyframes float0 { 0%,100% { transform: translateY(0) translateX(0); } 50% { transform: translateY(-30px) translateX(10px); } }
-        @keyframes float1 { 0%,100% { transform: translateY(0) translateX(0); } 50% { transform: translateY(20px) translateX(-15px); } }
-        @keyframes float2 { 0%,100% { transform: translateY(0) translateX(0); } 50% { transform: translateY(-15px) translateX(-8px); } }
-        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        @keyframes pulseRay { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
-        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes glow { 0%,100% { box-shadow: 0 0 20px rgba(232,145,42,0.2); } 50% { box-shadow: 0 0 40px rgba(232,145,42,0.4); } }
-        .animate-in { animation: slideUp 0.6s ease-out both; }
-        .stagger-1 { animation-delay: 0.1s; }
-        .stagger-2 { animation-delay: 0.2s; }
-        .stagger-3 { animation-delay: 0.3s; }
-        .stagger-4 { animation-delay: 0.4s; }
-      `}</style>
-    </div>
-  );
-}
 
 export default function RoofVisualiser() {
   const [search, setSearch] = useState("");
@@ -91,6 +46,12 @@ export default function RoofVisualiser() {
   const [tab, setTab] = useState("overview");
   const [downloading, setDownloading] = useState(false);
 
+  // Map state
+  const [view, setView] = useState({ lat: 12.9716, lon: 77.5946, z: 13 });
+  const [size, setSize] = useState({ w: 800, h: 500 });
+  const mapRef = useRef(null);
+  const drag = useRef(null);
+
   const stateObj = STATES.find((s) => s.name === stateName) || STATES[0];
   const districts = stateObj.districts;
   const discoms = stateObj.discoms;
@@ -100,6 +61,7 @@ export default function RoofVisualiser() {
     if (!discoms.includes(discom)) setDiscom(discoms[0]);
   }, [stateName]);
 
+  // Search places
   useEffect(() => {
     if (!search.trim()) { setPlaces([]); setShowDropdown(false); return; }
     const t = setTimeout(() => {
@@ -110,12 +72,92 @@ export default function RoofVisualiser() {
     return () => clearTimeout(t);
   }, [search]);
 
+  // Resize observer for map
+  useEffect(() => {
+    const el = mapRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver((entries) => {
+      const cr = entries[0].contentRect;
+      setSize({ w: Math.max(1, cr.width), h: Math.max(1, cr.height) });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Scroll zoom
+  useEffect(() => {
+    const el = mapRef.current;
+    if (!el) return;
+    const onWheel = (e) => {
+      e.preventDefault();
+      setView((v) => ({ ...v, z: Math.max(10, Math.min(20, v.z + (e.deltaY < 0 ? 1 : -1))) }));
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
+  // Map tiles
+  const map = useMemo(() => {
+    const n = 2 ** view.z;
+    const cx = lon2x(view.lon, view.z);
+    const cy = lat2y(view.lat, view.z);
+    const left = cx - size.w / 2;
+    const top = cy - size.h / 2;
+    const x0 = Math.floor(left / TILE);
+    const x1 = Math.floor((left + size.w) / TILE);
+    const y0 = Math.max(0, Math.floor(top / TILE));
+    const y1 = Math.min(n - 1, Math.floor((top + size.h) / TILE));
+    const tiles = [];
+    for (let x = x0; x <= x1; x++) {
+      for (let y = y0; y <= y1; y++) {
+        tiles.push({
+          key: `${view.z}/${x}/${y}`,
+          src: IMAGERY(view.z, ((x % n) + n) % n, y),
+          left: x * TILE - left,
+          top: y * TILE - top,
+        });
+      }
+    }
+    return { left, top, tiles };
+  }, [view, size]);
+
+  // Map interactions
+  const localPoint = (e) => {
+    const r = mapRef.current.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
+
+  const onPointerDown = (e) => {
+    if (e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const p = localPoint(e);
+    drag.current = { type: "pan", start: p, view: { ...view } };
+  };
+
+  const onPointerMove = (e) => {
+    const d = drag.current;
+    if (!d) return;
+    const p = localPoint(e);
+    const cx = lon2x(d.view.lon, d.view.z) - (p.x - d.start.x);
+    const cy = lat2y(d.view.lat, d.view.z) - (p.y - d.start.y);
+    setView({
+      lat: y2lat(cy, d.view.z),
+      lon: x2lon(cx, d.view.z),
+      z: d.view.z,
+    });
+  };
+
+  const onPointerUp = () => {
+    drag.current = null;
+  };
+
   const selectPlace = (p) => {
     setSelected(p);
     setSearch(`${p.name}, ${p.admin1 || ""}`);
     setShowDropdown(false);
     setEst(null);
     setErr("");
+    setView({ lat: p.latitude, lon: p.longitude, z: 15 });
   };
 
   const runEstimate = async () => {
@@ -187,116 +229,124 @@ export default function RoofVisualiser() {
   const hasResults = est && !busy;
 
   return (
-    <div style={{ position: "relative" }}>
-      <Particles />
+    <div style={{ minHeight: "calc(100vh - 64px)", position: "relative" }}>
+      {/* Map Background */}
+      <div style={{
+        position: "fixed",
+        top: 64,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        zIndex: 0,
+        overflow: "hidden",
+        background: "#0a1628",
+      }}>
+        <div
+          ref={mapRef}
+          style={{
+            width: "100%",
+            height: "100%",
+            cursor: "grab",
+            userSelect: "none",
+            touchAction: "none",
+          }}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerLeave={onPointerUp}
+        >
+          {map.tiles.map((t) => (
+            <img
+              key={t.key}
+              src={t.src}
+              alt=""
+              draggable={false}
+              style={{
+                position: "absolute",
+                left: t.left,
+                top: t.top,
+                width: TILE,
+                height: TILE,
+                pointerEvents: "none",
+              }}
+            />
+          ))}
+        </div>
+        {/* Dark overlay for readability */}
+        <div style={{
+          position: "absolute",
+          inset: 0,
+          background: "linear-gradient(135deg, rgba(10,42,26,0.85) 0%, rgba(10,22,40,0.7) 50%, rgba(10,42,26,0.85) 100%)",
+          pointerEvents: "none",
+        }} />
+      </div>
 
-      <div className="gov-page" style={{ maxWidth: 960, position: "relative", zIndex: 1 }}>
-
-        {/* ── Creative Hero Section ── */}
-        {!hasResults && (
-          <div className="animate-in" style={{
-            textAlign: "center",
-            padding: "40px 0 32px",
+      {/* Content */}
+      <div style={{
+        position: "relative",
+        zIndex: 1,
+        maxWidth: 960,
+        margin: "0 auto",
+        padding: "40px 24px 60px",
+      }}>
+        {/* Header */}
+        <div style={{ marginBottom: 32 }}>
+          <h1 style={{
+            fontFamily: "'Playfair Display', Georgia, serif",
+            fontSize: 36,
+            fontWeight: 700,
+            margin: "0 0 8px",
+            color: "#fff",
+            letterSpacing: "-0.02em",
           }}>
-            <div style={{ display: "flex", justifyContent: "center", marginBottom: 16 }}>
-              <SunIcon />
-            </div>
-            <h1 style={{
-              fontFamily: "'Playfair Display', Georgia, serif",
-              fontSize: 42,
-              fontWeight: 700,
-              lineHeight: 1.15,
-              margin: "0 0 12px",
-              background: "linear-gradient(135deg, #0a2a1a 0%, #14452f 40%, #2563eb 100%)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              backgroundClip: "text",
-              letterSpacing: "-0.03em",
-            }}>
-              Your Solar Estimate,<br />Instantly
-            </h1>
-            <p style={{
-              color: "var(--rr-muted)",
-              fontSize: 17,
-              lineHeight: 1.6,
-              maxWidth: 520,
-              margin: "0 auto 32px",
-            }}>
-              Search your location and get a clear, honest solar estimate — no signup, no pressure.
-            </p>
-          </div>
-        )}
-
-        {/* ── Results Header ── */}
-        {hasResults && (
-          <div className="animate-in" style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 16,
-            marginBottom: 24,
-            flexWrap: "wrap",
+            Solar Estimate
+          </h1>
+          <p style={{
+            color: "rgba(255,255,255,0.6)",
+            fontSize: 15,
+            margin: 0,
+            maxWidth: 500,
           }}>
-            <div>
-              <h1 style={{
-                fontFamily: "'Playfair Display', Georgia, serif",
-                fontSize: 30,
-                fontWeight: 700,
-                margin: "0 0 4px",
-                background: "linear-gradient(135deg, #0a2a1a 0%, #14452f 40%, #2563eb 100%)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                backgroundClip: "text",
-              }}>
-                Your Solar Estimate
-              </h1>
-              <p style={{ color: "var(--rr-muted)", fontSize: 14, margin: 0 }}>
-                {selected?.name}, {district} · {kw.toFixed(1)} kW system
-              </p>
-            </div>
-            <div style={{ display: "flex", gap: 8 }}>
-              <button className="gov-btn-outline" onClick={() => { setEst(null); setSearch(""); setSelected(null); }}
-                style={{ fontSize: 13, padding: "8px 16px" }}>
-                ← New search
-              </button>
-              <button className="gov-btn" onClick={download} disabled={downloading}
-                style={{ fontSize: 13, padding: "8px 16px" }}>
-                {downloading ? "Preparing…" : "📄 PDF"}
-              </button>
-            </div>
-          </div>
-        )}
+            Search your location to get an instant solar potential analysis powered by satellite data.
+          </p>
+        </div>
 
-        {/* ── Search & Input Card ── */}
-        <div className={`gov-card animate-in ${!hasResults ? "stagger-1" : ""}`} style={{
-          marginBottom: hasResults ? 24 : 0,
-          border: hasResults ? "1px solid var(--rr-line)" : "1px solid var(--rr-leaf-border)",
-          background: hasResults
-            ? "var(--grad-card)"
-            : "linear-gradient(145deg, rgba(255,255,255,0.95), rgba(255,255,255,0.85))",
-          boxShadow: hasResults
-            ? "0 1px 3px rgba(0,0,0,0.04), 0 8px 32px rgba(0,0,0,0.04)"
-            : "0 4px 24px rgba(10,42,26,0.06), 0 12px 48px rgba(37,99,235,0.04)",
-          animation: hasResults ? "none" : "glow 3s ease-in-out infinite",
-          transition: "all 0.3s ease",
+        {/* Search Card */}
+        <div style={{
+          background: "rgba(255,255,255,0.95)",
+          backdropFilter: "blur(20px)",
+          borderRadius: 16,
+          padding: "28px",
+          boxShadow: "0 8px 40px rgba(0,0,0,0.2)",
+          marginBottom: 24,
         }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            {/* Location search */}
-            <div className="gov-field" style={{ position: "relative" }}>
-              <span style={{ fontSize: 15, fontWeight: 600, color: "var(--rr-forest)" }}>
-                🔍 Where is your property?
-              </span>
+            {/* Location Search */}
+            <div style={{ position: "relative" }}>
+              <label style={{
+                display: "block",
+                fontSize: 14,
+                fontWeight: 600,
+                color: "var(--rr-forest)",
+                marginBottom: 8,
+              }}>
+                Search Location
+              </label>
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search any city, town, or place in India…"
+                placeholder="Search any city, town, or place in India..."
                 style={{
-                  height: 52,
-                  fontSize: 16,
-                  paddingLeft: 18,
-                  borderRadius: 12,
-                  border: "2px solid var(--rr-outline)",
-                  transition: "all 0.2s ease",
+                  width: "100%",
+                  height: 50,
+                  padding: "0 16px",
+                  fontSize: 15,
+                  border: "1.5px solid var(--rr-outline)",
+                  borderRadius: 10,
+                  fontFamily: "inherit",
+                  outline: "none",
+                  background: "#fff",
+                  boxSizing: "border-box",
                 }}
                 onFocus={() => places.length > 0 && setShowDropdown(true)}
                 onBlur={() => setTimeout(() => setShowDropdown(false), 200)}
@@ -305,10 +355,9 @@ export default function RoofVisualiser() {
                 <ul className="rv-results" style={{ top: "100%", marginTop: 4 }}>
                   {places.slice(0, 8).map((p, i) => (
                     <li key={i} style={{ listStyle: "none" }}>
-                      <button type="button" onClick={() => selectPlace(p)}
-                        style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2 }}>
+                      <button type="button" onClick={() => selectPlace(p)}>
                         <b>{p.name}</b>
-                        <span>{p.admin1}{p.admin1 && " · "}Lat: {p.latitude?.toFixed(4)}, Lon: {p.longitude?.toFixed(4)}</span>
+                        <span>{p.admin1}{p.admin1 && " \u00B7 "}Lat: {p.latitude?.toFixed(4)}, Lon: {p.longitude?.toFixed(4)}</span>
                       </button>
                     </li>
                   ))}
@@ -317,27 +366,22 @@ export default function RoofVisualiser() {
             </div>
 
             {selected && (
-              <div className="animate-in" style={{
-                background: "linear-gradient(135deg, var(--rr-leaf-soft), rgba(232,245,238,0.5))",
-                borderRadius: 10,
-                padding: "12px 16px",
+              <div style={{
+                background: "var(--rr-leaf-soft)",
+                borderRadius: 8,
+                padding: "10px 14px",
                 border: "1px solid var(--rr-leaf-border)",
-                display: "flex",
-                alignItems: "center",
-                gap: 12,
                 fontSize: 14,
+                color: "var(--rr-forest)",
               }}>
-                <span style={{ fontSize: 24 }}>📍</span>
-                <div>
-                  <b style={{ color: "var(--rr-forest)" }}>{selected.name}</b>
-                  <span style={{ color: "var(--rr-muted)", marginLeft: 8 }}>
-                    {selected.admin1} · {selected.latitude?.toFixed(4)}, {selected.longitude?.toFixed(4)}
-                  </span>
-                </div>
+                <strong>{selected.name}</strong>
+                <span style={{ color: "var(--rr-muted)", marginLeft: 8 }}>
+                  {selected.admin1} · {selected.latitude?.toFixed(4)}, {selected.longitude?.toFixed(4)}
+                </span>
               </div>
             )}
 
-            {/* Collapsible details */}
+            {/* Advanced Settings Collapsible */}
             <details style={{
               border: "1px solid var(--rr-line)",
               borderRadius: 10,
@@ -351,41 +395,47 @@ export default function RoofVisualiser() {
                 color: "var(--rr-muted)",
                 userSelect: "none",
               }}>
-                ⚙️ Advanced settings (optional)
+                Advanced Settings
               </summary>
               <div style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 12 }}>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12 }}>
-                  <div className="gov-field">
-                    <span>State</span>
-                    <select value={stateName} onChange={(e) => setStateName(e.target.value)}>
+                  <div>
+                    <label style={{ display: "block", fontSize: 13, fontWeight: 500, color: "var(--rr-forest)", marginBottom: 4 }}>State</label>
+                    <select value={stateName} onChange={(e) => setStateName(e.target.value)}
+                      style={{ width: "100%", height: 40, padding: "0 10px", fontSize: 14, border: "1.5px solid var(--rr-outline)", borderRadius: 8, fontFamily: "inherit", background: "#fff" }}>
                       {STATES.map((s) => <option key={s.name}>{s.name}</option>)}
                     </select>
                   </div>
-                  <div className="gov-field">
-                    <span>District</span>
-                    <select value={district} onChange={(e) => setDistrict(e.target.value)}>
+                  <div>
+                    <label style={{ display: "block", fontSize: 13, fontWeight: 500, color: "var(--rr-forest)", marginBottom: 4 }}>District</label>
+                    <select value={district} onChange={(e) => setDistrict(e.target.value)}
+                      style={{ width: "100%", height: 40, padding: "0 10px", fontSize: 14, border: "1.5px solid var(--rr-outline)", borderRadius: 8, fontFamily: "inherit", background: "#fff" }}>
                       {districts.map((d) => <option key={d}>{d}</option>)}
                     </select>
                   </div>
-                  <div className="gov-field">
-                    <span>Discom</span>
-                    <select value={discom} onChange={(e) => setDiscom(e.target.value)}>
+                  <div>
+                    <label style={{ display: "block", fontSize: 13, fontWeight: 500, color: "var(--rr-forest)", marginBottom: 4 }}>Discom</label>
+                    <select value={discom} onChange={(e) => setDiscom(e.target.value)}
+                      style={{ width: "100%", height: 40, padding: "0 10px", fontSize: 14, border: "1.5px solid var(--rr-outline)", borderRadius: 8, fontFamily: "inherit", background: "#fff" }}>
                       {discoms.map((d) => <option key={d}>{d}</option>)}
                     </select>
                   </div>
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12 }}>
-                  <div className="gov-field">
-                    <span>Consumer No.</span>
-                    <input value={consumerNo} onChange={(e) => setConsumerNo(e.target.value)} placeholder="Optional" maxLength={20} />
+                  <div>
+                    <label style={{ display: "block", fontSize: 13, fontWeight: 500, color: "var(--rr-forest)", marginBottom: 4 }}>Consumer No.</label>
+                    <input value={consumerNo} onChange={(e) => setConsumerNo(e.target.value)} placeholder="Optional"
+                      style={{ width: "100%", height: 40, padding: "0 10px", fontSize: 14, border: "1.5px solid var(--rr-outline)", borderRadius: 8, fontFamily: "inherit" }} />
                   </div>
-                  <div className="gov-field">
-                    <span>Load (kW)</span>
-                    <input type="number" min="0.5" step="0.5" value={load} onChange={(e) => setLoad(+e.target.value)} />
+                  <div>
+                    <label style={{ display: "block", fontSize: 13, fontWeight: 500, color: "var(--rr-forest)", marginBottom: 4 }}>Load (kW)</label>
+                    <input type="number" min="0.5" step="0.5" value={load} onChange={(e) => setLoad(+e.target.value)}
+                      style={{ width: "100%", height: 40, padding: "0 10px", fontSize: 14, border: "1.5px solid var(--rr-outline)", borderRadius: 8, fontFamily: "inherit" }} />
                   </div>
-                  <div className="gov-field">
-                    <span>Panel Rating</span>
-                    <select value={watt} onChange={(e) => setWatt(+e.target.value)}>
+                  <div>
+                    <label style={{ display: "block", fontSize: 13, fontWeight: 500, color: "var(--rr-forest)", marginBottom: 4 }}>Panel Rating</label>
+                    <select value={watt} onChange={(e) => setWatt(+e.target.value)}
+                      style={{ width: "100%", height: 40, padding: "0 10px", fontSize: 14, border: "1.5px solid var(--rr-outline)", borderRadius: 8, fontFamily: "inherit", background: "#fff" }}>
                       <option value={450}>450 W</option>
                       <option value={500}>500 W</option>
                       <option value={550}>550 W</option>
@@ -393,170 +443,218 @@ export default function RoofVisualiser() {
                     </select>
                   </div>
                 </div>
-                <div className="gov-field">
-                  <span>Tilt: {tilt}°</span>
-                  <input type="range" min="0" max="30" value={tilt} onChange={(e) => setTilt(+e.target.value)} />
+                <div>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 500, color: "var(--rr-forest)", marginBottom: 4 }}>Tilt: {tilt}°</label>
+                  <input type="range" min="0" max="30" value={tilt} onChange={(e) => setTilt(+e.target.value)}
+                    style={{ width: "100%", accentColor: "var(--rr-amber)" }} />
                 </div>
               </div>
             </details>
 
-            {err && <p className="gov-error">{err}</p>}
+            {err && (
+              <p style={{
+                color: "#c62828", background: "#fce8e6", borderRadius: 8,
+                padding: "10px 14px", fontSize: 14, margin: 0, borderLeft: "3px solid #dc2626",
+              }}>
+                {err}
+              </p>
+            )}
 
-            <button className="gov-btn" onClick={runEstimate} disabled={busy || !selected}
+            <button onClick={runEstimate} disabled={busy || !selected}
               style={{
                 width: "100%",
-                justifyContent: "center",
-                padding: "16px 24px",
-                fontSize: 17,
+                padding: "14px 24px",
+                fontSize: 16,
                 fontWeight: 600,
-                borderRadius: 12,
+                fontFamily: "inherit",
+                border: "none",
+                borderRadius: 10,
+                cursor: selected ? "pointer" : "not-allowed",
                 background: !selected
                   ? "linear-gradient(135deg, #c9ceca, #e6e4df)"
                   : "linear-gradient(135deg, #0a2a1a 0%, #14452f 50%, #2563eb 100%)",
-                boxShadow: selected ? "0 4px 20px rgba(10,42,26,0.3)" : "none",
-                cursor: selected ? "pointer" : "not-allowed",
-                opacity: selected ? 1 : 0.6,
-                transition: "all 0.3s ease",
+                color: !selected ? "var(--rr-muted)" : "#fff",
+                boxShadow: selected ? "0 4px 16px rgba(10,42,26,0.3)" : "none",
+                transition: "all 0.2s ease",
               }}>
-              {busy ? (
-                <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <span style={{
-                    width: 18, height: 18, border: "2px solid rgba(255,255,255,0.3)",
-                    borderTopColor: "#fff", borderRadius: "50%",
-                    animation: "spin 0.8s linear infinite",
-                  }} />
-                  Calculating your estimate…
-                </span>
-              ) : hasResults ? (
-                "🔄 Recalculate"
-              ) : (
-                "☀️ Get My Solar Estimate"
-              )}
+              {busy ? "Calculating estimate..." : hasResults ? "Recalculate" : "Get Solar Estimate"}
             </button>
-
-            {!hasResults && (
-              <p style={{
-                textAlign: "center",
-                color: "var(--rr-dim)",
-                fontSize: 13,
-                margin: 0,
-                lineHeight: 1.5,
-              }}>
-                Search for a location above, then click to get your instant estimate.
-              </p>
-            )}
           </div>
         </div>
 
-        {/* ── Loading State ── */}
+        {/* Loading */}
         {busy && (
-          <div className="gov-card animate-in stagger-2" style={{
+          <div style={{
+            background: "rgba(255,255,255,0.95)",
+            borderRadius: 16,
+            padding: "40px 32px",
             textAlign: "center",
-            padding: "48px 32px",
-            marginTop: 24,
+            boxShadow: "0 8px 40px rgba(0,0,0,0.2)",
           }}>
-            <div style={{ display: "flex", justifyContent: "center", marginBottom: 16 }}>
-              <SunIcon />
-            </div>
-            <div style={{ fontSize: 15, color: "var(--rr-muted)", lineHeight: 1.6 }}>
-              <b style={{ color: "var(--rr-forest)" }}>Crunching the numbers…</b><br />
-              Using PVGIS sunlight data for your location
+            <div style={{
+              width: 40, height: 40, border: "3px solid var(--rr-line)",
+              borderTopColor: "var(--rr-amber)", borderRadius: "50%",
+              margin: "0 auto 16px",
+              animation: "spin 0.8s linear infinite",
+            }} />
+            <div style={{ fontSize: 15, color: "var(--rr-muted)" }}>
+              Calculating your solar estimate using PVGIS data...
             </div>
           </div>
         )}
 
-        {/* ── Results ── */}
+        {/* Results */}
         {est && !busy && (
           <>
-            <div className="rtse-kpis animate-in stagger-1" style={{ marginBottom: 24 }}>
-              <div style={{ borderLeft: "3px solid var(--rr-leaf)" }}>
-                <span>Recommended size</span>
-                <b>{kw.toFixed(1)} kW</b>
-                <small>{Math.max(1, Math.round((kw * 1000) / watt))} panels</small>
-              </div>
-              <div style={{ borderLeft: "3px solid var(--rr-amber)" }}>
-                <span>Annual generation</span>
-                <b>{inr(generation)} kWh</b>
-                <small>{inr(kw ? generation / kw : 0)} kWh/kW</small>
-              </div>
-              <div style={{ borderLeft: "3px solid var(--rr-accent)" }}>
-                <span>System cost</span>
-                <b>₹{inr(totalCost)}</b>
-                <small>@ ₹65,000/kW</small>
-              </div>
-              <div style={{ borderLeft: "3px solid #0d9488" }}>
-                <span>Central subsidy</span>
-                <b>₹{inr(subsidyAmt)}</b>
-                <small>PM Surya Ghar</small>
-              </div>
-              <div style={{ borderLeft: "3px solid var(--rr-sky)" }}>
-                <span>Your cost</span>
-                <b>₹{inr(consumerShare)}</b>
-                <small>after subsidy</small>
-              </div>
-              <div style={{ borderLeft: "3px solid #e11d48" }}>
-                <span>Payback period</span>
-                <b>{payback ? `${payback.toFixed(1)} yrs` : "—"}</b>
-                <small>simple payback</small>
-              </div>
-              <div style={{ borderLeft: "3px solid var(--rr-leaf)" }}>
-                <span>ROI (IRR)</span>
-                <b>{irr != null ? `${irr}%` : "—"}</b>
-                <small>over 25 years</small>
-              </div>
-              <div style={{ borderLeft: "3px solid var(--rr-amber)" }}>
-                <span>CUF</span>
-                <b>{cuf ? `${cuf.toFixed(1)}%` : "—"}</b>
-                <small>capacity utilisation</small>
-              </div>
-            </div>
-
-            <div className="rtse-tabs animate-in stagger-2">
+            {/* KPI Grid */}
+            <div style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+              gap: 10,
+              marginBottom: 24,
+            }}>
               {[
-                ["overview", "📊 Overview"],
-                ["savings", "💰 Savings"],
-                ["generation", "☀️ Generation"],
-                ["details", "🔧 Details"],
-              ].map(([id, label]) => (
-                <button key={id} className={tab === id ? "on" : ""} onClick={() => setTab(id)}>
-                  {label}
-                </button>
+                { label: "System Size", value: `${kw.toFixed(1)} kW`, sub: `${Math.max(1, Math.round((kw * 1000) / watt))} panels` },
+                { label: "Annual Generation", value: `${inr(generation)} kWh`, sub: `${inr(kw ? generation / kw : 0)} kWh/kW` },
+                { label: "System Cost", value: `\u20B9${inr(totalCost)}`, sub: "@ \u20B965,000/kW" },
+                { label: "Central Subsidy", value: `\u20B9${inr(subsidyAmt)}`, sub: "PM Surya Ghar" },
+                { label: "Your Cost", value: `\u20B9${inr(consumerShare)}`, sub: "after subsidy" },
+                { label: "Payback", value: payback ? `${payback.toFixed(1)} yrs` : "\u2014", sub: "simple payback" },
+                { label: "ROI (IRR)", value: irr != null ? `${irr}%` : "\u2014", sub: "over 25 years" },
+                { label: "CUF", value: cuf ? `${cuf.toFixed(1)}%` : "\u2014", sub: "capacity utilisation" },
+              ].map((kpi, i) => (
+                <div key={i} style={{
+                  background: "rgba(255,255,255,0.95)",
+                  borderRadius: 10,
+                  padding: "14px 16px",
+                  borderLeft: `3px solid ${
+                    ["var(--rr-leaf)", "var(--rr-amber)", "var(--rr-accent)", "#0d9488",
+                     "var(--rr-sky)", "#e11d48", "var(--rr-leaf)", "var(--rr-amber)"][i]
+                  }`,
+                  boxShadow: "0 2px 12px rgba(0,0,0,0.08)",
+                }}>
+                  <div style={{ fontSize: 11, color: "var(--rr-dim)", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: 2 }}>
+                    {kpi.label}
+                  </div>
+                  <div style={{ fontSize: 18, fontWeight: 700, color: "var(--rr-forest)" }}>
+                    {kpi.value}
+                  </div>
+                  <div style={{ fontSize: 11, color: "var(--rr-muted)", marginTop: 1 }}>
+                    {kpi.sub}
+                  </div>
+                </div>
               ))}
             </div>
 
+            {/* Tabs */}
+            <div style={{
+              display: "flex",
+              gap: 2,
+              borderBottom: "1px solid rgba(255,255,255,0.2)",
+              marginBottom: 20,
+              overflowX: "auto",
+            }}>
+              {[
+                ["overview", "Overview"],
+                ["savings", "Savings"],
+                ["generation", "Generation"],
+                ["details", "Cost Details"],
+              ].map(([id, label]) => (
+                <button key={id}
+                  onClick={() => setTab(id)}
+                  style={{
+                    fontFamily: "inherit",
+                    fontSize: 14,
+                    fontWeight: tab === id ? 600 : 400,
+                    background: "none",
+                    border: "none",
+                    borderBottom: `2px solid ${tab === id ? "var(--rr-amber)" : "transparent"}`,
+                    color: tab === id ? "#fff" : "rgba(255,255,255,0.6)",
+                    padding: "10px 18px",
+                    cursor: "pointer",
+                    whiteSpace: "nowrap",
+                    transition: "all 0.15s ease",
+                  }}>
+                  {label}
+                </button>
+              ))}
+              <div style={{ flex: 1 }} />
+              <button onClick={() => { setEst(null); setSearch(""); setSelected(null); }}
+                style={{
+                  fontFamily: "inherit", fontSize: 13, fontWeight: 500,
+                  background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)",
+                  color: "rgba(255,255,255,0.7)", padding: "8px 16px", borderRadius: 8,
+                  cursor: "pointer", whiteSpace: "nowrap",
+                }}>
+                New Search
+              </button>
+              <button onClick={download} disabled={downloading}
+                style={{
+                  fontFamily: "inherit", fontSize: 13, fontWeight: 500,
+                  background: "var(--rr-amber)", border: "none",
+                  color: "#0a2a1a", padding: "8px 16px", borderRadius: 8,
+                  cursor: "pointer", whiteSpace: "nowrap", marginLeft: 6,
+                }}>
+                {downloading ? "Preparing..." : "Download PDF"}
+              </button>
+            </div>
+
+            {/* Tab Content */}
             {tab === "overview" && (
-              <div className="animate-in stagger-3">
-                <div className="rtse-panels">
-                  <div className="gov-card">
-                    <h3>Capital Cost</h3>
-                    <div className="rtse-big">₹{inr(totalCost)}</div>
-                    <p>Your investment after central subsidy: <b>₹{inr(consumerShare)}</b> for a <b>{kw.toFixed(1)} kW</b> system.</p>
-                    <div className="rtse-cost-rows">
-                      <div><span>System cost</span><b>₹{inr(totalCost)}</b></div>
-                      <div><span>PM Surya Ghar subsidy</span><b className="green">− ₹{inr(subsidyAmt)}</b></div>
-                      <div><span>Your share</span><b>₹{inr(consumerShare)}</b></div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+                  <div style={{ background: "rgba(255,255,255,0.95)", borderRadius: 12, padding: "22px 24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+                    <h3 style={{ margin: "0 0 8px", fontSize: 15, fontWeight: 600, color: "var(--rr-forest)" }}>
+                      Capital Cost
+                    </h3>
+                    <div style={{ fontSize: 28, fontWeight: 700, color: "var(--rr-forest)", marginBottom: 8 }}>
+                      {'\u20B9'}{inr(totalCost)}
+                    </div>
+                    <p style={{ margin: 0, fontSize: 14, color: "var(--rr-muted)", lineHeight: 1.5 }}>
+                      Your investment after central subsidy: <strong>{'\u20B9'}{inr(consumerShare)}</strong> for a <strong>{kw.toFixed(1)} kW</strong> system.
+                    </p>
+                    <div style={{ borderTop: "1px dashed var(--rr-line)", marginTop: 14, paddingTop: 12 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, padding: "4px 0", color: "var(--rr-muted)" }}>
+                        <span>System cost</span><strong style={{ color: "var(--rr-forest)" }}>{'\u20B9'}{inr(totalCost)}</strong>
+                      </div>
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, padding: "4px 0", color: "var(--rr-muted)" }}>
+                        <span>PM Surya Ghar subsidy</span><strong style={{ color: "var(--rr-leaf)" }}>{'\u20B9'}{inr(subsidyAmt)}</strong>
+                      </div>
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, padding: "4px 0", color: "var(--rr-muted)", borderTop: "1px solid var(--rr-line)", marginTop: 4, paddingTop: 8 }}>
+                        <span>Your share</span><strong style={{ color: "var(--rr-forest)" }}>{'\u20B9'}{inr(consumerShare)}</strong>
+                      </div>
                     </div>
                   </div>
-                  <div className="gov-card">
-                    <h3>Estimated Payback</h3>
-                    <div className="rtse-big">{payback ? `${payback.toFixed(1)} years` : "—"}</div>
-                    <p>Yearly bill drops by <b>₹{inr(billDrop)}</b>, about <b>₹{inr(billDrop / 12)}</b> saved every month.</p>
-                    <p className="gov-hint">Based on net metering and default tariff assumptions.</p>
+                  <div style={{ background: "rgba(255,255,255,0.95)", borderRadius: 12, padding: "22px 24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+                    <h3 style={{ margin: "0 0 8px", fontSize: 15, fontWeight: 600, color: "var(--rr-forest)" }}>
+                      Estimated Payback
+                    </h3>
+                    <div style={{ fontSize: 28, fontWeight: 700, color: "var(--rr-forest)", marginBottom: 8 }}>
+                      {payback ? `${payback.toFixed(1)} years` : "\u2014"}
+                    </div>
+                    <p style={{ margin: 0, fontSize: 14, color: "var(--rr-muted)", lineHeight: 1.5 }}>
+                      Yearly bill drops by <strong>{'\u20B9'}{inr(billDrop)}</strong>, about <strong>{'\u20B9'}{inr(billDrop / 12)}</strong> saved every month.
+                    </p>
+                    <p style={{ fontSize: 13, color: "var(--rr-dim)", margin: "8px 0 0", lineHeight: 1.5 }}>
+                      Based on net metering and default tariff assumptions.
+                    </p>
                   </div>
                 </div>
 
-                <div className="gov-card">
-                  <h3>Monthly Solar Generation & Bill Impact</h3>
-                  <ResponsiveContainer width="100%" height={300}>
+                <div style={{ background: "rgba(255,255,255,0.95)", borderRadius: 12, padding: "22px 24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+                  <h3 style={{ margin: "0 0 16px", fontSize: 15, fontWeight: 600, color: "var(--rr-forest)" }}>
+                    Monthly Solar Generation & Bill Impact
+                  </h3>
+                  <ResponsiveContainer width="100%" height={280}>
                     <BarChart data={monthly}>
-                      <CartesianGrid strokeDasharray="3 3" />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f0efeb" />
                       <XAxis dataKey="month" />
                       <YAxis />
                       <Tooltip />
                       <Legend />
-                      <Bar dataKey="solar_kwh" name="Solar kWh" fill="#e8912a" />
-                      <Bar dataKey="used_kwh" name="Consumption kWh" fill="#c7deee" />
-                      <Bar dataKey="bill_with_solar" name="Net bill ₹" fill="#2d6a4f" />
+                      <Bar dataKey="solar_kwh" name="Solar kWh" fill="#e8912a" radius={[3,3,0,0]} />
+                      <Bar dataKey="used_kwh" name="Consumption kWh" fill="#c7deee" radius={[3,3,0,0]} />
+                      <Bar dataKey="bill_with_solar" name="Net bill \u20B9" fill="#2d6a4f" radius={[3,3,0,0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -564,37 +662,47 @@ export default function RoofVisualiser() {
             )}
 
             {tab === "savings" && (
-              <div className="animate-in stagger-3">
-                <div className="gov-card">
-                  <h3>Cumulative Net Savings (₹ Lakhs)</h3>
+              <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                <div style={{ background: "rgba(255,255,255,0.95)", borderRadius: 12, padding: "22px 24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+                  <h3 style={{ margin: "0 0 16px", fontSize: 15, fontWeight: 600, color: "var(--rr-forest)" }}>
+                    Cumulative Net Savings (Lakhs)
+                  </h3>
                   <ResponsiveContainer width="100%" height={280}>
                     <LineChart data={cash}>
-                      <CartesianGrid strokeDasharray="3 3" />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f0efeb" />
                       <XAxis dataKey="year" />
                       <YAxis />
-                      <Tooltip formatter={(v) => `₹${v} L`} />
+                      <Tooltip formatter={(v) => `\u20B9${v} L`} />
                       <Line type="monotone" dataKey="cash" stroke="#2d6a4f" strokeWidth={2} dot={false} />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
-
-                <div className="gov-card">
-                  <h3>Compare System Sizes</h3>
+                <div style={{ background: "rgba(255,255,255,0.95)", borderRadius: 12, padding: "22px 24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+                  <h3 style={{ margin: "0 0 16px", fontSize: 15, fontWeight: 600, color: "var(--rr-forest)" }}>
+                    Compare System Sizes
+                  </h3>
                   {est?.sizes && (
-                    <div className="gov-table-wrap">
-                      <table className="gov-table">
+                    <div style={{ overflowX: "auto" }}>
+                      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
                         <thead>
-                          <tr><th>Size (kW)</th><th>Cost after subsidy</th><th>Year-1 saving</th><th>Payback</th><th>IRR %</th><th>25-yr net</th></tr>
+                          <tr>
+                            <th style={{ textAlign: "left", padding: "8px 12px", background: "var(--rr-leaf-soft)", color: "var(--rr-forest)", fontWeight: 600, borderBottom: "1px solid var(--rr-line)" }}>Size (kW)</th>
+                            <th style={{ textAlign: "right", padding: "8px 12px", background: "var(--rr-leaf-soft)", color: "var(--rr-forest)", fontWeight: 600, borderBottom: "1px solid var(--rr-line)" }}>Cost</th>
+                            <th style={{ textAlign: "right", padding: "8px 12px", background: "var(--rr-leaf-soft)", color: "var(--rr-forest)", fontWeight: 600, borderBottom: "1px solid var(--rr-line)" }}>Yr-1 Saving</th>
+                            <th style={{ textAlign: "right", padding: "8px 12px", background: "var(--rr-leaf-soft)", color: "var(--rr-forest)", fontWeight: 600, borderBottom: "1px solid var(--rr-line)" }}>Payback</th>
+                            <th style={{ textAlign: "right", padding: "8px 12px", background: "var(--rr-leaf-soft)", color: "var(--rr-forest)", fontWeight: 600, borderBottom: "1px solid var(--rr-line)" }}>IRR %</th>
+                            <th style={{ textAlign: "right", padding: "8px 12px", background: "var(--rr-leaf-soft)", color: "var(--rr-forest)", fontWeight: 600, borderBottom: "1px solid var(--rr-line)" }}>25-yr Net</th>
+                          </tr>
                         </thead>
                         <tbody>
                           {est.sizes.map((r) => (
                             <tr key={r.kw}>
-                              <td><b>{r.kw}</b></td>
-                              <td>₹{inr(r.cost_after_subsidy)}</td>
-                              <td>₹{inr(r.year1_saving)}</td>
-                              <td>{r.payback ?? "n/a"}</td>
-                              <td>{r.irr_pct}</td>
-                              <td>₹{inr(r.net_25y)}</td>
+                              <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--rr-line)", fontWeight: 600, color: "var(--rr-forest)" }}>{r.kw}</td>
+                              <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--rr-line)", textAlign: "right", color: "var(--rr-muted)" }}>{'\u20B9'}{inr(r.cost_after_subsidy)}</td>
+                              <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--rr-line)", textAlign: "right", color: "var(--rr-muted)" }}>{'\u20B9'}{inr(r.year1_saving)}</td>
+                              <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--rr-line)", textAlign: "right", color: "var(--rr-muted)" }}>{r.payback ?? "n/a"}</td>
+                              <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--rr-line)", textAlign: "right", color: "var(--rr-muted)" }}>{r.irr_pct}</td>
+                              <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--rr-line)", textAlign: "right", color: "var(--rr-muted)" }}>{'\u20B9'}{inr(r.net_25y)}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -606,37 +714,59 @@ export default function RoofVisualiser() {
             )}
 
             {tab === "generation" && (
-              <div className="animate-in stagger-3">
-                <div className="rtse-kpis small">
-                  <div><span>Annual</span><b>{inr(generation)} kWh</b></div>
-                  <div><span>Daily average</span><b>{inr(generation / 365)} kWh</b></div>
-                  <div><span>Specific yield</span><b>{inr(kw ? generation / kw : 0)} kWh/kW</b></div>
-                  <div><span>CO₂ avoided</span><b>{co2.toFixed(1)} t/yr</b></div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                <div style={{
+                  display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10,
+                }}>
+                  {[
+                    { label: "Annual", value: `${inr(generation)} kWh` },
+                    { label: "Daily Average", value: `${inr(generation / 365)} kWh` },
+                    { label: "Specific Yield", value: `${inr(kw ? generation / kw : 0)} kWh/kW` },
+                    { label: "CO\u2082 Avoided", value: `${co2.toFixed(1)} t/yr` },
+                  ].map((kpi, i) => (
+                    <div key={i} style={{ background: "rgba(255,255,255,0.95)", borderRadius: 10, padding: "14px 16px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+                      <div style={{ fontSize: 11, color: "var(--rr-dim)", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: 2 }}>{kpi.label}</div>
+                      <div style={{ fontSize: 18, fontWeight: 700, color: "var(--rr-forest)" }}>{kpi.value}</div>
+                    </div>
+                  ))}
                 </div>
-                <div className="gov-card">
-                  <h3>Monthly Generation (kWh)</h3>
-                  <ResponsiveContainer width="100%" height={320}>
+                <div style={{ background: "rgba(255,255,255,0.95)", borderRadius: 12, padding: "22px 24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+                  <h3 style={{ margin: "0 0 16px", fontSize: 15, fontWeight: 600, color: "var(--rr-forest)" }}>
+                    Monthly Generation (kWh)
+                  </h3>
+                  <ResponsiveContainer width="100%" height={300}>
                     <BarChart data={monthly}>
-                      <CartesianGrid strokeDasharray="3 3" />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f0efeb" />
                       <XAxis dataKey="month" />
                       <YAxis />
                       <Tooltip />
-                      <Bar dataKey="solar_kwh" name="Solar kWh" fill="#e8912a" />
+                      <Bar dataKey="solar_kwh" name="Solar kWh" fill="#e8912a" radius={[3,3,0,0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
-                <div className="gov-card">
-                  <h3>Monthly Breakdown</h3>
-                  <div className="gov-table-wrap">
-                    <table className="gov-table">
+                <div style={{ background: "rgba(255,255,255,0.95)", borderRadius: 12, padding: "22px 24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+                  <h3 style={{ margin: "0 0 16px", fontSize: 15, fontWeight: 600, color: "var(--rr-forest)" }}>
+                    Monthly Breakdown
+                  </h3>
+                  <div style={{ overflowX: "auto" }}>
+                    <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
                       <thead>
-                        <tr><th>Month</th><th>Consumption (kWh)</th><th>Bill before (₹)</th><th>Solar (kWh)</th><th>Net bill (₹)</th></tr>
+                        <tr>
+                          <th style={{ textAlign: "left", padding: "8px 12px", background: "var(--rr-leaf-soft)", color: "var(--rr-forest)", fontWeight: 600, borderBottom: "1px solid var(--rr-line)" }}>Month</th>
+                          <th style={{ textAlign: "right", padding: "8px 12px", background: "var(--rr-leaf-soft)", color: "var(--rr-forest)", fontWeight: 600, borderBottom: "1px solid var(--rr-line)" }}>Consumption</th>
+                          <th style={{ textAlign: "right", padding: "8px 12px", background: "var(--rr-leaf-soft)", color: "var(--rr-forest)", fontWeight: 600, borderBottom: "1px solid var(--rr-line)" }}>Bill Before</th>
+                          <th style={{ textAlign: "right", padding: "8px 12px", background: "var(--rr-leaf-soft)", color: "var(--rr-forest)", fontWeight: 600, borderBottom: "1px solid var(--rr-line)" }}>Solar</th>
+                          <th style={{ textAlign: "right", padding: "8px 12px", background: "var(--rr-leaf-soft)", color: "var(--rr-forest)", fontWeight: 600, borderBottom: "1px solid var(--rr-line)" }}>Net Bill</th>
+                        </tr>
                       </thead>
                       <tbody>
                         {monthly.map((m) => (
                           <tr key={m.month}>
-                            <td>{m.month}</td><td>{inr(m.used_kwh)}</td><td>{inr(m.bill_now)}</td>
-                            <td>{inr(m.solar_kwh)}</td><td>{inr(m.bill_with_solar)}</td>
+                            <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--rr-line)", color: "var(--rr-forest)", fontWeight: 500 }}>{m.month}</td>
+                            <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--rr-line)", textAlign: "right", color: "var(--rr-muted)" }}>{inr(m.used_kwh)}</td>
+                            <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--rr-line)", textAlign: "right", color: "var(--rr-muted)" }}>{inr(m.bill_now)}</td>
+                            <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--rr-line)", textAlign: "right", color: "var(--rr-amber)", fontWeight: 500 }}>{inr(m.solar_kwh)}</td>
+                            <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--rr-line)", textAlign: "right", color: "var(--rr-leaf)", fontWeight: 500 }}>{inr(m.bill_with_solar)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -647,79 +777,90 @@ export default function RoofVisualiser() {
             )}
 
             {tab === "details" && (
-              <div className="animate-in stagger-3">
-                <div className="gov-card">
-                  <h3>Costing Parameters</h3>
-                  <p className="gov-hint">Indicative defaults used for this estimate.</p>
-                  <div className="gov-table-wrap">
-                    <table className="gov-table">
-                      <tbody>
-                        {[
-                          ["Module (₹/W)", "27"],
-                          ["Inverter (₹/W)", "8"],
-                          ["Mounting structure (₹/W)", "7"],
-                          ["BoS — cabling, auxiliaries (₹/W)", "6"],
-                          ["Degradation rate (%/yr)", "0.8"],
-                          ["O&M cost (% of capital)", "1.0"],
-                          ["Inverter life (years)", "10"],
-                          ["Plant life (years)", "25"],
-                          ["Debt financing (%)", "60"],
-                          ["Loan term (years)", "10"],
-                          ["Interest rate (%)", "9.5"],
-                          ["Retail tariff (₹/kWh)", "5.8"],
-                        ].map(([k, v]) => (
-                          <tr key={k}><td>{k}</td><td><b>{v}</b></td></tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+              <div style={{ background: "rgba(255,255,255,0.95)", borderRadius: 12, padding: "22px 24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+                <h3 style={{ margin: "0 0 8px", fontSize: 15, fontWeight: 600, color: "var(--rr-forest)" }}>
+                  Costing Parameters
+                </h3>
+                <p style={{ fontSize: 13, color: "var(--rr-dim)", margin: "0 0 16px" }}>
+                  Indicative defaults used for this estimate.
+                </p>
+                <div style={{ overflowX: "auto" }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
+                    <tbody>
+                      {[
+                        ["Module (₹/W)", "27"],
+                        ["Inverter (₹/W)", "8"],
+                        ["Mounting structure (₹/W)", "7"],
+                        ["BoS — cabling, auxiliaries (₹/W)", "6"],
+                        ["Degradation rate (%/yr)", "0.8"],
+                        ["O&M cost (% of capital)", "1.0"],
+                        ["Inverter life (years)", "10"],
+                        ["Plant life (years)", "25"],
+                        ["Debt financing (%)", "60"],
+                        ["Loan term (years)", "10"],
+                        ["Interest rate (%)", "9.5"],
+                        ["Retail tariff (₹/kWh)", "5.8"],
+                      ].map(([k, v]) => (
+                        <tr key={k}>
+                          <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--rr-line)", color: "var(--rr-muted)" }}>{k}</td>
+                          <td style={{ padding: "8px 12px", borderBottom: "1px solid var(--rr-line)", textAlign: "right", fontWeight: 600, color: "var(--rr-forest)" }}>{v}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             )}
 
-            <p className="gov-disclaimer animate-in stagger-4">
-              Estimate only — not a quote and not financial advice. Tariff, cost, subsidy and generation figures are
-              assumptions; verify them with a registered vendor before installing.
+            <p style={{
+              fontSize: 13,
+              color: "rgba(255,255,255,0.4)",
+              marginTop: 24,
+              lineHeight: 1.5,
+              textAlign: "center",
+            }}>
+              Estimate only — not a quote and not financial advice. Verify with a registered vendor before installing.
             </p>
           </>
         )}
 
-        {/* ── Bottom CTA when no results ── */}
+        {/* Bottom CTA when no results */}
         {!hasResults && !busy && (
-          <div className="animate-in stagger-3" style={{
-            textAlign: "center",
-            marginTop: 48,
-            padding: "32px 0",
-            borderTop: "1px solid var(--rr-line)",
+          <div style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(3, 1fr)",
+            gap: 16,
+            marginTop: 32,
           }}>
-            <div style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
-              gap: 24,
-              maxWidth: 720,
-              margin: "0 auto",
-            }}>
-              {[
-                { icon: "🔍", title: "Search", desc: "Type any city or town in India" },
-                { icon: "☀️", title: "Instant Estimate", desc: "Get solar potential in seconds" },
-                { icon: "📊", title: "Clear Results", desc: "Cost, savings, payback & more" },
-              ].map((item) => (
-                <div key={item.title} style={{
-                  padding: 20,
-                  borderRadius: 12,
-                  background: "rgba(255,255,255,0.6)",
-                  border: "1px solid var(--rr-line)",
+            {[
+              { title: "Search", desc: "Type any city or town in India to locate your property" },
+              { title: "Analyze", desc: "Get instant solar potential, cost, and savings" },
+              { title: "Decide", desc: "Compare system sizes, subsidies, and payback" },
+            ].map((item) => (
+              <div key={item.title} style={{
+                padding: "20px",
+                borderRadius: 12,
+                background: "rgba(255,255,255,0.08)",
+                border: "1px solid rgba(255,255,255,0.1)",
+                textAlign: "center",
+              }}>
+                <div style={{
+                  width: 36, height: 36, borderRadius: "50%",
+                  border: "1px solid rgba(255,255,255,0.2)",
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  margin: "0 auto 10px",
+                  color: "rgba(255,255,255,0.5)", fontSize: 16, fontWeight: 600,
                 }}>
-                  <div style={{ fontSize: 28, marginBottom: 8 }}>{item.icon}</div>
-                  <h3 style={{ margin: "0 0 4px", fontSize: 15, fontWeight: 600, color: "var(--rr-forest)" }}>
-                    {item.title}
-                  </h3>
-                  <p style={{ margin: 0, fontSize: 13, color: "var(--rr-muted)", lineHeight: 1.5 }}>
-                    {item.desc}
-                  </p>
+                  {["1", "2", "3"][["Search", "Analyze", "Decide"].indexOf(item.title)]}
                 </div>
-              ))}
-            </div>
+                <h3 style={{ margin: "0 0 4px", fontSize: 15, fontWeight: 600, color: "#fff" }}>
+                  {item.title}
+                </h3>
+                <p style={{ margin: 0, fontSize: 13, color: "rgba(255,255,255,0.5)", lineHeight: 1.5 }}>
+                  {item.desc}
+                </p>
+              </div>
+            ))}
           </div>
         )}
       </div>

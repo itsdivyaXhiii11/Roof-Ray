@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import App from "./App";
 import RoofVisualiser from "./RoofVisualiser";
 import Solar3DApp from "./Solar3DApp";
