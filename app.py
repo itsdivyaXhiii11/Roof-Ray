@@ -5,18 +5,21 @@ st.set_page_config(page_title="Roof-Ray", page_icon="☀️", layout="wide")
 st.title("☀️ Roof-Ray: live rooftop solar estimate")
 st.warning("Independent estimate, not a quote and not financial advice. Tariff, cost and loss figures are editable assumptions; verify them with official sources.")
 
+for _k, _v in st.session_state.pop("pending", {}).items():
+    st.session_state[_k] = _v
+
 MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 SUBSIDY = lambda kw: 30000*min(kw,2) + 18000*max(0,min(kw,3)-2)
 
 with st.sidebar:
     st.header("Location")
-    q = st.text_input("Search any place in India", "Bengaluru")
+    q = st.text_input("Search any place in India", "Bengaluru", key="q_place")
     places = geocode(q)
     if not places:
         st.error("No match"); st.stop()
     p = st.selectbox("Match", places, format_func=lambda x: f"{x['name']}, {x.get('admin1','')}")
     st.header("System")
-    kw = st.slider("Size (kW)", 1.0, 10.0, 3.0, 0.5)
+    kw = st.slider("Size (kW)", 1.0, 10.0, 3.0, 0.5, key="kw_sl")
     cost_kw = st.number_input("Cost ₹/kW", 30000, 120000, 65000, 1000)
     tilt = st.slider("Tilt°", 0, 40, min(40, int(abs(p["latitude"]))))
     azim = st.slider("Azimuth° (180 = south)", 90, 270, 180)
@@ -33,7 +36,7 @@ with st.sidebar:
             obs.append((h, dist, az, wd))
     shade = st.slider("Other shading % (dust, trees)", 0, 40, 0)
     st.header("Tariff")
-    rate = st.number_input("₹/unit", 0.0, 30.0, 5.8, 0.1)
+    rate = st.number_input("₹/unit", 0.0, 30.0, 5.8, 0.1, key="rate_in")
     fixed = st.number_input("Fixed ₹/kW/month", 0.0, 500.0, 150.0, 10.0)
     sload = st.number_input("Sanctioned load (kW)", 0.5, 20.0, 3.0, 0.5)
     st.header("Monthly bills (₹)")
@@ -661,3 +664,58 @@ if len(cdf_):
 else:
     st.info("No complaints registered yet.")
 st.caption("Demo tracker: it stores complaints only in this browser session, so download the CSV to keep them. Target dates are our assumptions, not legal deadlines. File the real complaint with your DISCOM's consumer grievance channel, the installer, or the subsidy portal, and escalate to the consumer forum or ombudsman if unresolved.")
+
+import re, io
+import speech_recognition as sr
+st.divider(); st.header("Voice input")
+vl = st.selectbox("Language", {"English (India)": "en-IN", "Hindi": "hi-IN", "Kannada": "kn-IN"}.keys())
+LANG = {"English (India)": "en-IN", "Hindi": "hi-IN", "Kannada": "kn-IN"}[vl]
+st.caption('Try: "my monthly bill is 2500 rupees, tariff 6 rupees per unit, 3 kilowatt, Mumbai" or "summer bill 4000 winter bill 2000".')
+audio = st.audio_input("Record")
+if audio is not None:
+    try:
+        rec = sr.Recognizer()
+        with sr.AudioFile(io.BytesIO(audio.getvalue())) as src:
+            clip = rec.record(src)
+        st.session_state["vtext"] = rec.recognize_google(clip, language=LANG)
+    except sr.UnknownValueError:
+        st.warning("Could not understand the audio. Speak closer to the mic and try again.")
+    except Exception as e:
+        st.error(f"Transcription failed (needs internet): {e}")
+
+vt = st.text_area("Transcript (edit if needed)", st.session_state.get("vtext", ""), key="vt_box")
+
+def parse_voice(t):
+    t = t.lower().replace(",", "")
+    out, found = {}, []
+    num = r"(\d+(?:\.\d+)?)"
+    m = re.search(r"summer[^\d]{0,25}" + num, t)
+    w = re.search(r"winter[^\d]{0,25}" + num, t)
+    b = re.search(r"(?:bill|बिल)[^\d]{0,25}" + num, t)
+    if m or w:
+        for i, mo in enumerate(MONTHS):
+            val = (m if i in (2, 3, 4, 5) else w)
+            if val: out[mo] = int(float(val.group(1)))
+        found.append("summer/winter bills")
+    elif b:
+        for mo in MONTHS: out[mo] = int(float(b.group(1)))
+        found.append("monthly bill")
+    r = re.search(r"(?:tariff|rate|rupees? per unit)[^\d]{0,15}" + num, t) or re.search(num + r"\s*(?:rupees?|rs)\s*(?:per|a|/)\s*unit", t)
+    if r: out["rate_in"] = min(30.0, float(r.group(1))); found.append("tariff")
+    k = re.search(num + r"\s*(?:kw|kilowatts?|kilo watts?)", t)
+    if k: out["kw_sl"] = float(min(10.0, max(1.0, round(float(k.group(1)) * 2) / 2))); found.append("size")
+    c = re.search(r"(?:in|city|at|location)\s+([a-z ]{3,25})$", t.strip()) or re.search(r"(?:in|city|at)\s+([a-z]{3,20})\b", t)
+    if c: out["q_place"] = c.group(1).strip().title(); found.append("place")
+    return out, found
+
+if vt.strip():
+    got, found = parse_voice(vt)
+    if got:
+        st.info("Understood: " + ", ".join(found) + ". Check the values, then apply.")
+        st.json({k: v for k, v in got.items() if k not in MONTHS} | ({"monthly bills": [got[m] for m in MONTHS if m in got]} if any(m in got for m in MONTHS) else {}))
+        if st.button("Apply to the sidebar"):
+            st.session_state["pending"] = got
+            st.rerun()
+    else:
+        st.warning("No bill, tariff, size or place found in the text. Say numbers as digits where possible.")
+st.caption("Audio is sent to Google's free speech service for transcription, so avoid reading out personal details. Recognition can be wrong, so always check the values before applying.")
