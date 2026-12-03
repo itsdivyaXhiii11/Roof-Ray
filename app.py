@@ -3,6 +3,7 @@ from engine.live_data import live_tmy, geocode
 
 st.set_page_config(page_title="Roof-Ray", page_icon="☀️", layout="wide")
 st.title("☀️ Roof-Ray: live rooftop solar estimate")
+st.warning("Independent estimate, not a quote and not financial advice. Tariff, cost and loss figures are editable assumptions; verify them with official sources.")
 
 MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 SUBSIDY = lambda kw: 30000*min(kw,2) + 18000*max(0,min(kw,3)-2)
@@ -34,6 +35,7 @@ with st.sidebar:
     st.header("Tariff")
     rate = st.number_input("₹/unit", 0.0, 30.0, 5.8, 0.1)
     fixed = st.number_input("Fixed ₹/kW/month", 0.0, 500.0, 150.0, 10.0)
+    sload = st.number_input("Sanctioned load (kW)", 0.5, 20.0, 3.0, 0.5)
     st.header("Monthly bills (₹)")
     bills = [st.number_input(m, 0, 100000, 2000, 100, key=m) for m in MONTHS]
 
@@ -59,10 +61,10 @@ gen = ac.groupby(ac.index.month).sum()           # kWh per month
 
 rows, credit = [], 0.0
 for i, m in enumerate(MONTHS, 1):
-    units = max(bills[i-1] - fixed*kw*0, 0) / (rate*1.09)   # approx units from bill
+    units = max(bills[i-1] - fixed*sload*1.09, 0) / (rate*1.09)   # approx units from bill
     net = max(units - gen[i] - credit, 0)
     credit = max(gen[i] + credit - units, 0)
-    new_bill = net*rate*1.09 + fixed*3*0
+    new_bill = net*rate*1.09 + fixed*sload*1.09
     rows.append((m, round(units), round(gen[i]), round(new_bill), bills[i-1]))
 df = pd.DataFrame(rows, columns=["Month","Used kWh","Solar kWh","Bill with solar ₹","Bill now ₹"]).set_index("Month")
 
@@ -93,9 +95,9 @@ g1 = gen / kw
 def sim(k):
     credit, new = 0.0, 0.0
     for i in range(1, 13):
-        u = bills[i-1] / (rate * 1.09)
+        u = max(bills[i-1] - fixed*sload*1.09, 0) / (rate * 1.09)
         g = g1[i] * k
-        new += max(u - g - credit, 0) * rate * 1.09
+        new += max(u - g - credit, 0) * rate * 1.09 + fixed*sload*1.09
         credit = max(g + credit - u, 0)
     return sum(bills) - new
 
@@ -165,9 +167,9 @@ cf_ = rng.normal(1.0, 0.10, N)           # installed cost variation
 def sim_g(k, f):
     credit, new = 0.0, 0.0
     for i in range(1, 13):
-        u = bills[i-1] / (rate * 1.09)
+        u = max(bills[i-1] - fixed*sload*1.09, 0) / (rate * 1.09)
         g = g1[i] * k * f
-        new += max(u - g - credit, 0) * rate * 1.09
+        new += max(u - g - credit, 0) * rate * 1.09 + fixed*sload*1.09
         credit = max(g + credit - u, 0)
     return sum(bills) - new
 
