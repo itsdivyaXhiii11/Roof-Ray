@@ -668,8 +668,9 @@ st.caption("Demo tracker: it stores complaints only in this browser session, so 
 import re, io
 import speech_recognition as sr
 st.divider(); st.header("Voice input")
-vl = st.selectbox("Language", {"English (India)": "en-IN", "Hindi": "hi-IN", "Kannada": "kn-IN"}.keys())
-LANG = {"English (India)": "en-IN", "Hindi": "hi-IN", "Kannada": "kn-IN"}[vl]
+VLANG = {"English (India)": "en-IN", "Hindi": "hi-IN", "Kannada": "kn-IN", "Tamil": "ta-IN", "Telugu": "te-IN", "Marathi": "mr-IN", "Bengali": "bn-IN", "Gujarati": "gu-IN", "Malayalam": "ml-IN", "Punjabi": "pa-IN"}
+vl = st.selectbox("Language", list(VLANG), key="vlang")
+LANG = VLANG[vl]
 st.caption('Try: "my monthly bill is 2500 rupees, tariff 6 rupees per unit, 3 kilowatt, Mumbai" or "summer bill 4000 winter bill 2000".')
 audio = st.audio_input("Record")
 if audio is not None and st.session_state.get("last_audio") != (hash(audio.getvalue()), LANG):
@@ -686,13 +687,35 @@ if audio is not None and st.session_state.get("last_audio") != (hash(audio.getva
 
 vt = st.text_area("Transcript (edit if needed)", key="vt_box")
 
+import unicodedata
+def ascii_digits(t):
+    return "".join(str(unicodedata.digit(c)) if c.isdigit() and not c.isascii() else c for c in t)
+
+NW = dict(zero=0, one=1, two=2, three=3, four=4, five=5, six=6, seven=7, eight=8, nine=9, ten=10, eleven=11,
+          twelve=12, thirteen=13, fourteen=14, fifteen=15, sixteen=16, seventeen=17, eighteen=18, nineteen=19,
+          twenty=20, thirty=30, forty=40, fifty=50, sixty=60, seventy=70, eighty=80, ninety=90)
+def words_to_digits(t):
+    out, cur, tot, act = [], 0, 0, False
+    for w in t.split():
+        wc = w.strip(".,")
+        if wc in NW: cur += NW[wc]; act = True
+        elif wc == "hundred" and act: cur = max(cur, 1) * 100
+        elif wc in ("thousand", "lakh", "lakhs") and act:
+            tot += max(cur, 1) * (1000 if wc == "thousand" else 100000); cur = 0
+        elif wc == "and" and act: continue
+        else:
+            if act: out.append(str(tot + cur)); cur = tot = 0; act = False
+            out.append(w)
+    if act: out.append(str(tot + cur))
+    return " ".join(out)
+
 def parse_voice(t):
-    t = t.lower().replace(",", "")
+    t = words_to_digits(ascii_digits(t).lower().replace(",", ""))
     out, found = {}, []
     num = r"(\d+(?:\.\d+)?)"
     m = re.search(r"summer[^\d]{0,25}" + num, t)
     w = re.search(r"winter[^\d]{0,25}" + num, t)
-    b = re.search(r"(?:bill|बिल)[^\d]{0,25}" + num, t)
+    b = re.search(r"(?:bill|बिल|ಬಿಲ್|பில்|బిల్లు|బిల్|বিল|બિલ|ബിൽ|ਬਿੱਲ)[^\d]{0,25}" + num, t)
     if m or w:
         for i, mo in enumerate(MONTHS):
             val = (m if i in (2, 3, 4, 5) else w)
@@ -701,65 +724,87 @@ def parse_voice(t):
     elif b:
         for mo in MONTHS: out[mo] = int(float(b.group(1)))
         found.append("monthly bill")
-    r = re.search(r"(?:tariff|rate|rupees? per unit)[^\d]{0,15}" + num, t) or re.search(num + r"\s*(?:rupees?|rs)\s*(?:per|a|/)\s*unit", t)
+    r = re.search(r"(?:tariff|rate|rupees? per unit|दर|ದರ|கட்டணம்|రేటు|ధర|দর|દર|നിരക്ക്|ਦਰ)[^\d]{0,15}" + num, t) or re.search(num + r"\s*(?:rupees?|rs)\s*(?:per|a|/)\s*unit", t)
     if r: out["rate_in"] = min(30.0, float(r.group(1))); found.append("tariff")
-    k = re.search(num + r"\s*(?:kw|kilowatts?|kilo watts?)", t)
+    k = re.search(num + r"\s*(?:kw|kilowatts?|kilo watts?|किलोवाट|किलोवॅट|ಕಿಲೋವ್ಯಾಟ್|கிலோவாட்|కిలోవాట్|কিলোওয়াট|કિલોવોટ|കിലോവാട്ട്|ਕਿਲੋਵਾਟ)", t)
     if k: out["kw_sl"] = float(min(10.0, max(1.0, round(float(k.group(1)) * 2) / 2))); found.append("size")
     c = re.search(r"(?:in|city|at|location)\s+([a-z ]{3,25})$", t.strip()) or re.search(r"(?:in|city|at)\s+([a-z]{3,20})\b", t)
     if c: out["q_place"] = c.group(1).strip().title(); found.append("place")
     return out, found
 
 if vt.strip():
+    st.caption("Parser sees: " + words_to_digits(ascii_digits(vt).lower().replace(",", "")))
     got, found = parse_voice(vt)
     if got:
         st.info("Understood: " + ", ".join(found) + ". Check the values, then apply.")
         st.json({k: v for k, v in got.items() if k not in MONTHS} | ({"monthly bills": [got[m] for m in MONTHS if m in got]} if any(m in got for m in MONTHS) else {}))
-        if st.button("Apply to the sidebar"):
-            st.session_state["pending"] = got
-            st.rerun()
+        def _apply_voice(g):
+            for k_, v_ in g.items():
+                st.session_state[k_] = v_
+        st.button("Apply to the sidebar", on_click=_apply_voice, args=(got,))
+        st.caption("After clicking, open the sidebar (arrow at top left) to see the new values.")
     else:
         st.warning("No bill, tariff, size or place found in the text. Say numbers as digits where possible.")
 st.caption("Audio is sent to Google's free speech service for transcription, so avoid reading out personal details. Recognition can be wrong, so always check the values before applying.")
 
-st.divider(); st.header("Plain-language summary / सारांश / ಸಾರಾಂಶ")
-sl = st.radio("Language", ["English", "हिन्दी", "ಕನ್ನಡ"], horizontal=True, key="sumlang")
+
+st.divider(); st.header("Plain-language summary")
+LT = {
+ "English": {"main": "For a {kw} kW system in {place}: expected generation is about {gen} units a year. Yearly saving is likely between ₹{a} and ₹{b}. Cost after subsidy is about ₹{c}.",
+   "pb": "Payback is likely between {q1} and {q3} years (typical {q2}). In {w}% of scenarios it pays back within 6 years.",
+   "nopb": "Under these inputs the system does not pay back within 25 years.",
+   "disc": "This is an estimate, not a quote or financial advice."},
+ "हिन्दी": {"main": "{place} में {kw} किलोवाट सिस्टम से साल भर में लगभग {gen} यूनिट बिजली बनने का अनुमान है। सालाना बचत ₹{a} से ₹{b} के बीच रहने की संभावना है। सब्सिडी के बाद लागत लगभग ₹{c} होगी।",
+   "pb": "लागत वापस आने में {q1} से {q3} साल लग सकते हैं (सामान्यतः {q2} साल)। {w}% परिदृश्यों में 6 साल के भीतर लागत वापस आ जाती है।",
+   "nopb": "इन इनपुट के साथ 25 साल में लागत वापस नहीं आती।",
+   "disc": "यह केवल एक अनुमान है, कोटेशन या वित्तीय सलाह नहीं।"},
+ "ಕನ್ನಡ": {"main": "{place}ನಲ್ಲಿ {kw} ಕಿಲೋವ್ಯಾಟ್ ವ್ಯವಸ್ಥೆಯಿಂದ ವರ್ಷಕ್ಕೆ ಸುಮಾರು {gen} ಯೂನಿಟ್ ವಿದ್ಯುತ್ ಉತ್ಪಾದನೆಯಾಗುವ ನಿರೀಕ್ಷೆಯಿದೆ. ವಾರ್ಷಿಕ ಉಳಿತಾಯ ₹{a} ರಿಂದ ₹{b} ನಡುವೆ ಇರುವ ಸಾಧ್ಯತೆ ಇದೆ. ಸಬ್ಸಿಡಿ ನಂತರದ ವೆಚ್ಚ ಸುಮಾರು ₹{c}.",
+   "pb": "ಹೂಡಿಕೆ ಮರಳಿ ಬರಲು {q1} ರಿಂದ {q3} ವರ್ಷ ಬೇಕಾಗಬಹುದು (ಸಾಮಾನ್ಯವಾಗಿ {q2} ವರ್ಷ). {w}% ಸನ್ನಿವೇಶಗಳಲ್ಲಿ 6 ವರ್ಷಗಳೊಳಗೆ ಹೂಡಿಕೆ ಮರಳುತ್ತದೆ.",
+   "nopb": "ಈ ಇನ್‌ಪುಟ್‌ಗಳೊಂದಿಗೆ 25 ವರ್ಷಗಳಲ್ಲಿ ಹೂಡಿಕೆ ಮರಳುವುದಿಲ್ಲ.",
+   "disc": "ಇದು ಕೇವಲ ಅಂದಾಜು, ಕೊಟೇಶನ್ ಅಥವಾ ಹಣಕಾಸು ಸಲಹೆ ಅಲ್ಲ."},
+ "தமிழ்": {"main": "{place}-இல் {kw} கிலோவாட் அமைப்பால் ஆண்டுக்கு சுமார் {gen} யூனிட் மின்சாரம் உற்பத்தியாகும் என எதிர்பார்க்கப்படுகிறது. ஆண்டு சேமிப்பு ₹{a} முதல் ₹{b} வரை இருக்கலாம். மானியத்திற்குப் பிறகான செலவு சுமார் ₹{c}.",
+   "pb": "முதலீடு திரும்ப {q1} முதல் {q3} ஆண்டுகள் ஆகலாம் (பொதுவாக {q2} ஆண்டுகள்). {w}% சூழ்நிலைகளில் 6 ஆண்டுகளுக்குள் முதலீடு திரும்பும்.",
+   "nopb": "இந்த உள்ளீடுகளுடன் 25 ஆண்டுகளில் முதலீடு திரும்பாது.",
+   "disc": "இது ஒரு மதிப்பீடு மட்டுமே, விலைப்புள்ளி அல்லது நிதி ஆலோசனை அல்ல."},
+ "తెలుగు": {"main": "{place}లో {kw} కిలోవాట్ వ్యవస్థ ద్వారా సంవత్సరానికి సుమారు {gen} యూనిట్ల విద్యుత్ ఉత్పత్తి అవుతుందని అంచనా. వార్షిక పొదుపు ₹{a} నుండి ₹{b} మధ్య ఉండే అవకాశం ఉంది. సబ్సిడీ తర్వాత ఖర్చు సుమారు ₹{c}.",
+   "pb": "పెట్టుబడి తిరిగి రావడానికి {q1} నుండి {q3} సంవత్సరాలు పట్టవచ్చు (సాధారణంగా {q2} సంవత్సరాలు). {w}% పరిస్థితుల్లో 6 సంవత్సరాల్లోపు పెట్టుబడి తిరిగి వస్తుంది.",
+   "nopb": "ఈ ఇన్‌పుట్‌లతో 25 సంవత్సరాల్లో పెట్టుబడి తిరిగి రాదు.",
+   "disc": "ఇది కేవలం అంచనా మాత్రమే, కొటేషన్ లేదా ఆర్థిక సలహా కాదు."},
+ "मराठी": {"main": "{place} येथे {kw} किलोवॅट प्रणालीतून वर्षाला सुमारे {gen} युनिट वीज निर्मिती होण्याचा अंदाज आहे. वार्षिक बचत ₹{a} ते ₹{b} दरम्यान असण्याची शक्यता आहे. अनुदानानंतर खर्च सुमारे ₹{c} असेल.",
+   "pb": "गुंतवणूक परत मिळण्यास {q1} ते {q3} वर्षे लागू शकतात (सर्वसाधारणपणे {q2} वर्षे). {w}% परिस्थितींमध्ये 6 वर्षांत गुंतवणूक परत मिळते.",
+   "nopb": "या माहितीनुसार 25 वर्षांत गुंतवणूक परत मिळत नाही.",
+   "disc": "हा केवळ अंदाज आहे, कोटेशन किंवा आर्थिक सल्ला नाही."},
+ "বাংলা": {"main": "{place}-এ {kw} কিলোওয়াট সিস্টেম থেকে বছরে প্রায় {gen} ইউনিট বিদ্যুৎ উৎপাদনের অনুমান করা হচ্ছে। বার্ষিক সাশ্রয় ₹{a} থেকে ₹{b}-এর মধ্যে হতে পারে। ভর্তুকির পর খরচ প্রায় ₹{c}।",
+   "pb": "খরচ ফেরত পেতে {q1} থেকে {q3} বছর লাগতে পারে (সাধারণত {q2} বছর)। {w}% পরিস্থিতিতে 6 বছরের মধ্যে খরচ ফেরত আসে।",
+   "nopb": "এই তথ্য অনুযায়ী 25 বছরেও খরচ ফেরত আসে না।",
+   "disc": "এটি শুধুই একটি অনুমান, কোটেশন বা আর্থিক পরামর্শ নয়।"},
+ "ગુજરાતી": {"main": "{place}માં {kw} કિલોવોટ સિસ્ટમથી વર્ષે લગભગ {gen} યુનિટ વીજળી ઉત્પન્ન થવાનો અંદાજ છે. વાર્ષિક બચત ₹{a} થી ₹{b} વચ્ચે રહેવાની શક્યતા છે. સબસિડી પછીનો ખર્ચ લગભગ ₹{c} થશે.",
+   "pb": "રોકાણ પાછું મળતાં {q1} થી {q3} વર્ષ લાગી શકે છે (સામાન્ય રીતે {q2} વર્ષ). {w}% પરિસ્થિતિઓમાં 6 વર્ષમાં રોકાણ પાછું મળે છે.",
+   "nopb": "આ ઇનપુટ સાથે 25 વર્ષમાં રોકાણ પાછું મળતું નથી.",
+   "disc": "આ માત્ર અંદાજ છે, ક્વોટેશન કે નાણાકીય સલાહ નથી."},
+ "മലയാളം": {"main": "{place}-ൽ {kw} കിലോവാട്ട് സിസ്റ്റത്തിൽ നിന്ന് വർഷം ഏകദേശം {gen} യൂണിറ്റ് വൈദ്യുതി ഉത്പാദിപ്പിക്കപ്പെടുമെന്ന് കണക്കാക്കുന്നു. വാർഷിക ലാഭം ₹{a} മുതൽ ₹{b} വരെയാകാൻ സാധ്യതയുണ്ട്. സബ്സിഡിക്ക് ശേഷമുള്ള ചെലവ് ഏകദേശം ₹{c}.",
+   "pb": "മുടക്കുമുതൽ തിരികെ ലഭിക്കാൻ {q1} മുതൽ {q3} വർഷം വരെ എടുത്തേക്കാം (സാധാരണ {q2} വർഷം). {w}% സാഹചര്യങ്ങളിൽ 6 വർഷത്തിനുള്ളിൽ മുടക്കുമുതൽ തിരികെ ലഭിക്കും.",
+   "nopb": "ഈ ഇൻപുട്ടുകളോടെ 25 വർഷത്തിനുള്ളിൽ മുടക്കുമുതൽ തിരികെ ലഭിക്കില്ല.",
+   "disc": "ഇത് ഒരു ഏകദേശ കണക്ക് മാത്രമാണ്, ക്വട്ടേഷനോ സാമ്പത്തിക ഉപദേശമോ അല്ല."},
+ "ਪੰਜਾਬੀ": {"main": "{place} ਵਿੱਚ {kw} ਕਿਲੋਵਾਟ ਸਿਸਟਮ ਤੋਂ ਸਾਲ ਵਿੱਚ ਲਗਭਗ {gen} ਯੂਨਿਟ ਬਿਜਲੀ ਬਣਨ ਦਾ ਅੰਦਾਜ਼ਾ ਹੈ। ਸਾਲਾਨਾ ਬੱਚਤ ₹{a} ਤੋਂ ₹{b} ਵਿਚਕਾਰ ਹੋਣ ਦੀ ਸੰਭਾਵਨਾ ਹੈ। ਸਬਸਿਡੀ ਤੋਂ ਬਾਅਦ ਖਰਚਾ ਲਗਭਗ ₹{c} ਹੋਵੇਗਾ।",
+   "pb": "ਲਾਗਤ ਵਾਪਸ ਆਉਣ ਵਿੱਚ {q1} ਤੋਂ {q3} ਸਾਲ ਲੱਗ ਸਕਦੇ ਹਨ (ਆਮ ਤੌਰ 'ਤੇ {q2} ਸਾਲ)। {w}% ਹਾਲਾਤਾਂ ਵਿੱਚ 6 ਸਾਲਾਂ ਦੇ ਅੰਦਰ ਲਾਗਤ ਵਾਪਸ ਆ ਜਾਂਦੀ ਹੈ।",
+   "nopb": "ਇਨ੍ਹਾਂ ਇਨਪੁੱਟਾਂ ਨਾਲ 25 ਸਾਲਾਂ ਵਿੱਚ ਲਾਗਤ ਵਾਪਸ ਨਹੀਂ ਆਉਂਦੀ।",
+   "disc": "ਇਹ ਸਿਰਫ਼ ਇੱਕ ਅੰਦਾਜ਼ਾ ਹੈ, ਕੋਟੇਸ਼ਨ ਜਾਂ ਵਿੱਤੀ ਸਲਾਹ ਨਹੀਂ।"},
+}
+sl = st.selectbox("Language", list(LT), key="sumlang")
 _sv, _nc, _pb, _cum = R[kw]
 _ok = _pb[~np.isnan(_pb)]
 _a, _b = np.percentile(_sv, [10, 90])
-_c = np.median(_nc)
-_w = int(round(np.nansum(_pb <= 6) / NR * 100))
-_gen = f"{gen.sum():,.0f}"
-_place = p["name"]
+T = LT[sl]
+txt = T["main"].format(kw=kw, place=p["name"], gen=f"{gen.sum():,.0f}",
+                       a=f"{_a:,.0f}", b=f"{_b:,.0f}", c=f"{np.median(_nc):,.0f}")
 if len(_ok):
     _q1, _q2, _q3 = np.percentile(_ok, [10, 50, 90])
-    _pbtxt = {"English": f"Payback is likely between {_q1:.1f} and {_q3:.1f} years (typical {_q2:.1f}).",
-              "हिन्दी": f"लागत वापस आने में {_q1:.1f} से {_q3:.1f} साल लग सकते हैं (सामान्यतः {_q2:.1f} साल)।",
-              "ಕನ್ನಡ": f"ಹೂಡಿಕೆ ಮರಳಿ ಬರಲು {_q1:.1f} ರಿಂದ {_q3:.1f} ವರ್ಷ ಬೇಕಾಗಬಹುದು (ಸಾಮಾನ್ಯವಾಗಿ {_q2:.1f} ವರ್ಷ)."}[sl]
+    txt += " " + T["pb"].format(q1=f"{_q1:.1f}", q2=f"{_q2:.1f}", q3=f"{_q3:.1f}",
+                                w=int(round(np.nansum(_pb <= 6) / NR * 100)))
 else:
-    _pbtxt = {"English": "Under these inputs the system does not pay back within 25 years.",
-              "हिन्दी": "इन इनपुट के साथ 25 साल में लागत वापस नहीं आती।",
-              "ಕನ್ನಡ": "ಈ ಇನ್‌ಪುಟ್‌ಗಳೊಂದಿಗೆ 25 ವರ್ಷಗಳಲ್ಲಿ ಹೂಡಿಕೆ ಮರಳುವುದಿಲ್ಲ."}[sl]
-
-TXT = {
- "English": f"For a {kw} kW system in {_place}: expected generation is about {_gen} units a year. "
-            f"Yearly saving is likely between ₹{_a:,.0f} and ₹{_b:,.0f}. Cost after subsidy is about ₹{_c:,.0f}. "
-            f"{_pbtxt} In {_w}% of scenarios it pays back within 6 years. "
-            f"This is an estimate, not a quote or financial advice.",
- "हिन्दी": f"{_place} में {kw} किलोवाट सिस्टम से साल भर में लगभग {_gen} यूनिट बिजली बनने का अनुमान है। "
-           f"सालाना बचत ₹{_a:,.0f} से ₹{_b:,.0f} के बीच रहने की संभावना है। सब्सिडी के बाद लागत लगभग ₹{_c:,.0f} होगी। "
-           f"{_pbtxt} {_w}% परिदृश्यों में 6 साल के भीतर लागत वापस आ जाती है। "
-           f"यह केवल एक अनुमान है, कोटेशन या वित्तीय सलाह नहीं।",
- "ಕನ್ನಡ": f"{_place}ನಲ್ಲಿ {kw} ಕಿಲೋವ್ಯಾಟ್ ವ್ಯವಸ್ಥೆಯಿಂದ ವರ್ಷಕ್ಕೆ ಸುಮಾರು {_gen} ಯೂನಿಟ್ ವಿದ್ಯುತ್ ಉತ್ಪಾದನೆಯಾಗುವ ನಿರೀಕ್ಷೆಯಿದೆ. "
-          f"ವಾರ್ಷಿಕ ಉಳಿತಾಯ ₹{_a:,.0f} ರಿಂದ ₹{_b:,.0f} ನಡುವೆ ಇರುವ ಸಾಧ್ಯತೆ ಇದೆ. ಸಬ್ಸಿಡಿ ನಂತರದ ವೆಚ್ಚ ಸುಮಾರು ₹{_c:,.0f}. "
-          f"{_pbtxt} {_w}% ಸನ್ನಿವೇಶಗಳಲ್ಲಿ 6 ವರ್ಷಗಳೊಳಗೆ ಹೂಡಿಕೆ ಮರಳುತ್ತದೆ. "
-          f"ಇದು ಕೇವಲ ಅಂದಾಜು, ಕೊಟೇಶನ್ ಅಥವಾ ಹಣಕಾಸು ಸಲಹೆ ಅಲ್ಲ.",
-}
-GLOS = {
- "English": "**Terms:** Payback = years to recover the cost. Net metering = exported units are credited on your bill. Subsidy = government support that lowers the cost. kW = system size.",
- "हिन्दी": "**शब्द:** पेबैक = लागत वापस आने के साल। नेट मीटरिंग = ग्रिड को भेजी गई यूनिट बिल में जुड़ती हैं। सब्सिडी = सरकारी सहायता जो लागत घटाती है। kW = सिस्टम का आकार।",
- "ಕನ್ನಡ": "**ಪದಗಳು:** ಪೇಬ್ಯಾಕ್ = ವೆಚ್ಚ ಮರಳಿ ಬರಲು ಬೇಕಾದ ವರ್ಷಗಳು. ನೆಟ್ ಮೀಟರಿಂಗ್ = ಗ್ರಿಡ್‌ಗೆ ಕಳುಹಿಸಿದ ಯೂನಿಟ್‌ಗಳು ಬಿಲ್‌ನಲ್ಲಿ ಜಮೆಯಾಗುತ್ತವೆ. ಸಬ್ಸಿಡಿ = ವೆಚ್ಚ ಕಡಿಮೆ ಮಾಡುವ ಸರ್ಕಾರಿ ಸಹಾಯ. kW = ವ್ಯವಸ್ಥೆಯ ಗಾತ್ರ.",
-}
-st.success(TXT[sl])
-st.markdown(GLOS[sl])
-st.download_button("Download summary (txt)", TXT[sl], "roofray_summary.txt", "text/plain")
-st.caption("The text is a fixed template filled with the engine's numbers, so it never invents figures. Only this summary is translated; the rest of the app is in English. Have a native speaker check the wording before the demo.")
+    txt += " " + T["nopb"]
+txt += " " + T["disc"]
+st.success(txt)
+st.download_button("Download summary (txt)", txt, "roofray_summary.txt", "text/plain")
+st.caption("Fixed templates filled with the engine's numbers, so no figures are invented. Only this summary is translated. Have a native speaker check each language before the demo.")
