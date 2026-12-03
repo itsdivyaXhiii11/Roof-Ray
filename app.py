@@ -180,5 +180,49 @@ fig = go.Figure()
 for k, net in nets.items():
     fig.add_trace(go.Box(y=net, name=f"{k} kW", boxmean=True))
 fig.update_layout(title="25-year net gain distribution (₹)", yaxis_title="₹", height=420)
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width='stretch')
 st.caption("Varies sunlight (±6%), extra shading error (0-8%), tariff growth (0-7%/yr), degradation (0.3-0.8%/yr) and cost (±10%). Ranges are assumptions, not forecasts.")
+
+from fpdf import FPDF
+st.divider(); st.header("Download report")
+
+def build_pdf():
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_auto_page_break(True, 15)
+    pdf.set_font("Helvetica", "B", 16)
+    pdf.cell(0, 10, "Roof-Ray: Rooftop Solar Estimate", ln=True)
+    pdf.set_font("Helvetica", "", 10)
+    pdf.multi_cell(0, 5, f"Location: {p['name']}, {p.get('admin1','')} ({p['latitude']:.2f}, {p['longitude']:.2f})\n"
+                         f"Selected system: {kw} kW | Tilt {tilt} deg | Azimuth {azim} deg | Losses {loss}% | Shading {shade}%\n"
+                         f"Tariff: Rs {rate}/unit, fixed Rs {fixed}/kW/month | Cost: Rs {cost_kw:,}/kW")
+    pdf.ln(3)
+    pdf.set_font("Helvetica", "B", 12); pdf.cell(0, 8, "Selected system result", ln=True)
+    pdf.set_font("Helvetica", "", 10)
+    pdf.multi_cell(0, 5, f"Generation: {gen.sum():,.0f} kWh/yr | Savings: Rs {save:,.0f}/yr\n"
+                         f"Cost after subsidy: Rs {net_cost:,.0f} | Simple payback: {net_cost/save:.1f} yrs" if save > 0
+                   else "Savings are zero under these inputs.")
+    pdf.ln(3)
+    pdf.set_font("Helvetica", "B", 12); pdf.cell(0, 8, "Size comparison (25 years)", ln=True)
+    pdf.set_font("Helvetica", "", 9)
+    for k_, r_ in res.iterrows():
+        pdf.cell(0, 5, f"{k_} kW | cost Rs {r_['Cost after subsidy ₹']:,} | saving Rs {r_['Year-1 saving ₹']:,}/yr | "
+                       f"payback {r_['Payback (yrs)']} yrs | IRR {r_['IRR %']}% | 25-yr net Rs {r_['25-yr net ₹']:,}".encode("latin-1", "replace").decode("latin-1"), ln=True)
+    pdf.ln(3)
+    pdf.set_font("Helvetica", "B", 12); pdf.cell(0, 8, "Monte Carlo ranges (1,000 runs)", ln=True)
+    pdf.set_font("Helvetica", "", 9)
+    for r_ in rows:
+        pdf.cell(0, 5, f"{r_['kW']} kW | payback P10/P50/P90: {r_['Payback P10']:.1f} / {r_['P50']:.1f} / {r_['P90']:.1f} yrs | "
+                       f"within 6 yrs: {r_['Within 6y %']}%", ln=True)
+    pdf.ln(4)
+    pdf.set_font("Helvetica", "B", 12); pdf.cell(0, 8, "Assumptions", ln=True)
+    pdf.set_font("Helvetica", "", 9)
+    pdf.multi_cell(0, 5, "Sunlight: PVGIS typical year. Subsidy: central PM Surya Ghar amounts. Tariff, cost, losses and bills are user "
+                         "inputs. Units are back-calculated from bills. Year-end surplus counts as zero. Degradation 0.5%/yr, tariff "
+                         "growth and discount rate as set in the app. Shading is a flat approximation.")
+    pdf.ln(3)
+    pdf.set_font("Helvetica", "I", 9)
+    pdf.multi_cell(0, 5, "This is an estimate, not a quote and not financial advice. Verify tariffs and subsidy on official sources.")
+    return bytes(pdf.output())
+
+st.download_button("Download PDF report", build_pdf(), "roofray_report.pdf", "application/pdf")
