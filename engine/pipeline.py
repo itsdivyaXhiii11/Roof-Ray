@@ -27,7 +27,8 @@ def build_assumptions(cfg, inp, t):
         ('Sunlight data', sunlight, 'MOCK' if USE_MOCK else 'verify source'),
         ('Panel tilt and direction', str(d['tilt']) + ' degrees, facing south', 'default'),
         ('Losses', 'inverter efficiency ' + str(d['inverter_eff']) + ', soiling '
-         + str(d['soiling']) + ', wiring ' + str(d['wiring']), 'default'),
+         + str(d['soiling']) + ', wiring ' + str(d['wiring']) + ', other '
+         + str(d.get('other_losses', 0)) + ' (calibrated to PVGIS)', 'default'),
         ('Shading', 'up to ' + str(round(100 * max(inp['shading_loss_monthly'])))
          + '% loss (approximate)', 'user choice'),
         ('Net metering', 'monthly netting with banking; leftover credit worth zero',

@@ -37,7 +37,7 @@ def hourly_kwh(kw, city):
     t_cell = pvlib.temperature.faiman(poa["poa_global"], tmy["temp_air"], tmy["wind_speed"])
     pdc = pvlib.pvsystem.pvwatts_dc(
         poa["poa_global"], t_cell, pdc0=kw * 1000, gamma_pdc=D["gamma_pdc"])
-    pac = pdc * D["inverter_eff"] * (1 - D["soiling"]) * (1 - D["wiring"])
+    pac = pdc * D["inverter_eff"] * (1 - D["soiling"]) * (1 - D["wiring"]) * (1 - D["other_losses"])
     return pac.fillna(0) / 1000.0  # hourly data: W for one hour = Wh
 
 

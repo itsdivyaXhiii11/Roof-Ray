@@ -4,6 +4,7 @@ gamma_pdc: -0.004
 inverter_eff: 0.96
 soiling: 0.03
 wiring: 0.03
+other_losses: 0.10  # calibration to PVGIS PVcalc, Bengaluru (1514 kWh/kW/yr, 14% system loss)
 degradation: 0.006
 tariff_growth: 0.03
 om_pct_of_cost: 0.005
