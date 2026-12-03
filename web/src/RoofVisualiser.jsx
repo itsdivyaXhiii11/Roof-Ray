@@ -4,27 +4,53 @@ import {
   Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer,
   Tooltip, XAxis, YAxis, Legend,
 } from "recharts";
+import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from "react-leaflet";
+import L from "leaflet";
 import { STATES } from "./india";
 import "./gov.css";
+import "leaflet/dist/leaflet.css";
 
 const API = import.meta.env.VITE_API_BASE ?? "";
-const TILE = 256;
-const IMAGERY = (z, x, y) =>
-  `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
 
-const lon2x = (lon, z) => ((lon + 180) / 360) * 2 ** z * TILE;
-const lat2y = (lat, z) => {
-  const r = (lat * Math.PI) / 180;
-  return ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * 2 ** z * TILE;
-};
-const x2lon = (x, z) => (x / (2 ** z * TILE)) * 360 - 180;
-const y2lat = (y, z) => {
-  const n = Math.PI - (2 * Math.PI * y) / (2 ** z * TILE);
-  return (180 / Math.PI) * Math.atan(Math.sinh(n));
-};
+// Fix Leaflet default marker icon
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
+  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+});
 
 const subsidy = (kw) => 30000 * Math.min(kw, 2) + 18000 * Math.max(0, Math.min(kw, 3) - 2);
 const inr = (n, d = 0) => (n == null || Number.isNaN(n) ? "\u2014" : Number(n).toLocaleString("en-IN", { maximumFractionDigits: d }));
+
+// Custom gold teardrop icon
+const goldIcon = L.divIcon({
+  className: "",
+  html: `<svg width="36" height="44" viewBox="0 0 36 44" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 2px 8px rgba(0,0,0,0.4));">
+    <path d="M18 2C8 2 2 9 2 18c0 13 16 24 16 24s16-11 16-24C34 9 28 2 18 2z" fill="#e8912a"/>
+    <circle cx="18" cy="17" r="8" fill="#fff"/>
+    <circle cx="18" cy="17" r="4.5" fill="#0a2a1a"/>
+  </svg>`,
+  iconSize: [36, 44],
+  iconAnchor: [18, 44],
+});
+
+function LocationMarker({ position, onMove }) {
+  useMapEvents({
+    click(e) {
+      onMove(e.latlng.lat, e.latlng.lng);
+    },
+  });
+  return position ? <Marker position={position} icon={goldIcon} /> : null;
+}
+
+function MapBoundsUpdater({ center }) {
+  const map = useMap();
+  useEffect(() => {
+    if (center) map.setView(center, map.getZoom(), { animate: true });
+  }, [center]);
+  return null;
+}
 
 export default function RoofVisualiser() {
   const [search, setSearch] = useState("");
@@ -46,12 +72,7 @@ export default function RoofVisualiser() {
   const [showMap, setShowMap] = useState(false);
   const [resultTab, setResultTab] = useState("overview");
   const [downloading, setDownloading] = useState(false);
-
-  // Map state
-  const [view, setView] = useState({ lat: 12.9716, lon: 77.5946, z: 13 });
-  const [size, setSize] = useState({ w: 800, h: 500 });
-  const mapRef = useRef(null);
-  const drag = useRef(null);
+  const [mapCenter, setMapCenter] = useState([12.9716, 77.5946]);
 
   const stateObj = STATES.find((s) => s.name === stateName) || STATES[0];
   const districts = stateObj.districts;
@@ -73,90 +94,19 @@ export default function RoofVisualiser() {
     return () => clearTimeout(t);
   }, [search]);
 
-  // Resize observer for map
-  useEffect(() => {
-    const el = mapRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver((entries) => {
-      const cr = entries[0].contentRect;
-      setSize({ w: Math.max(1, cr.width), h: Math.max(1, cr.height) });
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  // Scroll zoom
-  useEffect(() => {
-    const el = mapRef.current;
-    if (!el) return;
-    const onWheel = (e) => {
-      e.preventDefault();
-      setView((v) => ({ ...v, z: Math.max(10, Math.min(20, v.z + (e.deltaY < 0 ? 1 : -1))) }));
-    };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
-  }, []);
-
-  // Map tiles
-  const map = useMemo(() => {
-    const n = 2 ** view.z;
-    const cx = lon2x(view.lon, view.z);
-    const cy = lat2y(view.lat, view.z);
-    const left = cx - size.w / 2;
-    const top = cy - size.h / 2;
-    const x0 = Math.floor(left / TILE);
-    const x1 = Math.floor((left + size.w) / TILE);
-    const y0 = Math.max(0, Math.floor(top / TILE));
-    const y1 = Math.min(n - 1, Math.floor((top + size.h) / TILE));
-    const tiles = [];
-    for (let x = x0; x <= x1; x++) {
-      for (let y = y0; y <= y1; y++) {
-        tiles.push({
-          key: `${view.z}/${x}/${y}`,
-          src: IMAGERY(view.z, ((x % n) + n) % n, y),
-          left: x * TILE - left,
-          top: y * TILE - top,
-        });
-      }
-    }
-    return { left, top, tiles };
-  }, [view, size]);
-
-  // Map interactions
-  const localPoint = (e) => {
-    const r = mapRef.current.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
-  };
-
-  const onPointerDown = (e) => {
-    if (e.button !== 0) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    const p = localPoint(e);
-    drag.current = { type: "pan", start: p, view: { ...view } };
-  };
-
-  const onPointerMove = (e) => {
-    const d = drag.current;
-    if (!d) return;
-    const p = localPoint(e);
-    const cx = lon2x(d.view.lon, d.view.z) - (p.x - d.start.x);
-    const cy = lat2y(d.view.lat, d.view.z) - (p.y - d.start.y);
-    setView({
-      lat: y2lat(cy, d.view.z),
-      lon: x2lon(cx, d.view.z),
-      z: d.view.z,
-    });
-  };
-
-  const onPointerUp = () => { drag.current = null; };
-
   const selectPlace = (p) => {
     setSelected(p);
     setSearch(`${p.name}, ${p.admin1 || ""}`);
     setShowDropdown(false);
     setEst(null);
     setErr("");
-    setView({ lat: p.latitude, lon: p.longitude, z: 15 });
+    setMapCenter([p.latitude, p.longitude]);
+  };
+
+  const handleMapMove = (lat, lng) => {
+    setSelected((prev) => prev
+      ? { ...prev, latitude: lat, longitude: lng }
+      : { name: "Selected Location", latitude: lat, longitude: lng, admin1: "" });
   };
 
   const runEstimate = async () => {
@@ -229,7 +179,7 @@ export default function RoofVisualiser() {
 
   return (
     <div style={{ minHeight: "calc(100vh - 64px)", position: "relative" }}>
-      {/* ── INLINE MAP PANEL (like Zomato/Swiggy) ── */}
+      {/* ── MAP MODAL (Leaflet) ── */}
       {showMap && (
         <div style={{
           position: "fixed",
@@ -250,7 +200,7 @@ export default function RoofVisualiser() {
             overflow: "hidden",
             boxShadow: "0 32px 80px rgba(0,0,0,0.3)",
           }} onClick={(e) => e.stopPropagation()}>
-            {/* Map header */}
+            {/* Header */}
             <div style={{
               display: "flex",
               alignItems: "center",
@@ -262,11 +212,9 @@ export default function RoofVisualiser() {
                 <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: "var(--rr-forest)" }}>
                   Select Location
                 </h3>
-                {selected && (
-                  <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--rr-muted)" }}>
-                    Click on the map to drop the pin at your exact location
-                  </p>
-                )}
+                <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--rr-muted)" }}>
+                  Click anywhere on the map to drop the pin
+                </p>
               </div>
               <button onClick={() => setShowMap(false)}
                 style={{
@@ -281,152 +229,26 @@ export default function RoofVisualiser() {
             </div>
 
             {/* Map */}
-            <div style={{ position: "relative", height: 400, background: "#0a1628" }}>
-              <div
-                ref={mapRef}
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  cursor: "crosshair",
-                  userSelect: "none",
-                  touchAction: "none",
-                }}
-                onPointerDown={(e) => {
-                  // Click on map to drop pin
-                  const r = mapRef.current.getBoundingClientRect();
-                  const mx = e.clientX - r.left;
-                  const my = e.clientY - r.top;
-                  const n = 2 ** view.z;
-                  const cx = lon2x(view.lon, view.z) - size.w / 2 + mx;
-                  const cy = lat2y(view.lat, view.z) - size.h / 2 + my;
-                  const newLon = x2lon(cx, view.z);
-                  const newLat = y2lat(cy, view.z);
-                  setSelected((prev) => prev ? {
-                    ...prev,
-                    latitude: newLat,
-                    longitude: newLon,
-                  } : { name: "Selected Location", latitude: newLat, longitude: newLon });
-                  // Start pan
-                  e.currentTarget.setPointerCapture(e.pointerId);
-                  const p = { x: mx, y: my };
-                  drag.current = { type: "pan", start: p, view: { ...view } };
-                }}
-                onPointerMove={onPointerMove}
-                onPointerUp={onPointerUp}
-                onPointerLeave={onPointerUp}
+            <div style={{ height: 400, position: "relative" }}>
+              <MapContainer
+                center={mapCenter}
+                zoom={selected ? 15 : 5}
+                style={{ height: "100%", width: "100%", zIndex: 1 }}
+                zoomControl={false}
               >
-                {map.tiles.map((t) => (
-                  <img
-                    key={t.key}
-                    src={t.src}
-                    alt=""
-                    draggable={false}
-                    style={{
-                      position: "absolute",
-                      left: t.left,
-                      top: t.top,
-                      width: TILE,
-                      height: TILE,
-                      pointerEvents: "none",
-                    }}
-                  />
-                ))}
-              </div>
-
-              {/* Crosshair / Pin at center when no location */}
-              {!selected && (
-                <div style={{
-                  position: "absolute",
-                  top: "50%",
-                  left: "50%",
-                  transform: "translate(-50%, -50%)",
-                  pointerEvents: "none",
-                  zIndex: 10,
-                  color: "rgba(255,255,255,0.3)",
-                  fontSize: 14,
-                  textAlign: "center",
-                }}>
-                  Click on the map to set your location
-                </div>
-              )}
-
-              {/* Draggable Pin */}
-              {selected && (() => {
-                const n = 2 ** view.z;
-                const px = lon2x(selected.longitude, view.z) - (lon2x(view.lon, view.z) - size.w / 2);
-                const py = lat2y(selected.latitude, view.z) - (lat2y(view.lat, view.z) - size.h / 2);
-                const isVisible = px > -50 && px < size.w + 50 && py > -50 && py < size.h + 50;
-                if (!isVisible) return null;
-                return (
-                  <>
-                    <div style={{
-                      position: "absolute",
-                      left: px - 20,
-                      top: py - 48,
-                      pointerEvents: "none",
-                      animation: "pinBounce 2s ease-in-out infinite",
-                      zIndex: 10,
-                      filter: "drop-shadow(0 4px 12px rgba(0,0,0,0.5))",
-                    }}>
-                      <svg width="40" height="48" viewBox="0 0 40 48" fill="none">
-                        <path d="M20 2C9 2 2 10 2 20c0 15 18 26 18 26s18-11 18-26C38 10 31 2 20 2z" fill="#e8912a"/>
-                        <path d="M20 2C9 2 2 10 2 20c0 15 18 26 18 26s18-11 18-26C38 10 31 2 20 2z" fill="url(#pinGrad)" opacity="0.6"/>
-                        <circle cx="20" cy="19" r="9" fill="#fff"/>
-                        <circle cx="20" cy="19" r="5" fill="#0a2a1a"/>
-                        <defs>
-                          <linearGradient id="pinGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#f59e0b"/>
-                            <stop offset="100%" stopColor="#e8912a"/>
-                          </linearGradient>
-                        </defs>
-                      </svg>
-                    </div>
-                    <div style={{
-                      position: "absolute",
-                      left: px - 20,
-                      top: py - 20,
-                      width: 40,
-                      height: 40,
-                      borderRadius: "50%",
-                      border: "3px solid rgba(232,145,42,0.4)",
-                      pointerEvents: "none",
-                      animation: "pinPulse 2s ease-out infinite",
-                      zIndex: 9,
-                    }} />
-                  </>
-                );
-              })()}
-
-              {/* Zoom controls */}
-              <div style={{
-                position: "absolute",
-                bottom: 16,
-                right: 16,
-                zIndex: 20,
-                display: "flex",
-                flexDirection: "column",
-                gap: 4,
-              }}>
-                <button onClick={(e) => { e.stopPropagation(); setView((v) => ({ ...v, z: Math.min(20, v.z + 1) })); }}
-                  style={{
-                    width: 36, height: 36, borderRadius: 8,
-                    background: "rgba(255,255,255,0.95)", border: "1px solid var(--rr-line)",
-                    color: "var(--rr-forest)", fontSize: 16, cursor: "pointer",
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    fontFamily: "inherit", fontWeight: 600,
-                  }}>+</button>
-                <button onClick={(e) => { e.stopPropagation(); setView((v) => ({ ...v, z: Math.max(10, v.z - 1) })); }}
-                  style={{
-                    width: 36, height: 36, borderRadius: 8,
-                    background: "rgba(255,255,255,0.95)", border: "1px solid var(--rr-line)",
-                    color: "var(--rr-forest)", fontSize: 16, cursor: "pointer",
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    fontFamily: "inherit", fontWeight: 600,
-                  }}>-</button>
-              </div>
+                <TileLayer
+                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                />
+                <LocationMarker
+                  position={selected ? [selected.latitude, selected.longitude] : null}
+                  onMove={handleMapMove}
+                />
+                <MapBoundsUpdater center={mapCenter} />
+              </MapContainer>
             </div>
 
-            {/* Footer with coordinates */}
+            {/* Footer */}
             <div style={{
               display: "flex",
               alignItems: "center",
@@ -529,7 +351,7 @@ export default function RoofVisualiser() {
                     onFocus={() => places.length > 0 && setShowDropdown(true)}
                     onBlur={() => setTimeout(() => setShowDropdown(false), 200)}
                   />
-                  <button onClick={() => { setShowMap(true); if (selected) setView({ lat: selected.latitude, lon: selected.longitude, z: 15 }); }}
+                  <button onClick={() => { setShowMap(true); if (selected) setMapCenter([selected.latitude, selected.longitude]); }}
                     style={{
                       height: 50,
                       padding: "0 20px",
@@ -580,10 +402,10 @@ export default function RoofVisualiser() {
                   <div>
                     <strong style={{ fontSize: 14, color: "var(--rr-forest)" }}>{selected.name}</strong>
                     <span style={{ color: "var(--rr-muted)", marginLeft: 8, fontSize: 13 }}>
-                      {selected.admin1} \u00B7 {selected.latitude?.toFixed(4)}, {selected.longitude?.toFixed(4)}
+                      {selected.admin1} {"\u00B7"} {selected.latitude?.toFixed(4)}, {selected.longitude?.toFixed(4)}
                     </span>
                   </div>
-                  <button onClick={() => { setShowMap(true); setView({ lat: selected.latitude, lon: selected.longitude, z: 15 }); }}
+                  <button onClick={() => { setShowMap(true); setMapCenter([selected.latitude, selected.longitude]); }}
                     style={{
                       fontSize: 12, fontWeight: 500,
                       fontFamily: "inherit",
@@ -1085,16 +907,7 @@ export default function RoofVisualiser() {
         </div>
       </div>
 
-      {/* Animations */}
       <style>{`
-        @keyframes pinBounce {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-6px); }
-        }
-        @keyframes pinPulse {
-          0% { transform: scale(1); opacity: 0.6; }
-          100% { transform: scale(2.5); opacity: 0; }
-        }
         @keyframes spin {
           from { transform: rotate(0deg); }
           to { transform: rotate(360deg); }

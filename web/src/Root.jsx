@@ -360,21 +360,36 @@ function HomePage({ onNavigate, setShowChat }) {
         </div>
       </section>
 
-      {/* ── Auto-Advancing Flashcard Carousel ── */}
+      {/* ── Blur Card Carousel ── */}
       <section style={{
-        background: "#f7f6f2",
-        padding: "64px 32px",
+        background: "linear-gradient(135deg, #0a2a1a 0%, #14452f 50%, #0d1f3c 100%)",
+        padding: "80px 32px",
+        position: "relative",
         overflow: "hidden",
       }}>
-        <div style={{ textAlign: "center", marginBottom: 48 }}>
+        {/* Decorative blurs */}
+        <div style={{
+          position: "absolute", top: "-20%", right: "-10%",
+          width: 500, height: 500,
+          background: "radial-gradient(circle, rgba(232,145,42,0.1) 0%, transparent 70%)",
+          borderRadius: "50%", pointerEvents: "none",
+        }} />
+        <div style={{
+          position: "absolute", bottom: "-20%", left: "-10%",
+          width: 400, height: 400,
+          background: "radial-gradient(circle, rgba(37,99,235,0.08) 0%, transparent 70%)",
+          borderRadius: "50%", pointerEvents: "none",
+        }} />
+
+        <div style={{ textAlign: "center", marginBottom: 48, position: "relative", zIndex: 1 }}>
           <h2 style={{
             fontFamily: "'Playfair Display', Georgia, serif",
             fontSize: 30, fontWeight: 700, margin: "0 0 8px",
-            color: "var(--rr-forest)",
+            color: "#fff",
           }}>
             Everything You Need
           </h2>
-          <p style={{ color: "var(--rr-muted)", fontSize: 15, maxWidth: 500, margin: "0 auto" }}>
+          <p style={{ color: "rgba(255,255,255,0.5)", fontSize: 15, maxWidth: 500, margin: "0 auto" }}>
             From your first inquiry to daily monitoring — we've got you covered at every step.
           </p>
         </div>
@@ -538,38 +553,43 @@ function FlashcardCarousel({ features, onNavigate }) {
       margin: "0 auto",
       position: "relative",
     }}>
-      {/* Main Card */}
+      {/* Blur Glass Card */}
       <div
         onClick={() => { f.onClick(); }}
         style={{
-          background: "#fff",
+          background: "rgba(255,255,255,0.08)",
+          backdropFilter: "blur(20px)",
+          WebkitBackdropFilter: "blur(20px)",
           borderRadius: 20,
           padding: "40px 36px",
-          boxShadow: "0 8px 40px rgba(0,0,0,0.06)",
-          border: "1px solid var(--rr-line)",
+          boxShadow: "0 8px 40px rgba(0,0,0,0.2)",
+          border: "1px solid rgba(255,255,255,0.1)",
           cursor: "pointer",
-          transition: "all 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
-          animation: `fadeSlideUp 0.4s ease`,
+          transition: "all 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
+          animation: direction === "next" ? "slideInRight 0.5s ease" : "slideInLeft 0.5s ease",
           position: "relative",
           overflow: "hidden",
         }}
-        onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px)"; e.currentTarget.style.boxShadow = "0 16px 48px rgba(0,0,0,0.1)"; }}
-        onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = "0 8px 40px rgba(0,0,0,0.06)"; }}
+        onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px) scale(1.01)"; e.currentTarget.style.boxShadow = "0 16px 56px rgba(0,0,0,0.3)"; e.currentTarget.style.borderColor = "rgba(255,255,255,0.2)"; }}
+        onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0) scale(1)"; e.currentTarget.style.boxShadow = "0 8px 40px rgba(0,0,0,0.2)"; e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; }}
       >
-        {/* Accent bar */}
+        {/* Gradient accent bar */}
         <div style={{
           position: "absolute",
           top: 0,
           left: 0,
           right: 0,
-          height: 4,
-          background: `linear-gradient(90deg, ${f.color}, ${f.color}88)`,
+          height: 3,
+          background: `linear-gradient(90deg, ${f.color}, rgba(255,255,255,0.3))`,
+          opacity: 0.6,
         }} />
 
         {/* Icon */}
         <div style={{
           width: 52, height: 52, borderRadius: 14,
-          background: f.bg,
+          background: `rgba(255,255,255,0.1)`,
+          backdropFilter: "blur(8px)",
+          border: "1px solid rgba(255,255,255,0.08)",
           display: "flex", alignItems: "center", justifyContent: "center",
           fontSize: 24, marginBottom: 20,
         }}>
@@ -580,7 +600,7 @@ function FlashcardCarousel({ features, onNavigate }) {
         <h3 style={{
           margin: "0 0 8px",
           fontSize: 20, fontWeight: 700,
-          color: "var(--rr-forest)",
+          color: "#fff",
           fontFamily: "'Playfair Display', Georgia, serif",
         }}>
           {f.title}
@@ -590,7 +610,7 @@ function FlashcardCarousel({ features, onNavigate }) {
         <p style={{
           margin: "0 0 20px",
           fontSize: 15, lineHeight: 1.7,
-          color: "var(--rr-muted)",
+          color: "rgba(255,255,255,0.6)",
         }}>
           {f.desc}
         </p>
@@ -600,6 +620,7 @@ function FlashcardCarousel({ features, onNavigate }) {
           color: f.color,
           fontSize: 14, fontWeight: 600,
           display: "inline-flex", alignItems: "center", gap: 6,
+          opacity: 0.9,
         }}>
           {f.title.includes("Call") ? "Try now" :
            f.title.includes("Estimate") ? "Get started" :
@@ -610,7 +631,7 @@ function FlashcardCarousel({ features, onNavigate }) {
            f.title.includes("Battery") ? "Optimize" :
            f.title.includes("Share") ? "Start sharing" :
            "Check now"}
-          <span style={{ fontSize: 18 }}>→</span>
+          <span style={{ fontSize: 18, transition: "transform 0.2s" }}>→</span>
         </span>
       </div>
 
@@ -619,7 +640,7 @@ function FlashcardCarousel({ features, onNavigate }) {
         display: "flex",
         justifyContent: "center",
         gap: 8,
-        marginTop: 24,
+        marginTop: 28,
       }}>
         {features.map((_, i) => (
           <button
@@ -630,7 +651,7 @@ function FlashcardCarousel({ features, onNavigate }) {
               height: 8,
               borderRadius: 4,
               border: "none",
-              background: i === active ? "var(--rr-forest)" : "var(--rr-line)",
+              background: i === active ? "rgba(255,255,255,0.8)" : "rgba(255,255,255,0.2)",
               cursor: "pointer",
               transition: "all 0.3s ease",
               padding: 0,
@@ -645,7 +666,7 @@ function FlashcardCarousel({ features, onNavigate }) {
         textAlign: "center",
         marginTop: 8,
         fontSize: 12,
-        color: "var(--rr-dim)",
+        color: "rgba(255,255,255,0.3)",
         fontVariantNumeric: "tabular-nums",
       }}>
         {String(active + 1).padStart(2, "0")} / {String(features.length).padStart(2, "0")}
