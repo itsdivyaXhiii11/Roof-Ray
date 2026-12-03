@@ -521,3 +521,42 @@ else:
         st.warning("Running an AC on backup needs a very large battery and inverter. Most homes back up lights, fans, fridge and router only.")
     sol_day = float(gen.mean()) / 30.4 if len(gen) else 0
     st.caption(f"Typical solar output is about {sol_day:,.1f} kWh/day for {kw} kW, so a cloudy day can leave the battery partly charged.")
+
+st.divider(); st.header("Excess solar sharing (simulation)")
+surplus = np.maximum(solar_m - units, 0)
+st.metric("Yearly surplus after your own use", f"{surplus.sum():,.0f} kWh")
+if surplus.sum() <= 0:
+    st.info("No surplus at this size and consumption. Try a larger system or lower consumption.")
+else:
+    nb = st.data_editor(pd.DataFrame({"Neighbour": ["Home A", "Home B", "Shop C"],
+                                      "Monthly use kWh": [150.0, 250.0, 400.0]}),
+                        hide_index=True, num_rows="dynamic", key="nb")
+    s1, s2 = st.columns(2)
+    peer = s1.number_input("Sharing price ₹/unit", 0.0, 30.0, 4.5, 0.1)
+    exp_credit = s2.number_input("What you would get for exports otherwise ₹/unit", 0.0, 30.0, 2.0, 0.1)
+    retail = rate * 1.09
+    dem = nb["Monthly use kWh"].values.astype(float)
+    tot_dem = dem.sum()
+    if tot_dem <= 0:
+        st.info("Enter neighbour usage.")
+    else:
+        shared_m = np.minimum(surplus, tot_dem)
+        share_i = (shared_m.sum() * dem / tot_dem)
+        owner_gain = shared_m.sum() * (peer - exp_credit)
+        nb_save = share_i * (retail - peer)
+        r1, r2, r3 = st.columns(3)
+        r1.metric("Units shared per year", f"{shared_m.sum():,.0f} kWh")
+        r2.metric("Your extra income vs exports", f"₹{owner_gain:,.0f}/yr")
+        r3.metric("Neighbours' total saving", f"₹{nb_save.sum():,.0f}/yr")
+        st.dataframe(pd.DataFrame({"Neighbour": nb["Neighbour"], "Units received kWh": share_i.round(),
+                                   "Saving ₹/yr": nb_save.round()}).set_index("Neighbour"))
+        sf = go.Figure()
+        sf.add_trace(go.Bar(x=MONTHS, y=surplus, name="Your surplus kWh"))
+        sf.add_trace(go.Scatter(x=MONTHS, y=np.full(12, tot_dem), name="Neighbour demand kWh", line=dict(width=3)))
+        sf.update_layout(height=340, title="Surplus vs neighbour demand by month")
+        st.plotly_chart(sf, width="stretch")
+        if peer >= retail:
+            st.warning("Sharing price is at or above the retail tariff, so neighbours save nothing.")
+        if peer <= exp_credit:
+            st.warning("Sharing price is at or below your export credit, so you gain nothing.")
+    st.caption("Simulation only. Selling or sharing power between households is allowed only under specific schemes (group or virtual net metering, in some states and housing societies). Check your DISCOM's rules before relying on this.")
