@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import App from "./App";
 import RoofVisualiser from "./RoofVisualiser";
 import Solar3DApp from "./Solar3DApp";
@@ -360,12 +360,13 @@ function HomePage({ onNavigate, setShowChat }) {
         </div>
       </section>
 
-      {/* ── Feature Cards ── */}
+      {/* ── Auto-Advancing Flashcard Carousel ── */}
       <section style={{
-        maxWidth: 960, margin: "0 auto",
-        padding: "56px 32px 64px",
+        background: "#f7f6f2",
+        padding: "64px 32px",
+        overflow: "hidden",
       }}>
-        <div style={{ textAlign: "center", marginBottom: 40 }}>
+        <div style={{ textAlign: "center", marginBottom: 48 }}>
           <h2 style={{
             fontFamily: "'Playfair Display', Georgia, serif",
             fontSize: 30, fontWeight: 700, margin: "0 0 8px",
@@ -374,73 +375,11 @@ function HomePage({ onNavigate, setShowChat }) {
             Everything You Need
           </h2>
           <p style={{ color: "var(--rr-muted)", fontSize: 15, maxWidth: 500, margin: "0 auto" }}>
-            From your first inquiry to daily monitoring — we've got you covered at every step of your solar journey.
+            From your first inquiry to daily monitoring — we've got you covered at every step.
           </p>
         </div>
 
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
-          gap: 16,
-        }}>
-          {features.map((f, i) => (
-            <button key={i} onClick={f.onClick}
-              style={{
-                background: "#fff",
-                border: "1px solid var(--rr-line)",
-                borderRadius: 14,
-                padding: "20px",
-                textAlign: "left",
-                cursor: "pointer",
-                fontFamily: "inherit",
-                transition: "all 0.2s ease",
-                display: "flex",
-                flexDirection: "column",
-                gap: 10,
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = "translateY(-3px)";
-                e.currentTarget.style.boxShadow = "0 12px 28px rgba(0,0,0,0.06)";
-                e.currentTarget.style.borderColor = f.color;
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow = "none";
-                e.currentTarget.style.borderColor = "var(--rr-line)";
-              }}>
-              <div style={{
-                width: 40, height: 40, borderRadius: 10,
-                background: f.bg, display: "flex", alignItems: "center",
-                justifyContent: "center", fontSize: 20,
-              }}>
-                {f.icon}
-              </div>
-              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: "var(--rr-forest)" }}>
-                {f.title}
-              </h3>
-              <p style={{
-                margin: 0, fontSize: 13, color: "var(--rr-muted)",
-                lineHeight: 1.55, flex: 1,
-              }}>
-                {f.desc}
-              </p>
-              <span style={{
-                color: f.color, fontSize: 13, fontWeight: 500,
-                marginTop: 4,
-              }}>
-                {f.title.includes("Call") ? "Try now →" :
-                 f.title.includes("Estimate") ? "Get started →" :
-                 f.title.includes("Analyzer") ? "Analyze →" :
-                 f.title.includes("Sunlight") ? "Evaluate →" :
-                 f.title.includes("Subsidies") ? "Explore →" :
-                 f.title.includes("Monitoring") ? "View dashboard →" :
-                 f.title.includes("Battery") ? "Optimize →" :
-                 f.title.includes("Share") ? "Start sharing →" :
-                 "Check now →"}
-              </span>
-            </button>
-          ))}
-        </div>
+        <FlashcardCarousel features={features} onNavigate={onNavigate} />
       </section>
 
       {/* ── How It Works ── */}
@@ -560,6 +499,157 @@ function HomePage({ onNavigate, setShowChat }) {
       </section>
 
       
+    </div>
+  );
+}
+
+/* ==============================
+   FLASHCARD CAROUSEL COMPONENT
+   ============================== */
+function FlashcardCarousel({ features, onNavigate }) {
+  const [active, setActive] = useState(0);
+  const [direction, setDirection] = useState("next");
+  const intervalRef = useRef(null);
+
+  const startAutoPlay = useCallback(() => {
+    clearInterval(intervalRef.current);
+    intervalRef.current = setInterval(() => {
+      setDirection("next");
+      setActive((prev) => (prev + 1) % features.length);
+    }, 4000);
+  }, [features.length]);
+
+  useEffect(() => {
+    startAutoPlay();
+    return () => clearInterval(intervalRef.current);
+  }, [startAutoPlay]);
+
+  const goTo = (index) => {
+    setDirection(index > active ? "next" : "prev");
+    setActive(index);
+    startAutoPlay();
+  };
+
+  const f = features[active];
+
+  return (
+    <div style={{
+      maxWidth: 520,
+      margin: "0 auto",
+      position: "relative",
+    }}>
+      {/* Main Card */}
+      <div
+        onClick={() => { f.onClick(); }}
+        style={{
+          background: "#fff",
+          borderRadius: 20,
+          padding: "40px 36px",
+          boxShadow: "0 8px 40px rgba(0,0,0,0.06)",
+          border: "1px solid var(--rr-line)",
+          cursor: "pointer",
+          transition: "all 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
+          animation: `fadeSlideUp 0.4s ease`,
+          position: "relative",
+          overflow: "hidden",
+        }}
+        onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px)"; e.currentTarget.style.boxShadow = "0 16px 48px rgba(0,0,0,0.1)"; }}
+        onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = "0 8px 40px rgba(0,0,0,0.06)"; }}
+      >
+        {/* Accent bar */}
+        <div style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 4,
+          background: `linear-gradient(90deg, ${f.color}, ${f.color}88)`,
+        }} />
+
+        {/* Icon */}
+        <div style={{
+          width: 52, height: 52, borderRadius: 14,
+          background: f.bg,
+          display: "flex", alignItems: "center", justifyContent: "center",
+          fontSize: 24, marginBottom: 20,
+        }}>
+          {f.icon}
+        </div>
+
+        {/* Title */}
+        <h3 style={{
+          margin: "0 0 8px",
+          fontSize: 20, fontWeight: 700,
+          color: "var(--rr-forest)",
+          fontFamily: "'Playfair Display', Georgia, serif",
+        }}>
+          {f.title}
+        </h3>
+
+        {/* Description */}
+        <p style={{
+          margin: "0 0 20px",
+          fontSize: 15, lineHeight: 1.7,
+          color: "var(--rr-muted)",
+        }}>
+          {f.desc}
+        </p>
+
+        {/* CTA */}
+        <span style={{
+          color: f.color,
+          fontSize: 14, fontWeight: 600,
+          display: "inline-flex", alignItems: "center", gap: 6,
+        }}>
+          {f.title.includes("Call") ? "Try now" :
+           f.title.includes("Estimate") ? "Get started" :
+           f.title.includes("Analyzer") ? "Analyze" :
+           f.title.includes("Sunlight") ? "Evaluate" :
+           f.title.includes("Subsidies") ? "Explore" :
+           f.title.includes("Monitoring") ? "View dashboard" :
+           f.title.includes("Battery") ? "Optimize" :
+           f.title.includes("Share") ? "Start sharing" :
+           "Check now"}
+          <span style={{ fontSize: 18 }}>→</span>
+        </span>
+      </div>
+
+      {/* Navigation Dots */}
+      <div style={{
+        display: "flex",
+        justifyContent: "center",
+        gap: 8,
+        marginTop: 24,
+      }}>
+        {features.map((_, i) => (
+          <button
+            key={i}
+            onClick={() => goTo(i)}
+            style={{
+              width: i === active ? 28 : 8,
+              height: 8,
+              borderRadius: 4,
+              border: "none",
+              background: i === active ? "var(--rr-forest)" : "var(--rr-line)",
+              cursor: "pointer",
+              transition: "all 0.3s ease",
+              padding: 0,
+            }}
+            aria-label={`Slide ${i + 1}`}
+          />
+        ))}
+      </div>
+
+      {/* Counter */}
+      <div style={{
+        textAlign: "center",
+        marginTop: 8,
+        fontSize: 12,
+        color: "var(--rr-dim)",
+        fontVariantNumeric: "tabular-nums",
+      }}>
+        {String(active + 1).padStart(2, "0")} / {String(features.length).padStart(2, "0")}
+      </div>
     </div>
   );
 }
