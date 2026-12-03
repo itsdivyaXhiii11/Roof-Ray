@@ -279,6 +279,50 @@ export default function RoofVisualiser() {
           background: "linear-gradient(135deg, rgba(10,42,26,0.85) 0%, rgba(10,22,40,0.7) 50%, rgba(10,42,26,0.85) 100%)",
           pointerEvents: "none",
         }} />
+
+        {/* Location Pin — like Zomato/Swiggy */}
+        {selected && (() => {
+          const n = 2 ** view.z;
+          const px = lon2x(selected.longitude, view.z) - (lon2x(view.lon, view.z) - size.w / 2);
+          const py = lat2y(selected.latitude, view.z) - (lat2y(view.lat, view.z) - size.h / 2);
+          return (
+            <>
+              {/* Animated pin */}
+              <div style={{
+                position: "absolute",
+                left: px - 18,
+                top: py - 42,
+                pointerEvents: "none",
+                animation: "pinBounce 2s ease-in-out infinite",
+                zIndex: 5,
+              }}>
+                <svg width="36" height="42" viewBox="0 0 36 42" fill="none">
+                  <defs>
+                    <filter id="pinShadow" x="-50%" y="-50%" width="200%" height="200%">
+                      <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="#000" floodOpacity="0.4"/>
+                    </filter>
+                  </defs>
+                  <path d="M18 0C8.06 0 0 8.06 0 18c0 13.5 18 24 18 24s18-10.5 18-24C36 8.06 27.94 0 18 0z" fill="#e8912a" filter="url(#pinShadow)"/>
+                  <circle cx="18" cy="17" r="7" fill="#fff"/>
+                  <circle cx="18" cy="17" r="4" fill="#0a2a1a"/>
+                </svg>
+              </div>
+              {/* Pulse ring */}
+              <div style={{
+                position: "absolute",
+                left: px - 16,
+                top: py - 16,
+                width: 32,
+                height: 32,
+                borderRadius: "50%",
+                border: "3px solid rgba(232,145,42,0.5)",
+                pointerEvents: "none",
+                animation: "pinPulse 2s ease-out infinite",
+                zIndex: 4,
+              }} />
+            </>
+          );
+        })()}
       </div>
 
       {/* Content */}

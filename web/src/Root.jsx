@@ -181,7 +181,7 @@ function HomePage({ onNavigate }) {
             width: "100%",
             height: "100%",
             objectFit: "cover",
-            filter: "brightness(0.7) saturate(1.1) blur(3px)",
+            filter: "brightness(1) saturate(1.1) blur(2px)",
           }}
         >
           <source src="/hero-solar.mp4" type="video/mp4" />
@@ -191,7 +191,7 @@ function HomePage({ onNavigate }) {
         <div style={{
           position: "absolute",
           inset: 0,
-          background: "rgba(0,0,0,0.35)",
+          background: "rgba(0,0,0,0.15)",
           zIndex: 1,
         }} />
 
