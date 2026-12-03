@@ -285,3 +285,42 @@ st.plotly_chart(fig3, width="stretch")
 loss_m = (poa * mask).groupby(poa.index.month).sum() / poa.groupby(poa.index.month).sum() * SHADE_LOSS * 100
 st.dataframe(pd.DataFrame({"Shading loss %": loss_m.round(1).values}, index=MONTHS).T)
 st.caption(f"Average yearly shading loss: {loss_m.mean():.1f}%. We compute when the sun is behind each obstacle, hour by hour. Obstacle sizes are manual inputs; while shaded, panels lose 80% of output (assumption). The PVGIS validation above includes this shading, so untick 'Use obstacle shading' to compare like with like.")
+
+st.divider(); st.header("Battery verdict")
+bm = st.radio("Metering rule", ["Net metering (exports credited)", "No credit for exports"], horizontal=True)
+bc1, bc2, bc3 = st.columns(3)
+b_cost = bc1.number_input("Battery cost ₹/kWh (installed)", 10000, 80000, 30000, 1000)
+day_frac = bc2.slider("Share of usage in daytime %", 10, 70, 35) / 100
+eff = bc3.slider("Round-trip efficiency %", 70, 98, 90) / 100
+
+def battery_saving(cap):
+    if cap == 0 or bm.startswith("Net"):
+        # credits already offset evening use at 1:1, so a battery only adds losses
+        return 0.0
+    tot = 0.0
+    for i in range(1, 13):
+        days = 30.4
+        G = gen[i] / days
+        L = bills[i-1] / (rate * 1.09) / days
+        surplus = max(G - L * day_frac, 0)
+        shifted = min(surplus, cap * 0.9) * eff           # 90% usable depth
+        shifted = min(shifted, L * (1 - day_frac))        # only evening load can use it
+        tot += shifted * rate * 1.09 * days
+    return tot
+
+brow = []
+for cap in [0, 5, 10]:
+    extra = battery_saving(cap)
+    cst = cap * b_cost
+    pb_ = cst / extra if extra > 0 else None
+    life = min(25, 10)  # battery replaced around year 10
+    brow.append({"Battery kWh": cap, "Extra cost ₹": cst, "Extra savings ₹/yr": round(extra),
+                 "Payback (yrs)": round(pb_, 1) if pb_ else "never",
+                 "Pays back in 10-yr life": bool(pb_ and pb_ <= life)})
+bdf = pd.DataFrame(brow).set_index("Battery kWh")
+st.dataframe(bdf)
+if all(r["Payback (yrs)"] == "never" or not r["Pays back in 10-yr life"] for r in brow[1:]):
+    st.error("Battery does not pay back under these assumptions.")
+else:
+    st.warning("Battery may pay back only under the settings above. Check the metering rule with your DISCOM.")
+st.caption("Assumed daytime/evening load split, 90% usable depth, ~10-year battery life. Backup power during outages is a benefit not counted here.")
