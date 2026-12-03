@@ -560,3 +560,46 @@ else:
         if peer <= exp_credit:
             st.warning("Sharing price is at or below your export credit, so you gain nothing.")
     st.caption("Simulation only. Selling or sharing power between households is allowed only under specific schemes (group or virtual net metering, in some states and housing societies). Check your DISCOM's rules before relying on this.")
+
+st.divider(); st.header("Commercial mode (shops, offices, small industry)")
+st.caption("Uses the monthly consumption table above, so edit that table to your business's units. The residential subsidy is not applied.")
+cm1, cm2, cm3 = st.columns(3)
+c_rate = cm1.number_input("Energy rate ₹/kWh (incl. duty)", 0.0, 30.0, 8.0, 0.1, key="c_rate")
+c_credit = cm1.number_input("Export credit ₹/kWh", 0.0, 30.0, 3.0, 0.1, key="c_credit")
+c_day = cm2.slider("Share of use in solar hours %", 10, 100, 70, key="c_day") / 100
+c_cost = cm2.number_input("Installed cost ₹/kW", 20000, 100000, 50000, 1000, key="c_cost")
+c_area = cm3.number_input("Usable roof area m²", 10.0, 5000.0, 300.0, 10.0, key="c_area")
+c_m2 = cm3.number_input("Roof area per kW (m²)", 6.0, 20.0, 10.0, 0.5, key="c_m2")
+c_gr = st.slider("Tariff growth %/yr", 0, 10, 3, key="c_gr") / 100
+
+max_kw = c_area / c_m2
+cands = sorted({s for s in [5, 10, 25, 50, 100, 250] if s <= max_kw} | {round(max_kw, 1)})
+if units.sum() <= 0:
+    st.info("Enter monthly consumption in the table above.")
+else:
+    crow, ccf = [], {}
+    for ck in cands:
+        sav = used = tot = 0.0
+        for i in range(1, 13):
+            g = g1[i] * ck
+            self_u = min(g, units[i-1] * c_day)
+            sav += self_u * c_rate + (g - self_u) * c_credit
+            used += self_u; tot += g
+        nc = ck * c_cost
+        cf = [-nc] + [sav * (1 - 0.005) ** t * (1 + c_gr) ** t for t in range(25)]
+        ccf[ck] = cf
+        crow.append({"kW": ck, "Cost ₹": round(nc), "Savings ₹/yr": round(sav),
+                     "Self-use %": round(used / tot * 100) if tot else 0,
+                     "Payback (yrs)": payback(cf), "IRR %": round(irr(cf) * 100, 1),
+                     "25-yr net ₹": round(sum(cf))})
+    cdf = pd.DataFrame(crow).set_index("kW")
+    st.dataframe(cdf, width="stretch")
+    best = cdf["25-yr net ₹"].idxmax()
+    st.success(f"Best 25-year gain: {best} kW (roof fits up to {max_kw:,.0f} kW).")
+    cfg = go.Figure()
+    for ck, cf in ccf.items():
+        cfg.add_trace(go.Scatter(x=list(range(26)), y=np.cumsum(cf), name=f"{ck} kW"))
+    cfg.add_hline(y=0, line_dash="dot")
+    cfg.update_layout(height=360, title="Cumulative cash by year (₹)", xaxis_title="Year")
+    st.plotly_chart(cfg, width="stretch")
+    st.caption("Larger systems export more, and exports earn the lower credit, so returns flatten once solar exceeds your daytime use. Demand charges are not reduced here, because solar cannot be relied on to cut peak demand. Tax benefits such as depreciation, and any state or open-access rules, are not modelled. Confirm them with your CA and DISCOM.")
