@@ -17,13 +17,13 @@ const QUICK_QUESTIONS = [
   "What subsidies can I get?",
 ];
 
-export default function ChatWidget() {
-  const [open, setOpen] = useState(false);
+export default function ChatWidget({ initialOpen = false }) {
+  const [open, setOpen] = useState(initialOpen);
   const [fullscreen, setFullscreen] = useState(false);
   const [messages, setMessages] = useState([
     {
       role: "assistant",
-      text: "Hey there! ☀️ I'm SUNBOT, your solar buddy! \n\nDon't know anything about solar? No problem at all! 🙌 Just tell me your monthly electricity bill amount and I'll tell you exactly what solar can do for you. Or ask me anything — I keep it simple! \n\nTry tapping one of the buttons below 👇",
+      text: "Namaste! 🙏 I'm Surajmukhi, your solar guide! \n\nSolar ke baare mein kuch nahi pata? No problem! ☀️ Sirf apna monthly bill batao, main bata doonga ki solar tumhare liye kaise kaam karega. \n\nJust tell me your bill amount or ask anything — I keep it super simple! 👇",
     },
   ]);
   const [input, setInput] = useState("");

@@ -272,11 +272,11 @@ export default function RoofVisualiser() {
             />
           ))}
         </div>
-        {/* Dark overlay for readability */}
+        {/* Subtle gradient overlay — very light so map is clearly visible */}
         <div style={{
           position: "absolute",
           inset: 0,
-          background: "linear-gradient(135deg, rgba(10,42,26,0.85) 0%, rgba(10,22,40,0.7) 50%, rgba(10,42,26,0.85) 100%)",
+          background: "linear-gradient(180deg, rgba(10,42,26,0.4) 0%, rgba(10,22,40,0.2) 40%, rgba(10,22,40,0.1) 60%, rgba(10,42,26,0.3) 100%)",
           pointerEvents: "none",
         }} />
 
@@ -285,6 +285,8 @@ export default function RoofVisualiser() {
           const n = 2 ** view.z;
           const px = lon2x(selected.longitude, view.z) - (lon2x(view.lon, view.z) - size.w / 2);
           const py = lat2y(selected.latitude, view.z) - (lat2y(view.lat, view.z) - size.h / 2);
+          const isVisible = px > -50 && px < size.w + 50 && py > -50 && py < size.h + 50;
+          if (!isVisible) return null;
           return (
             <>
               {/* Animated pin */}
@@ -294,32 +296,56 @@ export default function RoofVisualiser() {
                 top: py - 42,
                 pointerEvents: "none",
                 animation: "pinBounce 2s ease-in-out infinite",
-                zIndex: 5,
+                zIndex: 10,
+                filter: "drop-shadow(0 4px 12px rgba(0,0,0,0.5))",
               }}>
-                <svg width="36" height="42" viewBox="0 0 36 42" fill="none">
+                <svg width="40" height="48" viewBox="0 0 40 48" fill="none">
+                  <path d="M20 2C9 2 2 10 2 20c0 15 18 26 18 26s18-11 18-26C38 10 31 2 20 2z" fill="#e8912a"/>
+                  <path d="M20 2C9 2 2 10 2 20c0 15 18 26 18 26s18-11 18-26C38 10 31 2 20 2z" fill="url(#pinGrad)" opacity="0.6"/>
+                  <circle cx="20" cy="19" r="9" fill="#fff"/>
+                  <circle cx="20" cy="19" r="5" fill="#0a2a1a"/>
                   <defs>
-                    <filter id="pinShadow" x="-50%" y="-50%" width="200%" height="200%">
-                      <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="#000" floodOpacity="0.4"/>
-                    </filter>
+                    <linearGradient id="pinGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#f59e0b"/>
+                      <stop offset="100%" stopColor="#e8912a"/>
+                    </linearGradient>
                   </defs>
-                  <path d="M18 0C8.06 0 0 8.06 0 18c0 13.5 18 24 18 24s18-10.5 18-24C36 8.06 27.94 0 18 0z" fill="#e8912a" filter="url(#pinShadow)"/>
-                  <circle cx="18" cy="17" r="7" fill="#fff"/>
-                  <circle cx="18" cy="17" r="4" fill="#0a2a1a"/>
                 </svg>
               </div>
               {/* Pulse ring */}
               <div style={{
                 position: "absolute",
-                left: px - 16,
-                top: py - 16,
-                width: 32,
-                height: 32,
+                left: px - 20,
+                top: py - 20,
+                width: 40,
+                height: 40,
                 borderRadius: "50%",
-                border: "3px solid rgba(232,145,42,0.5)",
+                border: "3px solid rgba(232,145,42,0.4)",
                 pointerEvents: "none",
                 animation: "pinPulse 2s ease-out infinite",
-                zIndex: 4,
+                zIndex: 9,
               }} />
+              {/* Location label */}
+              <div style={{
+                position: "absolute",
+                left: px - 60,
+                top: py - 62,
+                pointerEvents: "none",
+                zIndex: 10,
+                background: "rgba(10,42,26,0.9)",
+                backdropFilter: "blur(8px)",
+                color: "#fff",
+                fontSize: 12,
+                fontWeight: 500,
+                padding: "4px 12px",
+                borderRadius: 8,
+                whiteSpace: "nowrap",
+                maxWidth: 200,
+                textOverflow: "ellipsis",
+                overflow: "hidden",
+              }}>
+                {selected.name}
+              </div>
             </>
           );
         })()}
@@ -357,11 +383,12 @@ export default function RoofVisualiser() {
 
         {/* Search Card */}
         <div style={{
-          background: "rgba(255,255,255,0.95)",
-          backdropFilter: "blur(20px)",
+          background: "rgba(255,255,255,0.88)",
+          backdropFilter: "blur(24px)",
+          WebkitBackdropFilter: "blur(24px)",
           borderRadius: 16,
           padding: "28px",
-          boxShadow: "0 8px 40px rgba(0,0,0,0.2)",
+          boxShadow: "0 8px 40px rgba(0,0,0,0.15)",
           marginBottom: 24,
         }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -908,6 +935,60 @@ export default function RoofVisualiser() {
           </div>
         )}
       </div>
+
+      {/* Pin animations */}
+      <style>{`
+        @keyframes pinBounce {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-6px); }
+        }
+        @keyframes pinPulse {
+          0% { transform: scale(1); opacity: 0.6; }
+          100% { transform: scale(2.5); opacity: 0; }
+        }
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        .rv-results {
+          position: absolute;
+          left: 0;
+          right: 0;
+          z-index: 10;
+          background: #fff;
+          border: 1px solid var(--rr-line);
+          border-radius: 10px;
+          box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+          max-height: 320px;
+          overflow-y: auto;
+          padding: 4px;
+        }
+        .rv-results li button {
+          width: 100%;
+          text-align: left;
+          padding: 10px 12px;
+          background: none;
+          border: none;
+          border-radius: 8px;
+          cursor: pointer;
+          font-family: inherit;
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+          transition: background 0.15s ease;
+        }
+        .rv-results li button:hover {
+          background: var(--rr-leaf-soft);
+        }
+        .rv-results li button b {
+          font-size: 14px;
+          color: var(--rr-forest);
+        }
+        .rv-results li button span {
+          font-size: 12px;
+          color: var(--rr-dim);
+        }
+      `}</style>
     </div>
   );
 }

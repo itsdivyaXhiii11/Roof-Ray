@@ -88,6 +88,13 @@ export default function App() {
     return () => clearTimeout(t);
   }, [key]);
 
+  // Update map view when place changes
+  useEffect(() => {
+    if (p) {
+      setView({ lat: p.latitude, lon: p.longitude, z: 14 });
+    }
+  }, [pi, q]);
+
   const downloadPdf = async () => {
     setBusy("pdf"); setErr("");
     try {
@@ -240,9 +247,76 @@ export default function App() {
         <div style={{
           position: "absolute",
           inset: 0,
-          background: "linear-gradient(135deg, rgba(10,42,26,0.85) 0%, rgba(10,22,40,0.7) 50%, rgba(10,42,26,0.85) 100%)",
+          background: "linear-gradient(180deg, rgba(10,42,26,0.4) 0%, rgba(10,22,40,0.2) 40%, rgba(10,22,40,0.1) 60%, rgba(10,42,26,0.3) 100%)",
           pointerEvents: "none",
         }} />
+
+        {/* Location Pin */}
+        {p && (() => {
+          const n = 2 ** view.z;
+          const px = lon2x(p.longitude, view.z) - (lon2x(view.lon, view.z) - size.w / 2);
+          const py = lat2y(p.latitude, view.z) - (lat2y(view.lat, view.z) - size.h / 2);
+          const isVisible = px > -50 && px < size.w + 50 && py > -50 && py < size.h + 50;
+          if (!isVisible) return null;
+          return (
+            <>
+              <div style={{
+                position: "absolute",
+                left: px - 20,
+                top: py - 48,
+                pointerEvents: "none",
+                animation: "pinBounce 2s ease-in-out infinite",
+                zIndex: 10,
+                filter: "drop-shadow(0 4px 12px rgba(0,0,0,0.5))",
+              }}>
+                <svg width="40" height="48" viewBox="0 0 40 48" fill="none">
+                  <path d="M20 2C9 2 2 10 2 20c0 15 18 26 18 26s18-11 18-26C38 10 31 2 20 2z" fill="#e8912a"/>
+                  <path d="M20 2C9 2 2 10 2 20c0 15 18 26 18 26s18-11 18-26C38 10 31 2 20 2z" fill="url(#pinGrad2)" opacity="0.6"/>
+                  <circle cx="20" cy="19" r="9" fill="#fff"/>
+                  <circle cx="20" cy="19" r="5" fill="#0a2a1a"/>
+                  <defs>
+                    <linearGradient id="pinGrad2" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#f59e0b"/>
+                      <stop offset="100%" stopColor="#e8912a"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+              <div style={{
+                position: "absolute",
+                left: px - 20,
+                top: py - 20,
+                width: 40,
+                height: 40,
+                borderRadius: "50%",
+                border: "3px solid rgba(232,145,42,0.4)",
+                pointerEvents: "none",
+                animation: "pinPulse 2s ease-out infinite",
+                zIndex: 9,
+              }} />
+              <div style={{
+                position: "absolute",
+                left: px - 60,
+                top: py - 68,
+                pointerEvents: "none",
+                zIndex: 10,
+                background: "rgba(10,42,26,0.9)",
+                backdropFilter: "blur(8px)",
+                color: "#fff",
+                fontSize: 12,
+                fontWeight: 500,
+                padding: "4px 12px",
+                borderRadius: 8,
+                whiteSpace: "nowrap",
+                maxWidth: 200,
+                textOverflow: "ellipsis",
+                overflow: "hidden",
+              }}>
+                {p.name}
+              </div>
+            </>
+          );
+        })()}
       </div>
 
       {/* Sidebar Toggle (mobile) */}
@@ -277,9 +351,10 @@ export default function App() {
         zIndex: 2,
         width: 320,
         minWidth: 320,
-        background: "rgba(255,255,255,0.95)",
-        backdropFilter: "blur(20px)",
-        borderRight: "1px solid rgba(0,0,0,0.08)",
+        background: "rgba(255,255,255,0.88)",
+        backdropFilter: "blur(24px)",
+        WebkitBackdropFilter: "blur(24px)",
+        borderRight: "1px solid rgba(0,0,0,0.06)",
         overflowY: "auto",
         maxHeight: "calc(100vh - 64px)",
         padding: "24px 20px 32px",
@@ -816,6 +891,14 @@ export default function App() {
         @keyframes spin {
           from { transform: rotate(0deg); }
           to { transform: rotate(360deg); }
+        }
+        @keyframes pinBounce {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-6px); }
+        }
+        @keyframes pinPulse {
+          0% { transform: scale(1); opacity: 0.6; }
+          100% { transform: scale(2.5); opacity: 0; }
         }
       `}</style>
 

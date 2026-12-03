@@ -81,7 +81,7 @@ export default function Root() {
       )}
 
       <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} onLogin={handleLogin} />
-      {!isSpecial && <ChatWidget />}
+      {!isSpecial && <ChatWidget initialOpen={showChat} />}
     </div>
   );
 }
@@ -158,7 +158,7 @@ function HomePage({ onNavigate }) {
 
   return (
     <div>
-      {/* ── FULL-SCREEN VIDEO HERO ── */}
+      {/* ── FULL-SCREEN IMAGE HERO ── */}
       <section style={{
         position: "relative",
         width: "100%",
@@ -167,31 +167,28 @@ function HomePage({ onNavigate }) {
         display: "flex",
         alignItems: "center",
       }}>
-        {/* Video Background - fills entire viewport */}
-        <video
-          ref={videoRef}
-          autoPlay
-          muted
-          loop
-          playsInline
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            filter: "brightness(1) saturate(1.1) blur(2px)",
-          }}
-        >
-          <source src="/hero-solar.mp4" type="video/mp4" />
-        </video>
-
-        {/* Subtle dark overlay so text is readable */}
+        {/* Full-screen image with color treatment */}
         <div style={{
           position: "absolute",
           inset: 0,
-          background: "rgba(0,0,0,0.15)",
+          background: `url('/hero-illustration.jpg') center/cover no-repeat`,
+          filter: "hue-rotate(340deg) saturate(1.3) brightness(1.1) contrast(1.05)",
+          transform: "scale(1.05)",
+        }} />
+        
+        {/* Warm amber overlay for aesthetic feel */}
+        <div style={{
+          position: "absolute",
+          inset: 0,
+          background: "linear-gradient(135deg, rgba(232,145,42,0.15) 0%, rgba(37,99,235,0.08) 50%, rgba(10,42,26,0.2) 100%)",
+          mixBlendMode: "overlay",
+        }} />
+
+        {/* Subtle dark overlay so text pops */}
+        <div style={{
+          position: "absolute",
+          inset: 0,
+          background: "rgba(0,0,0,0.25)",
           zIndex: 1,
         }} />
 
@@ -309,127 +306,7 @@ function HomePage({ onNavigate }) {
         </div>
       </section>
 
-      {/* ── Styled Illustration Section Below Video ── */}
-      <section style={{
-        background: "linear-gradient(180deg, #0a2a1a 0%, #14452f 100%)",
-        padding: "80px 32px",
-        position: "relative",
-        overflow: "hidden",
-      }}>
-        {/* Decorative glow */}
-        <div style={{
-          position: "absolute", top: "-30%", right: "-10%",
-          width: 500, height: 500,
-          background: "radial-gradient(circle, rgba(232,145,42,0.08) 0%, transparent 70%)",
-          borderRadius: "50%", pointerEvents: "none",
-        }} />
-        <div style={{
-          position: "absolute", bottom: "-20%", left: "-10%",
-          width: 400, height: 400,
-          background: "radial-gradient(circle, rgba(37,99,235,0.06) 0%, transparent 70%)",
-          borderRadius: "50%", pointerEvents: "none",
-        }} />
-
-        <div style={{
-          maxWidth: 960,
-          margin: "0 auto",
-          display: "flex",
-          alignItems: "center",
-          gap: 48,
-          flexWrap: "wrap",
-          position: "relative",
-          zIndex: 1,
-        }}>
-          {/* Left: Image */}
-          <div style={{ flex: "1 1 380px" }}>
-            <div style={{
-              position: "relative",
-              width: "100%",
-              maxWidth: 440,
-              aspectRatio: "1",
-              borderRadius: 24,
-              overflow: "hidden",
-              boxShadow: "0 24px 80px rgba(0,0,0,0.4)",
-              border: "1px solid rgba(255,255,255,0.08)",
-              margin: "0 auto",
-            }}>
-              <div style={{
-                position: "absolute",
-                inset: 0,
-                background: `url('/hero-illustration.jpg') center/cover no-repeat`,
-                filter: "hue-rotate(5deg) saturate(1.2) brightness(1.05) contrast(1.05)",
-              }} />
-              <div style={{
-                position: "absolute",
-                inset: 0,
-                background: "linear-gradient(135deg, rgba(232,145,42,0.12) 0%, rgba(37,99,235,0.08) 50%, rgba(10,42,26,0.15) 100%)",
-                mixBlendMode: "overlay",
-              }} />
-              <div style={{
-                position: "absolute",
-                top: "-15%",
-                right: "-15%",
-                width: "70%",
-                height: "70%",
-                background: "radial-gradient(circle, rgba(251,191,36,0.12) 0%, transparent 70%)",
-                borderRadius: "50%",
-                pointerEvents: "none",
-              }} />
-              <div style={{
-                position: "absolute",
-                inset: 0,
-                borderRadius: 24,
-                border: "1px solid rgba(255,255,255,0.06)",
-                pointerEvents: "none",
-              }} />
-            </div>
-          </div>
-
-          {/* Right: Text */}
-          <div style={{ flex: "1 1 380px" }}>
-            <h2 style={{
-              fontFamily: "'Playfair Display', Georgia, serif",
-              fontSize: 34, fontWeight: 700, lineHeight: 1.2,
-              margin: "0 0 16px",
-              color: "#fff",
-            }}>
-              Solar Power Made<br />
-              <span style={{
-                background: "linear-gradient(135deg, #fbbf24, #e8912a)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                backgroundClip: "text",
-              }}>Simple & Accessible</span>
-            </h2>
-            <p style={{
-              fontSize: 15, lineHeight: 1.7,
-              color: "rgba(255,255,255,0.65)",
-              margin: "0 0 24px",
-            }}>
-              Whether you're a homeowner looking to reduce bills or just curious about solar —
-              RoofRay gives you instant answers, real estimates, and a complete solar companion.
-            </p>
-            <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
-              {[
-                { icon: "⚡", label: "Instant Estimates" },
-                { icon: "💰", label: "Subsidy Finder" },
-                { icon: "📊", label: "Live Monitoring" },
-              ].map((item) => (
-                <div key={item.label} style={{
-                  display: "flex", alignItems: "center", gap: 8,
-                  background: "rgba(255,255,255,0.06)",
-                  border: "1px solid rgba(255,255,255,0.1)",
-                  borderRadius: 10, padding: "10px 16px",
-                  color: "rgba(255,255,255,0.8)", fontSize: 13,
-                }}>
-                  <span>{item.icon}</span>
-                  <span>{item.label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      
 
       {/* ── Stats Bar ── */}
       <section style={{
@@ -660,81 +537,7 @@ function HomePage({ onNavigate }) {
         </div>
       </section>
 
-      {/* ── Chat Overlay ── */}
-      {showChat && (
-        <div style={{
-          position: "fixed", inset: 0, zIndex: 99999,
-          background: "rgba(10,42,26,0.6)", backdropFilter: "blur(6px)",
-          display: "flex", alignItems: "center", justifyContent: "center",
-          padding: 24,
-        }} onClick={() => setShowChat(false)}>
-          <div style={{
-            background: "#fff", borderRadius: 20,
-            maxWidth: 440, width: "100%", padding: 32,
-            boxShadow: "0 40px 100px rgba(0,0,0,0.3)",
-            position: "relative",
-          }} onClick={(e) => e.stopPropagation()}>
-            <button onClick={() => setShowChat(false)}
-              style={{
-                position: "absolute", top: 14, right: 18,
-                background: "none", border: "none", fontSize: 22,
-                color: "var(--rr-muted)", cursor: "pointer",
-                width: 32, height: 32, borderRadius: 8,
-                display: "flex", alignItems: "center", justifyContent: "center",
-              }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = "var(--rr-line)"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = "none"; }}>
-              ×
-            </button>
-            <div style={{ textAlign: "center", marginBottom: 20 }}>
-              <div style={{
-                width: 56, height: 56, borderRadius: "50%",
-                background: "linear-gradient(135deg, #e8912a, #f59e0b)",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: 28, margin: "0 auto 12px",
-              }}>
-                🤖
-              </div>
-              <h3 style={{ margin: 0, fontSize: 18, color: "var(--rr-forest)" }}>
-                AI Solar Assistant
-              </h3>
-              <p style={{ margin: "4px 0 0", fontSize: 14, color: "var(--rr-muted)" }}>
-                Tell us about your home and energy needs
-              </p>
-            </div>
-            <div style={{
-              background: "linear-gradient(135deg, var(--rr-leaf-soft), #e8f0fe)",
-              borderRadius: 12, padding: 16, marginBottom: 16,
-              fontSize: 14, color: "var(--rr-forest)", lineHeight: 1.6,
-            }}>
-              <b>📞 Call 1800-XXX-XXXX</b> or chat below. Our AI will ask:
-              <ul style={{ margin: "8px 0 0", paddingLeft: 20, display: "flex", flexDirection: "column", gap: 4 }}>
-                <li>🏠 Your home type &amp; location</li>
-                <li>💡 Monthly electricity bill</li>
-                <li>🏗️ Roof type &amp; size</li>
-                <li>🎯 Energy needs &amp; goals</li>
-              </ul>
-            </div>
-            <div style={{ display: "flex", gap: 8 }}>
-              <input
-                placeholder="Describe your home & energy needs..."
-                style={{
-                  flex: 1, height: 48, borderRadius: 10,
-                  border: "1.5px solid var(--rr-outline)",
-                  padding: "0 14px", fontSize: 14, outline: "none",
-                  fontFamily: "inherit",
-                }}
-              />
-              <button className="gov-btn" style={{ padding: "0 20px", fontSize: 14, borderRadius: 10 }}>
-                Send →
-              </button>
-            </div>
-            <p style={{ fontSize: 12, color: "var(--rr-dim)", margin: "12px 0 0", textAlign: "center" }}>
-              Your data is private and secure. No signup needed.
-            </p>
-          </div>
-        </div>
-      )}
+      
     </div>
   );
 }
