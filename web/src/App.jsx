@@ -12,20 +12,6 @@ const BENGALURU = {
   id: 1277333, name: "Bengaluru", admin1: "Karnataka",
   latitude: 12.97194, longitude: 77.59369,
 };
-const TILE = 256;
-const IMAGERY = (z, x, y) =>
-  `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
-
-const lon2x = (lon, z) => ((lon + 180) / 360) * 2 ** z * TILE;
-const lat2y = (lat, z) => {
-  const r = (lat * Math.PI) / 180;
-  return ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * 2 ** z * TILE;
-};
-const x2lon = (x, z) => (x / (2 ** z * TILE)) * 360 - 180;
-const y2lat = (y, z) => {
-  const n = Math.PI - (2 * Math.PI * y) / (2 ** z * TILE);
-  return (180 / Math.PI) * Math.atan(Math.sinh(n));
-};
 
 const fmt = (n) => (n == null || Number.isNaN(n) ? "n/a" : Math.round(n).toLocaleString("en-IN"));
 const money = (n) => (n == null || Number.isNaN(n) ? "n/a" : `\u20B9${Math.round(n).toLocaleString("en-IN")}`);
@@ -46,13 +32,6 @@ export default function App() {
   const [est, setEst] = useState(null);
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  // Map state
-  const [view, setView] = useState({ lat: 12.9716, lon: 77.5946, z: 13 });
-  const [size, setSize] = useState({ w: 800, h: 500 });
-  const mapRef = useRef(null);
-  const drag = useRef(null);
 
   const set = (k) => (v) => setS((o) => ({ ...o, [k]: v }));
   const p = places[pi];
@@ -88,13 +67,6 @@ export default function App() {
     return () => clearTimeout(t);
   }, [key]);
 
-  // Update map view when place changes
-  useEffect(() => {
-    if (p) {
-      setView({ lat: p.latitude, lon: p.longitude, z: 14 });
-    }
-  }, [pi, q]);
-
   const downloadPdf = async () => {
     setBusy("pdf"); setErr("");
     try {
@@ -122,246 +94,23 @@ export default function App() {
     ? est.sizes.reduce((a, b) => (Math.abs(b.kw - s.kw) < Math.abs(a.kw - s.kw) ? b : a), est.sizes[0])
     : null;
 
-  // Map interactions
-  useEffect(() => {
-    const el = mapRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver((entries) => {
-      const cr = entries[0].contentRect;
-      setSize({ w: Math.max(1, cr.width), h: Math.max(1, cr.height) });
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const el = mapRef.current;
-    if (!el) return;
-    const onWheel = (e) => {
-      e.preventDefault();
-      setView((v) => ({ ...v, z: Math.max(10, Math.min(20, v.z + (e.deltaY < 0 ? 1 : -1))) }));
-    };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
-  }, []);
-
-  const map = useMemo(() => {
-    const n = 2 ** view.z;
-    const cx = lon2x(view.lon, view.z);
-    const cy = lat2y(view.lat, view.z);
-    const left = cx - size.w / 2;
-    const top = cy - size.h / 2;
-    const x0 = Math.floor(left / TILE);
-    const x1 = Math.floor((left + size.w) / TILE);
-    const y0 = Math.max(0, Math.floor(top / TILE));
-    const y1 = Math.min(n - 1, Math.floor((top + size.h) / TILE));
-    const tiles = [];
-    for (let x = x0; x <= x1; x++) {
-      for (let y = y0; y <= y1; y++) {
-        tiles.push({
-          key: `${view.z}/${x}/${y}`,
-          src: IMAGERY(view.z, ((x % n) + n) % n, y),
-          left: x * TILE - left,
-          top: y * TILE - top,
-        });
-      }
-    }
-    return { left, top, tiles };
-  }, [view, size]);
-
-  const localPoint = (e) => {
-    const r = mapRef.current.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
-  };
-
-  const onPointerDown = (e) => {
-    if (e.button !== 0) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    const p = localPoint(e);
-    drag.current = { type: "pan", start: p, view: { ...view } };
-  };
-
-  const onPointerMove = (e) => {
-    const d = drag.current;
-    if (!d) return;
-    const p = localPoint(e);
-    const cx = lon2x(d.view.lon, d.view.z) - (p.x - d.start.x);
-    const cy = lat2y(d.view.lat, d.view.z) - (p.y - d.start.y);
-    setView({
-      lat: y2lat(cy, d.view.z),
-      lon: x2lon(cx, d.view.z),
-      z: d.view.z,
-    });
-  };
-
-  const onPointerUp = () => { drag.current = null; };
-
   return (
     <div style={{
       minHeight: "calc(100vh - 64px)",
-      position: "relative",
       display: "flex",
+      background: "linear-gradient(135deg, #f7f6f2 0%, #e8f0fe 40%, #f0e8ff 100%)",
     }}>
-      {/* Map Background */}
-      <div style={{
-        position: "fixed",
-        top: 64,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        zIndex: 0,
-        overflow: "hidden",
-        background: "#0a1628",
-      }}>
-        <div
-          ref={mapRef}
-          style={{
-            width: "100%",
-            height: "100%",
-            cursor: "grab",
-            userSelect: "none",
-            touchAction: "none",
-          }}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerLeave={onPointerUp}
-        >
-          {map.tiles.map((t) => (
-            <img
-              key={t.key}
-              src={t.src}
-              alt=""
-              draggable={false}
-              style={{
-                position: "absolute",
-                left: t.left,
-                top: t.top,
-                width: TILE,
-                height: TILE,
-                pointerEvents: "none",
-              }}
-            />
-          ))}
-        </div>
-        <div style={{
-          position: "absolute",
-          inset: 0,
-          background: "linear-gradient(180deg, rgba(10,42,26,0.4) 0%, rgba(10,22,40,0.2) 40%, rgba(10,22,40,0.1) 60%, rgba(10,42,26,0.3) 100%)",
-          pointerEvents: "none",
-        }} />
-
-        {/* Location Pin */}
-        {p && (() => {
-          const n = 2 ** view.z;
-          const px = lon2x(p.longitude, view.z) - (lon2x(view.lon, view.z) - size.w / 2);
-          const py = lat2y(p.latitude, view.z) - (lat2y(view.lat, view.z) - size.h / 2);
-          const isVisible = px > -50 && px < size.w + 50 && py > -50 && py < size.h + 50;
-          if (!isVisible) return null;
-          return (
-            <>
-              <div style={{
-                position: "absolute",
-                left: px - 20,
-                top: py - 48,
-                pointerEvents: "none",
-                animation: "pinBounce 2s ease-in-out infinite",
-                zIndex: 10,
-                filter: "drop-shadow(0 4px 12px rgba(0,0,0,0.5))",
-              }}>
-                <svg width="40" height="48" viewBox="0 0 40 48" fill="none">
-                  <path d="M20 2C9 2 2 10 2 20c0 15 18 26 18 26s18-11 18-26C38 10 31 2 20 2z" fill="#e8912a"/>
-                  <path d="M20 2C9 2 2 10 2 20c0 15 18 26 18 26s18-11 18-26C38 10 31 2 20 2z" fill="url(#pinGrad2)" opacity="0.6"/>
-                  <circle cx="20" cy="19" r="9" fill="#fff"/>
-                  <circle cx="20" cy="19" r="5" fill="#0a2a1a"/>
-                  <defs>
-                    <linearGradient id="pinGrad2" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#f59e0b"/>
-                      <stop offset="100%" stopColor="#e8912a"/>
-                    </linearGradient>
-                  </defs>
-                </svg>
-              </div>
-              <div style={{
-                position: "absolute",
-                left: px - 20,
-                top: py - 20,
-                width: 40,
-                height: 40,
-                borderRadius: "50%",
-                border: "3px solid rgba(232,145,42,0.4)",
-                pointerEvents: "none",
-                animation: "pinPulse 2s ease-out infinite",
-                zIndex: 9,
-              }} />
-              <div style={{
-                position: "absolute",
-                left: px - 60,
-                top: py - 68,
-                pointerEvents: "none",
-                zIndex: 10,
-                background: "rgba(10,42,26,0.9)",
-                backdropFilter: "blur(8px)",
-                color: "#fff",
-                fontSize: 12,
-                fontWeight: 500,
-                padding: "4px 12px",
-                borderRadius: 8,
-                whiteSpace: "nowrap",
-                maxWidth: 200,
-                textOverflow: "ellipsis",
-                overflow: "hidden",
-              }}>
-                {p.name}
-              </div>
-            </>
-          );
-        })()}
-      </div>
-
-      {/* Sidebar Toggle (mobile) */}
-      <button
-        onClick={() => setSidebarOpen(!sidebarOpen)}
-        style={{
-          position: "fixed",
-          bottom: 24,
-          left: 24,
-          zIndex: 100,
-          width: 48,
-          height: 48,
-          borderRadius: "50%",
-          background: "linear-gradient(135deg, #0a2a1a, #14452f)",
-          border: "none",
-          color: "#fff",
-          fontSize: 20,
-          cursor: "pointer",
-          boxShadow: "0 4px 20px rgba(0,0,0,0.3)",
-          display: "none",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-        id="sidebar-toggle"
-      >
-        {sidebarOpen ? "\u2715" : "\u2699"}
-      </button>
-
       {/* Sidebar */}
       <aside style={{
-        position: "relative",
-        zIndex: 2,
         width: 320,
         minWidth: 320,
-        background: "rgba(255,255,255,0.88)",
-        backdropFilter: "blur(24px)",
-        WebkitBackdropFilter: "blur(24px)",
-        borderRight: "1px solid rgba(0,0,0,0.06)",
+        background: "#fff",
+        borderRight: "1px solid var(--rr-line)",
         overflowY: "auto",
         maxHeight: "calc(100vh - 64px)",
         padding: "24px 20px 32px",
-        transition: "transform 0.3s ease",
-      }}
-        className="analyzer-sidebar"
-      >
+        boxShadow: "2px 0 16px rgba(0,0,0,0.04)",
+      }}>
         <div style={{ marginBottom: 24 }}>
           <h2 style={{
             margin: "0 0 4px",
@@ -498,8 +247,6 @@ export default function App() {
 
       {/* Main Content */}
       <main style={{
-        position: "relative",
-        zIndex: 2,
         flex: 1,
         padding: "32px 32px 60px",
         maxWidth: 900,
@@ -513,19 +260,19 @@ export default function App() {
             fontSize: 32,
             fontWeight: 700,
             margin: "0 0 6px",
-            color: "#fff",
+            color: "var(--rr-forest)",
             letterSpacing: "-0.02em",
           }}>
             Solar Estimate
           </h1>
-          <p style={{ margin: 0, fontSize: 14, color: "rgba(255,255,255,0.55)", maxWidth: 500 }}>
+          <p style={{ margin: 0, fontSize: 14, color: "var(--rr-muted)", maxWidth: 500 }}>
             {p ? `${p.name}, ${p.admin1 || ""} — Adjust parameters in the sidebar to refine your analysis.` : "Search for a location to begin."}
           </p>
         </div>
 
         {err && (
           <div style={{
-            background: "rgba(252,232,230,0.95)", border: "1px solid #f5c6c2",
+            background: "#fce8e6", border: "1px solid #f5c6c2",
             borderRadius: 10, padding: "12px 16px", marginBottom: 16,
             fontSize: 14, color: "#93000a", borderLeft: "3px solid #dc2626",
           }}>
@@ -535,8 +282,9 @@ export default function App() {
 
         {busy === "estimate" && (
           <div style={{
-            background: "rgba(255,255,255,0.95)", borderRadius: 14,
-            padding: "40px 32px", textAlign: "center", boxShadow: "0 4px 24px rgba(0,0,0,0.15)",
+            background: "#fff", borderRadius: 14,
+            padding: "40px 32px", textAlign: "center",
+            border: "1px solid var(--rr-line)",
           }}>
             <div style={{
               width: 36, height: 36, border: "3px solid var(--rr-line)",
@@ -552,10 +300,10 @@ export default function App() {
 
         {!p && !busy && (
           <div style={{
-            background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.1)",
+            background: "#fff", border: "1px solid var(--rr-line)",
             borderRadius: 14, padding: "40px 32px", textAlign: "center",
           }}>
-            <p style={{ color: "rgba(255,255,255,0.5)", fontSize: 15, margin: 0 }}>
+            <p style={{ color: "var(--rr-dim)", fontSize: 15, margin: 0 }}>
               Type a city name in the sidebar to get started.
             </p>
           </div>
@@ -567,9 +315,12 @@ export default function App() {
             <div style={{
               display: "flex",
               gap: 2,
-              borderBottom: "1px solid rgba(255,255,255,0.15)",
+              borderBottom: "1px solid var(--rr-line)",
               marginBottom: 20,
               overflowX: "auto",
+              background: "#fff",
+              borderRadius: "12px 12px 0 0",
+              padding: "0 4px",
             }}>
               {[
                 ["overview", "Overview"],
@@ -586,7 +337,7 @@ export default function App() {
                     background: "none",
                     border: "none",
                     borderBottom: `2px solid ${tab === id ? "var(--rr-amber)" : "transparent"}`,
-                    color: tab === id ? "#fff" : "rgba(255,255,255,0.55)",
+                    color: tab === id ? "var(--rr-forest)" : "var(--rr-muted)",
                     padding: "10px 18px",
                     cursor: "pointer",
                     whiteSpace: "nowrap",
@@ -601,7 +352,7 @@ export default function App() {
                   fontFamily: "inherit", fontSize: 13, fontWeight: 500,
                   background: "var(--rr-amber)", border: "none",
                   color: "#0a2a1a", padding: "8px 16px", borderRadius: 8,
-                  cursor: "pointer", whiteSpace: "nowrap",
+                  cursor: "pointer", whiteSpace: "nowrap", margin: "8px 4px",
                 }}>
                 {busy === "pdf" ? "Building PDF..." : "Download PDF"}
               </button>
@@ -623,11 +374,11 @@ export default function App() {
                     { label: "Payback Period", value: est.payback_years ? `${one(est.payback_years)} yrs` : "n/a", sub: "simple payback" },
                   ].map((kpi, i) => (
                     <div key={i} style={{
-                      background: "rgba(255,255,255,0.95)",
+                      background: "#fff",
                       borderRadius: 10,
                       padding: "14px 16px",
                       borderLeft: `3px solid ${["var(--rr-leaf)", "var(--rr-amber)", "var(--rr-sky)", "#0d9488"][i]}`,
-                      boxShadow: "0 2px 12px rgba(0,0,0,0.08)",
+                      border: "1px solid var(--rr-line)",
                     }}>
                       <div style={{ fontSize: 11, color: "var(--rr-dim)", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: 2 }}>
                         {kpi.label}
@@ -644,7 +395,7 @@ export default function App() {
 
                 {/* Charts */}
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
-                  <div style={{ background: "rgba(255,255,255,0.95)", borderRadius: 12, padding: "20px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+                  <div style={{ background: "#fff", borderRadius: 12, padding: "20px", border: "1px solid var(--rr-line)" }}>
                     <h3 style={{ margin: "0 0 12px", fontSize: 14, fontWeight: 600, color: "var(--rr-forest)" }}>
                       Solar vs Usage (kWh)
                     </h3>
@@ -660,7 +411,7 @@ export default function App() {
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
-                  <div style={{ background: "rgba(255,255,255,0.95)", borderRadius: 12, padding: "20px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+                  <div style={{ background: "#fff", borderRadius: 12, padding: "20px", border: "1px solid var(--rr-line)" }}>
                     <h3 style={{ margin: "0 0 12px", fontSize: 14, fontWeight: 600, color: "var(--rr-forest)" }}>
                       Bill Before vs After
                     </h3>
@@ -683,7 +434,7 @@ export default function App() {
             {/* Savings Tab */}
             {tab === "savings" && (
               <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                <div style={{ background: "rgba(255,255,255,0.95)", borderRadius: 12, padding: "20px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+                <div style={{ background: "#fff", borderRadius: 12, padding: "20px", border: "1px solid var(--rr-line)" }}>
                   <h3 style={{ margin: "0 0 12px", fontSize: 14, fontWeight: 600, color: "var(--rr-forest)" }}>
                     25-Year Cumulative Net Savings (Lakhs)
                   </h3>
@@ -698,7 +449,7 @@ export default function App() {
                   </ResponsiveContainer>
                 </div>
 
-                <div style={{ background: "rgba(255,255,255,0.95)", borderRadius: 12, padding: "20px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+                <div style={{ background: "#fff", borderRadius: 12, padding: "20px", border: "1px solid var(--rr-line)" }}>
                   <h3 style={{ margin: "0 0 12px", fontSize: 14, fontWeight: 600, color: "var(--rr-forest)" }}>
                     Compare System Sizes
                   </h3>
@@ -749,8 +500,8 @@ export default function App() {
                     { label: "CO\u2082 Avoided", value: `${(generation * 0.82 / 1000).toFixed(1)} t/yr` },
                   ].map((kpi, i) => (
                     <div key={i} style={{
-                      background: "rgba(255,255,255,0.95)", borderRadius: 10,
-                      padding: "14px 16px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)",
+                      background: "#fff", borderRadius: 10,
+                      padding: "14px 16px", border: "1px solid var(--rr-line)",
                     }}>
                       <div style={{ fontSize: 11, color: "var(--rr-dim)", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: 2 }}>
                         {kpi.label}
@@ -762,7 +513,7 @@ export default function App() {
                   ))}
                 </div>
 
-                <div style={{ background: "rgba(255,255,255,0.95)", borderRadius: 12, padding: "20px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+                <div style={{ background: "#fff", borderRadius: 12, padding: "20px", border: "1px solid var(--rr-line)" }}>
                   <h3 style={{ margin: "0 0 12px", fontSize: 14, fontWeight: 600, color: "var(--rr-forest)" }}>
                     Monthly Generation (kWh)
                   </h3>
@@ -777,7 +528,7 @@ export default function App() {
                   </ResponsiveContainer>
                 </div>
 
-                <div style={{ background: "rgba(255,255,255,0.95)", borderRadius: 12, padding: "20px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+                <div style={{ background: "#fff", borderRadius: 12, padding: "20px", border: "1px solid var(--rr-line)" }}>
                   <h3 style={{ margin: "0 0 12px", fontSize: 14, fontWeight: 600, color: "var(--rr-forest)" }}>
                     Monthly Breakdown
                   </h3>
@@ -811,7 +562,7 @@ export default function App() {
 
             {/* Details Tab */}
             {tab === "details" && (
-              <div style={{ background: "rgba(255,255,255,0.95)", borderRadius: 12, padding: "20px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+              <div style={{ background: "#fff", borderRadius: 12, padding: "20px", border: "1px solid var(--rr-line)" }}>
                 <h3 style={{ margin: "0 0 8px", fontSize: 14, fontWeight: 600, color: "var(--rr-forest)" }}>
                   Costing Parameters
                 </h3>
@@ -847,79 +598,21 @@ export default function App() {
             )}
 
             <p style={{
-              fontSize: 13,
-              color: "rgba(255,255,255,0.35)",
-              marginTop: 24,
-              lineHeight: 1.5,
-              textAlign: "center",
+              fontSize: 13, color: "var(--rr-dim)",
+              marginTop: 24, lineHeight: 1.5, textAlign: "center",
             }}>
-              Independent estimate &mdash; not a quote and not financial advice. Verify with a registered installer.
+              Estimate only \u2014 not a quote and not financial advice. Verify with a registered vendor before installing.
             </p>
           </>
         )}
       </main>
 
-      {/* Mobile sidebar overlay */}
       <style>{`
-        @media (max-width: 900px) {
-          .analyzer-sidebar {
-            position: fixed !important;
-            top: 64px;
-            left: 0;
-            bottom: 0;
-            z-index: 50;
-            transform: translateX(-100%);
-            width: 300px !important;
-            min-width: 300px !important;
-            box-shadow: 4px 0 24px rgba(0,0,0,0.2);
-          }
-          .analyzer-sidebar.open {
-            transform: translateX(0);
-          }
-          #sidebar-toggle {
-            display: flex !important;
-          }
-          main {
-            padding: 24px 20px 60px !important;
-          }
-        }
-        @media (max-width: 640px) {
-          main {
-            padding: 20px 16px 60px !important;
-          }
-        }
         @keyframes spin {
           from { transform: rotate(0deg); }
           to { transform: rotate(360deg); }
         }
-        @keyframes pinBounce {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-6px); }
-        }
-        @keyframes pinPulse {
-          0% { transform: scale(1); opacity: 0.6; }
-          100% { transform: scale(2.5); opacity: 0; }
-        }
       `}</style>
-
-      {/* Mobile sidebar toggle logic */}
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `
-            document.addEventListener('click', function(e) {
-              const sidebar = document.querySelector('.analyzer-sidebar');
-              const toggle = document.getElementById('sidebar-toggle');
-              if (window.innerWidth <= 900) {
-                if (toggle && toggle.contains(e.target)) {
-                  sidebar.classList.toggle('open');
-                } else if (sidebar && !sidebar.contains(e.target) && !toggle.contains(e.target)) {
-                  sidebar.classList.remove('open');
-                }
-              }
-            });
-          `
-        }}
-      />
     </div>
   );
 }
