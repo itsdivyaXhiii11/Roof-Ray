@@ -57,6 +57,7 @@ export default function RoofVisualiser() {
   const [places, setPlaces] = useState([]);
   const [selected, setSelected] = useState(null);
   const [showDropdown, setShowDropdown] = useState(false);
+  const [searching, setSearching] = useState(false);
 
   const [stateName, setStateName] = useState("Karnataka");
   const [district, setDistrict] = useState("Bengaluru Urban");
@@ -74,6 +75,12 @@ export default function RoofVisualiser() {
   const [downloading, setDownloading] = useState(false);
   const [mapCenter, setMapCenter] = useState([12.9716, 77.5946]);
 
+  // Manual entry mode
+  const [showManual, setShowManual] = useState(false);
+  const [manualLat, setManualLat] = useState("");
+  const [manualLon, setManualLon] = useState("");
+  const [manualName, setManualName] = useState("");
+
   const stateObj = STATES.find((s) => s.name === stateName) || STATES[0];
   const districts = stateObj.districts;
   const discoms = stateObj.discoms;
@@ -87,9 +94,15 @@ export default function RoofVisualiser() {
   useEffect(() => {
     if (!search.trim()) { setPlaces([]); setShowDropdown(false); return; }
     const t = setTimeout(() => {
+      setSearching(true);
       axios.get(`${API}/api/places`, { params: { q: search } })
-        .then((r) => { setPlaces(r.data || []); setShowDropdown(true); })
-        .catch(() => { setPlaces([]); setShowDropdown(false); });
+        .then((r) => {
+          const results = r.data || [];
+          setPlaces(results);
+          setShowDropdown(results.length > 0);
+        })
+        .catch(() => { setPlaces([]); setShowDropdown(false); })
+        .finally(() => setSearching(false));
     }, 300);
     return () => clearTimeout(t);
   }, [search]);
@@ -107,6 +120,30 @@ export default function RoofVisualiser() {
     setSelected((prev) => prev
       ? { ...prev, latitude: lat, longitude: lng }
       : { name: "Selected Location", latitude: lat, longitude: lng, admin1: "" });
+  };
+
+  // Manual entry
+  const applyManualCoords = () => {
+    const lat = parseFloat(manualLat);
+    const lon = parseFloat(manualLon);
+    if (isNaN(lat) || isNaN(lon)) {
+      setErr("Please enter valid latitude and longitude values.");
+      return;
+    }
+    if (lat < -90 || lat > 90) { setErr("Latitude must be between -90 and 90."); return; }
+    if (lon < -180 || lon > 180) { setErr("Longitude must be between -180 and 180."); return; }
+    const loc = {
+      name: manualName.trim() || `Manual (${lat.toFixed(4)}, ${lon.toFixed(4)})`,
+      latitude: lat,
+      longitude: lon,
+      admin1: manualName.trim() ? "" : undefined,
+    };
+    setSelected(loc);
+    setSearch(loc.name);
+    setMapCenter([lat, lon]);
+    setShowManual(false);
+    setEst(null);
+    setErr("");
   };
 
   const runEstimate = async () => {
@@ -130,7 +167,7 @@ export default function RoofVisualiser() {
       setEst(data);
       setResultTab("overview");
     } catch (e) {
-      setErr(e.response?.data?.detail || e.message);
+      setErr(e.response?.data?.detail || e.message || "Failed to get estimate. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -282,6 +319,113 @@ export default function RoofVisualiser() {
         </div>
       )}
 
+      {/* ── MANUAL ENTRY MODAL ── */}
+      {showManual && (
+        <div style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 100,
+          background: "rgba(10,42,26,0.5)",
+          backdropFilter: "blur(4px)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 24,
+        }} onClick={() => setShowManual(false)}>
+          <div style={{
+            background: "#fff",
+            borderRadius: 20,
+            width: "100%",
+            maxWidth: 480,
+            overflow: "hidden",
+            boxShadow: "0 32px 80px rgba(0,0,0,0.3)",
+          }} onClick={(e) => e.stopPropagation()}>
+            <div style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: "20px 24px",
+              borderBottom: "1px solid var(--rr-line)",
+            }}>
+              <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: "var(--rr-forest)" }}>
+                Enter Coordinates Manually
+              </h3>
+              <button onClick={() => setShowManual(false)}
+                style={{
+                  width: 32, height: 32, borderRadius: 8,
+                  background: "var(--rr-paper)", border: "1px solid var(--rr-line)",
+                  cursor: "pointer", fontSize: 18, color: "var(--rr-muted)",
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  fontFamily: "inherit",
+                }}>
+                {"\u2715"}
+              </button>
+            </div>
+            <div style={{ padding: "24px", display: "flex", flexDirection: "column", gap: 16 }}>
+              <div>
+                <label style={{ display: "block", fontSize: 13, fontWeight: 500, color: "var(--rr-forest)", marginBottom: 6 }}>
+                  Location Name <span style={{ color: "var(--rr-dim)", fontWeight: 400 }}>(optional)</span>
+                </label>
+                <input
+                  value={manualName}
+                  onChange={(e) => setManualName(e.target.value)}
+                  placeholder="e.g. My Rooftop, Delhi"
+                  style={{
+                    width: "100%", height: 44, padding: "0 14px", fontSize: 14,
+                    border: "1.5px solid var(--rr-outline)", borderRadius: 10,
+                    fontFamily: "inherit", outline: "none",
+                  }}
+                />
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                <div>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 500, color: "var(--rr-forest)", marginBottom: 6 }}>
+                    Latitude
+                  </label>
+                  <input
+                    value={manualLat}
+                    onChange={(e) => setManualLat(e.target.value)}
+                    placeholder="e.g. 12.9716"
+                    style={{
+                      width: "100%", height: 44, padding: "0 14px", fontSize: 14,
+                      border: "1.5px solid var(--rr-outline)", borderRadius: 10,
+                      fontFamily: "inherit", outline: "none",
+                    }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: 13, fontWeight: 500, color: "var(--rr-forest)", marginBottom: 6 }}>
+                    Longitude
+                  </label>
+                  <input
+                    value={manualLon}
+                    onChange={(e) => setManualLon(e.target.value)}
+                    placeholder="e.g. 77.5946"
+                    style={{
+                      width: "100%", height: 44, padding: "0 14px", fontSize: 14,
+                      border: "1.5px solid var(--rr-outline)", borderRadius: 10,
+                      fontFamily: "inherit", outline: "none",
+                    }}
+                  />
+                </div>
+              </div>
+              <p style={{ margin: 0, fontSize: 12, color: "var(--rr-dim)", lineHeight: 1.5 }}>
+                You can find coordinates from Google Maps — right-click anywhere and select "What's here?"
+              </p>
+              <button onClick={applyManualCoords}
+                style={{
+                  width: "100%", padding: "12px", fontSize: 15, fontWeight: 600,
+                  fontFamily: "inherit", border: "none", borderRadius: 10,
+                  background: "linear-gradient(135deg, #0a2a1a, #14452f)",
+                  color: "#fff", cursor: "pointer",
+                }}>
+                Apply Location
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ── MAIN CONTENT ── */}
       <div style={{
         background: "linear-gradient(135deg, #f7f6f2 0%, #e8f0fe 40%, #f0e8ff 100%)",
@@ -307,7 +451,7 @@ export default function RoofVisualiser() {
               margin: 0,
               maxWidth: 500,
             }}>
-              Search your location to get an instant solar potential analysis powered by satellite data.
+              Search your location or enter coordinates manually for an instant solar potential analysis.
             </p>
           </div>
 
@@ -333,24 +477,68 @@ export default function RoofVisualiser() {
                   Search Location
                 </label>
                 <div style={{ display: "flex", gap: 8 }}>
-                  <input
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search any city, town, or place in India..."
-                    style={{
-                      flex: 1,
-                      height: 50,
-                      padding: "0 16px",
-                      fontSize: 15,
-                      border: "1.5px solid var(--rr-outline)",
-                      borderRadius: 10,
-                      fontFamily: "inherit",
-                      outline: "none",
-                      background: "#fff",
-                    }}
-                    onFocus={() => places.length > 0 && setShowDropdown(true)}
-                    onBlur={() => setTimeout(() => setShowDropdown(false), 200)}
-                  />
+                  <div style={{ flex: 1, position: "relative" }}>
+                    <input
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder="Search any city, town, or place in India..."
+                      style={{
+                        width: "100%",
+                        height: 50,
+                        padding: "0 16px",
+                        fontSize: 15,
+                        border: "1.5px solid var(--rr-outline)",
+                        borderRadius: 10,
+                        fontFamily: "inherit",
+                        outline: "none",
+                        background: "#fff",
+                        boxSizing: "border-box",
+                      }}
+                      onFocus={() => places.length > 0 && setShowDropdown(true)}
+                      onBlur={() => setTimeout(() => setShowDropdown(false), 200)}
+                    />
+                    {searching && (
+                      <div style={{
+                        position: "absolute", right: 12, top: "50%",
+                        transform: "translateY(-50%)",
+                        width: 20, height: 20,
+                        border: "2px solid var(--rr-line)",
+                        borderTopColor: "var(--rr-amber)",
+                        borderRadius: "50%",
+                        animation: "spin 0.8s linear infinite",
+                      }} />
+                    )}
+                    {showDropdown && places.length > 0 && (
+                      <ul className="rv-results" style={{ top: "100%", marginTop: 4 }}>
+                        {places.slice(0, 8).map((p, i) => (
+                          <li key={i} style={{ listStyle: "none" }}>
+                            <button type="button" onClick={() => selectPlace(p)}>
+                              <b>{p.name}</b>
+                              <span>{p.admin1}{p.admin1 && " \u00B7 "}Lat: {p.latitude?.toFixed(4)}, Lon: {p.longitude?.toFixed(4)}</span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {showDropdown && places.length === 0 && !searching && search.trim() && (
+                      <div style={{
+                        position: "absolute", top: "100%", marginTop: 4, left: 0, right: 0,
+                        background: "#fff", border: "1px solid var(--rr-line)", borderRadius: 10,
+                        padding: "16px", textAlign: "center", fontSize: 13, color: "var(--rr-dim)",
+                        boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
+                      }}>
+                        No locations found. Try a different search or{" "}
+                        <button onClick={() => { setShowDropdown(false); setShowManual(true); }}
+                          style={{
+                            background: "none", border: "none", color: "var(--rr-amber)",
+                            cursor: "pointer", fontFamily: "inherit", fontSize: 13,
+                            fontWeight: 600, textDecoration: "underline", padding: 0,
+                          }}>
+                          enter coordinates manually
+                        </button>
+                      </div>
+                    )}
+                  </div>
                   <button onClick={() => { setShowMap(true); if (selected) setMapCenter([selected.latitude, selected.longitude]); }}
                     style={{
                       height: 50,
@@ -375,18 +563,26 @@ export default function RoofVisualiser() {
                     {selected ? "Adjust on Map" : "View on Map"}
                   </button>
                 </div>
-                {showDropdown && places.length > 0 && (
-                  <ul className="rv-results" style={{ top: "100%", marginTop: 4 }}>
-                    {places.slice(0, 8).map((p, i) => (
-                      <li key={i} style={{ listStyle: "none" }}>
-                        <button type="button" onClick={() => selectPlace(p)}>
-                          <b>{p.name}</b>
-                          <span>{p.admin1}{p.admin1 && " \u00B7 "}Lat: {p.latitude?.toFixed(4)}, Lon: {p.longitude?.toFixed(4)}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+              </div>
+
+              {/* Manual entry link */}
+              <div style={{ textAlign: "center" }}>
+                <button onClick={() => setShowManual(true)}
+                  style={{
+                    background: "none", border: "none", color: "var(--rr-muted)",
+                    fontSize: 13, cursor: "pointer", fontFamily: "inherit",
+                    display: "inline-flex", alignItems: "center", gap: 6,
+                    padding: "6px 12px", borderRadius: 8,
+                    transition: "background 0.15s ease",
+                  }}
+                  onMouseEnter={(e) => e.target.style.background = "rgba(10,42,26,0.05)"}
+                  onMouseLeave={(e) => e.target.style.background = "none"}
+                >
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M7 1v12M1 7h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                  </svg>
+                  Enter coordinates manually
+                </button>
               </div>
 
               {selected && (
@@ -402,7 +598,8 @@ export default function RoofVisualiser() {
                   <div>
                     <strong style={{ fontSize: 14, color: "var(--rr-forest)" }}>{selected.name}</strong>
                     <span style={{ color: "var(--rr-muted)", marginLeft: 8, fontSize: 13 }}>
-                      {selected.admin1} {"\u00B7"} {selected.latitude?.toFixed(4)}, {selected.longitude?.toFixed(4)}
+                      {selected.admin1 ? `${selected.admin1} \u00B7 ` : ""}
+                      {selected.latitude?.toFixed(4)}, {selected.longitude?.toFixed(4)}
                     </span>
                   </div>
                   <button onClick={() => { setShowMap(true); setMapCenter([selected.latitude, selected.longitude]); }}

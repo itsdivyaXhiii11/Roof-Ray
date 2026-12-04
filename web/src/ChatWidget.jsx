@@ -11,10 +11,10 @@ const LANGUAGES = [
 ];
 
 const QUICK_QUESTIONS = [
-  "My bill is ₹800 — what can I do?",
-  "I know nothing about solar — explain",
-  "How much does a system cost?",
-  "What subsidies can I get?",
+  "Mera bill 800 hai, kya kar sakta hoon?",
+  "Mujhe solar ke baare mein kuch nahi pata",
+  "Solar lagaane mein kitna kharcha aayega?",
+  "Kya sarkar kuch subsidy deti hai?",
 ];
 
 export default function ChatWidget({ initialOpen = false }) {
@@ -24,7 +24,7 @@ export default function ChatWidget({ initialOpen = false }) {
   const [messages, setMessages] = useState([
     {
       role: "assistant",
-      text: "Namaste! 🙏 I'm Surajmukhi, your solar guide! \n\nSolar ke baare mein kuch nahi pata? No problem! ☀️ Sirf apna monthly bill batao, main bata doonga ki solar tumhare liye kaise kaam karega. \n\nJust tell me your bill amount or ask anything — I keep it super simple! 👇",
+      text: "Namaste! 🙏 Main Surajmukhi hoon, aapki solar guide! \n\nSolar ke baare mein kuch nahi pata? Koi baat nahi! ☀️ Aap bas apna monthly bill batao ya kuch bhi poocho — main aapko aasan bhasha mein samjha doonga. \n\nJaise: 'Mera bill 800 hai' ya 'Solar kaise kaam karta hai?' — aise hi poocho! 👇",
     },
   ]);
   const [input, setInput] = useState("");
@@ -182,7 +182,7 @@ export default function ChatWidget({ initialOpen = false }) {
             <div className="cw-proactive-content">
               <div className="cw-proactive-name">Surajmukhi</div>
               <div className="cw-proactive-text">
-                Namaste! 🙏 I'm your solar guide. Want to know how much you can save?
+                Namaste! 🙏 Main aapka solar guide hoon. Apna bill batao, main bata doonga kaise bachat kar sakte hain!
               </div>
             </div>
             <button
