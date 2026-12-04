@@ -2,6 +2,98 @@
    Chat Widget – Fullscreen + Voice + Responsive
    ============================ */
 
+/* ── Proactive Greeting Bubble ── */
+.cw-proactive-wrapper {
+  position: fixed !important;
+  bottom: 100px !important;
+  right: 24px !important;
+  z-index: 99998 !important;
+  animation: cw-proactive-in 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes cw-proactive-in {
+  from { opacity: 0; transform: translateY(20px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.cw-proactive {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: 0 8px 40px rgba(109, 40, 217, 0.2), 0 2px 12px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(109, 40, 217, 0.15);
+  cursor: pointer;
+  max-width: 320px;
+  position: relative;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.cw-proactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 48px rgba(109, 40, 217, 0.3);
+}
+
+.cw-proactive-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid #ddd6fe;
+}
+
+.cw-proactive-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cw-proactive-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.cw-proactive-name {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #6d28d9;
+  margin-bottom: 2px;
+}
+
+.cw-proactive-text {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #333;
+}
+
+.cw-proactive-close {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid #e9d5ff;
+  color: #888;
+  font-size: 0.65rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: background 0.15s;
+}
+
+.cw-proactive-close:hover {
+  background: #f5f3ff;
+  color: #6d28d9;
+}
+
 /* ── Floating bubble ── */
 .cw-bubble {
   position: fixed !important;

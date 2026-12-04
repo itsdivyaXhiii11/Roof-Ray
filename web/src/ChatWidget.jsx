@@ -20,6 +20,7 @@ const QUICK_QUESTIONS = [
 export default function ChatWidget({ initialOpen = false }) {
   const [open, setOpen] = useState(initialOpen);
   const [fullscreen, setFullscreen] = useState(false);
+  const [showProactive, setShowProactive] = useState(false);
   const [messages, setMessages] = useState([
     {
       role: "assistant",
@@ -34,6 +35,36 @@ export default function ChatWidget({ initialOpen = false }) {
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const recognitionRef = useRef(null);
+  const proactiveTimerRef = useRef(null);
+
+  // ── Proactive popup: greet user automatically after 3 seconds ──
+  useEffect(() => {
+    proactiveTimerRef.current = setTimeout(() => {
+      setShowProactive(true);
+      // Auto-open the full chat after another 2 seconds if not interacted
+      const autoOpenTimer = setTimeout(() => {
+        setOpen(true);
+        setShowProactive(false);
+      }, 3000);
+      proactiveTimerRef.current = autoOpenTimer;
+    }, 3000);
+
+    return () => {
+      if (proactiveTimerRef.current) clearTimeout(proactiveTimerRef.current);
+    };
+  }, []);
+
+  const handleProactiveClick = () => {
+    if (proactiveTimerRef.current) clearTimeout(proactiveTimerRef.current);
+    setShowProactive(false);
+    setOpen(true);
+  };
+
+  const handleBubbleClick = () => {
+    if (proactiveTimerRef.current) clearTimeout(proactiveTimerRef.current);
+    setShowProactive(false);
+    setOpen((o) => !o);
+  };
 
   // ── Speech Recognition Setup ──
   const SpeechRecognition =
@@ -141,11 +172,39 @@ export default function ChatWidget({ initialOpen = false }) {
 
   return (
     <>
+      {/* ── Proactive Greeting Bubble ── */}
+      {showProactive && !open && (
+        <div className="cw-proactive-wrapper">
+          <div className="cw-proactive" onClick={handleProactiveClick}>
+            <div className="cw-proactive-avatar">
+              <img src="/chatbot-logo.png" alt="Surajmukhi" />
+            </div>
+            <div className="cw-proactive-content">
+              <div className="cw-proactive-name">Surajmukhi</div>
+              <div className="cw-proactive-text">
+                Namaste! 🙏 I'm your solar guide. Want to know how much you can save?
+              </div>
+            </div>
+            <button
+              className="cw-proactive-close"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (proactiveTimerRef.current) clearTimeout(proactiveTimerRef.current);
+                setShowProactive(false);
+              }}
+              aria-label="Dismiss"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Chat bubble button */}
       <button
         type="button"
         className="cw-bubble"
-        onClick={() => setOpen((o) => !o)}
+        onClick={handleBubbleClick}
         aria-label={open ? "Close chat" : "Open chat"}
       >
         {open ? (
@@ -163,7 +222,7 @@ export default function ChatWidget({ initialOpen = false }) {
             <div className="cw-header-left">
               <img src="/chatbot-logo.png" alt="SUNBOT" className="cw-avatar-img" />
               <div>
-                <span className="cw-title">SUNBOT Solar Assistant</span>
+                <span className="cw-title">Surajmukhi Solar Guide</span>
                 <span className="cw-status">Online</span>
               </div>
             </div>
