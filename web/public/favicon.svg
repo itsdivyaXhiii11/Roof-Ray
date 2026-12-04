@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="RoofRay">
+  <rect width="64" height="64" rx="14" fill="#012d1d" />
+  <circle cx="44" cy="20" r="8" fill="#d48c1c" />
+  <path d="M11 34.5 32 15l21 19.5" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M17 33.5V49h30V33.5" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" />
+  <path d="M27 49V38h10v11" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" />
+</svg>

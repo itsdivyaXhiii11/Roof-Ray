@@ -1,0 +1,16 @@
+filename,topic,mock_status,fictional_region,mock_last_checked
+MOCK_01_explain_estimate.md,estimate_concepts,MOCK-OK,Veloria (all),2026-12-01
+MOCK_02_example_estimate.md,example_estimate,MOCK-OK,Marnwick,2026-12-01
+MOCK_03_utility_directory.md,utility_directory,MIXED (OK/STALE/UNVERIFIED/CONFLICTING),Marnwick; Tolvane; Quillbrook; Harrowmere,2026-12-01
+MOCK_04_tariff_net_metering.md,tariff_export_rules,MIXED (OK/STALE/UNVERIFIED),Marnwick; Tolvane; Quillbrook,2026-12-01
+MOCK_05_subsidy_faq.md,subsidy_faq,MOCK-UNVERIFIED,Marnwick; Tolvane; Quillbrook,2026-11-15
+MOCK_06_installer_quotes.md,installer_quotes,MOCK-OK,Veloria (all),2026-12-01
+MOCK_07_battery_backup_faq.md,battery_backup,MOCK-OK,"Veloria (all); examples Marnwick, Tolvane",2026-12-01
+MOCK_08_safety_escalation.md,safety_escalation,MOCK-OK,Veloria (all),2026-12-01
+MOCK_test_questions.csv,test_questions,MOCK-OK,Veloria (all),2026-12-01
+INDIA_DISCOM_DIRECTORY.md,utility_directory,VERIFIED REAL,India (all states/UTs),2026-12-03
+BEGINNER_GUIDE.md,beginner_guide,VERIFIED REAL,India (general),2026-12-04
+SUBSIDY_GUIDE.md,subsidy_guide,VERIFIED REAL,India (all states),2026-12-04
+NET_METERING_GUIDE.md,net_metering_guide,VERIFIED REAL,India (all states),2026-12-04
+SOLAR_BUYING_GUIDE.md,solar_buying_guide,VERIFIED REAL,India (general),2026-12-04
+BILL_TO_SOLAR_GUIDE.md,bill_to_solar,VERIFIED REAL,India (general),2026-12-04

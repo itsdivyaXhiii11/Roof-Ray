@@ -1,0 +1,44 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap");
+
+/* Location search dropdown */
+.rv-results {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 4px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: #fff;
+  border: 1.5px solid #c9ceca;
+  border-radius: 10px;
+  box-shadow: 0 10px 24px rgba(10, 42, 26, 0.12);
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.rv-results button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: 10px 12px;
+  background: transparent;
+  color: #0a2a1a;
+  font-weight: 500;
+  text-align: left;
+  border-radius: 8px;
+  box-shadow: none;
+  font-size: 14px;
+}
+
+.rv-results button:hover { background: #f0efeb; }
+.rv-results b { font-size: 14px; color: #0a2a1a; }
+.rv-results span { font-size: 12px; color: #8a918d; }
+
+@media (max-width: 640px) {
+  .rv-results { max-height: 180px; }
+  .rv-results button { padding: 8px 10px; }
+  .rv-results b { font-size: 13px; }
+  .rv-results span { font-size: 11px; }
+}

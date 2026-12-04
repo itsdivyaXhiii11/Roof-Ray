@@ -1,0 +1,14 @@
+# FY2026-27 domestic rates from third-party summaries (thediscombill.com, billunits.in), retrieved 2026-12-03.
+# NOT included: monthly fuel adjustment (FPPCA), true-up charge, Gruha Jyothi. Verify on a real bill.
+Bengaluru:
+  discom: BESCOM
+  status: "FY2026-27 third-party summary, verify on a bill; excludes fuel adjustment"
+  fixed_charge: 450      # Rs 150 per kW x 3 kW sanctioned load (ASSUMED load)
+  tax_pct: 9
+  slabs: [[null, 6.15]]  # Rs 5.80 energy + Rs 0.35 P&G surcharge, flat for all units
+Mysuru:
+  discom: CESC
+  status: "ASSUMED same as BESCOM, verify"
+  fixed_charge: 450      # Rs 150 per kW x 3 kW sanctioned load (ASSUMED load)
+  tax_pct: 9
+  slabs: [[null, 6.15]]  # Rs 5.80 energy + Rs 0.35 P&G surcharge, flat for all units
