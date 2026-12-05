@@ -4,6 +4,8 @@
 
 **Live:** [https://roof-ray.onrender.com](https://roof-ray.onrender.com)
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy)
+
 ---
 
 ## Overview
@@ -98,8 +100,6 @@ Roof-Ray/
 ## Deployment
 
 The app is deployed on Render via Docker. Every push to `main` triggers an auto-deploy.
-
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy)
 
 ---
 
