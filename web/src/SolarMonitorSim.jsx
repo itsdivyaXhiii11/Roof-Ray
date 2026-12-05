@@ -14,7 +14,7 @@ function SensorSlider({ label, unit, value, onChange, min, max, step, icon, colo
             {value.toFixed(1)} <small>{unit}</small>
           </span>
         </div>
-        {isFault && <span className="sms-fault-badge">⚠️ FAULT</span>}
+        {isFault && <span className="sms-fault-badge">FAULT</span>}
       </div>
       <input
         type="range"
@@ -59,12 +59,17 @@ function LCDDisplay({ lines }) {
 function TrafficLight({ green, red, buzzer }) {
   return (
     <div className="sms-traffic">
+      <div className="sms-traffic-label">Indicators</div>
       <div className="sms-traffic-light">
-        <div className={`sms-led ${green ? "sms-led-green on" : "sms-led-green"}`} />
-        <div className={`sms-led ${red ? "sms-led-red on" : "sms-led-red"}`} />
+        <div className={`sms-led ${green ? "sms-led-green on" : "sms-led-green"}`}>
+          <span className="sms-led-text">OK</span>
+        </div>
+        <div className={`sms-led ${red ? "sms-led-red on" : "sms-led-red"}`}>
+          <span className="sms-led-text">!</span>
+        </div>
       </div>
       <div className={`sms-buzzer ${buzzer ? "active" : ""}`}>
-        <span>🔊</span>
+        <span className="sms-buzzer-icon">{buzzer ? "■" : "□"}</span>
         <span>{buzzer ? "BUZZER ON" : "BUZZER OFF"}</span>
       </div>
     </div>
@@ -128,17 +133,7 @@ export default function SolarMonitorSim() {
   }, [autoSim]);
 
   // LCD page cycling
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setLcdPage(p => (p + 1) % totalPages);
-    }, 2200);
-    return () => clearInterval(interval);
-  }, [solarV, solarI, batteryV, chargeI, rain, temperature]);
-
-  // Compute derived values
   const powerW = solarV * solarI;
-
-  // Fault detection (matching ESP32 code logic)
   const SOLAR_V_FAULT = 15.0;
   const SOLAR_I_FAULT = 1.0;
   const MIN_BATTERY_V = 10.0;
@@ -155,12 +150,11 @@ export default function SolarMonitorSim() {
   const anyCritical = chargeFailure || overheating;
 
   const faults = [];
-  if (lowSolar) faults.push({ msg: "LOW SOLAR OUTPUT", rec: "Check shade/panel", critical: false });
-  if (chargeFailure) faults.push({ msg: "BATTERY CHG FAIL", rec: "Check charge path", critical: true });
-  if (rainDetected) faults.push({ msg: "RAIN DETECTED", rec: "Cover panel", critical: false });
-  if (overheating) faults.push({ msg: "OVER TEMPERATURE", rec: "Ventilate/cool", critical: true });
+  if (lowSolar) faults.push({ msg: "LOW SOLAR OUTPUT", rec: "Check shade or panel condition", critical: false });
+  if (chargeFailure) faults.push({ msg: "BATTERY CHARGE FAILURE", rec: "Inspect charge controller and wiring", critical: true });
+  if (rainDetected) faults.push({ msg: "RAIN DETECTED", rec: "Cover panel or check enclosure", critical: false });
+  if (overheating) faults.push({ msg: "OVER TEMPERATURE", rec: "Improve ventilation or reduce load", critical: true });
 
-  // LCD Pages
   const LCD_BASE_PAGES = 8;
   const totalPages = LCD_BASE_PAGES + faults.length * 2;
 
@@ -190,6 +184,13 @@ export default function SolarMonitorSim() {
     return [l1, l2];
   };
 
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setLcdPage(p => (p + 1) % totalPages);
+    }, 2200);
+    return () => clearInterval(interval);
+  }, [totalPages]);
+
   // ESP32 Pin states
   const espPins = [
     { name: "IO34", side: "left", value: `${solarV.toFixed(1)}V`, active: true },
@@ -204,11 +205,11 @@ export default function SolarMonitorSim() {
   ];
 
   const presetScenarios = [
-    { label: "☀️ Normal", icon: "☀️", vals: { solarV: 22, solarI: 4.5, batteryV: 13.2, chargeI: 3.0, rain: 2, temperature: 35 } },
-    { label: "☁️ Cloudy", icon: "☁️", vals: { solarV: 12, solarI: 0.8, batteryV: 12.0, chargeI: 0.2, rain: 5, temperature: 28 } },
-    { label: "🌧️ Rain", icon: "🌧️", vals: { solarV: 8, solarI: 0.3, batteryV: 11.5, chargeI: 0.1, rain: 65, temperature: 22 } },
-    { label: "🔥 Overheat", icon: "🔥", vals: { solarV: 24, solarI: 7.0, batteryV: 14.5, chargeI: 4.5, rain: 0, temperature: 72 } },
-    { label: "🔋 Charging", icon: "🔋", vals: { solarV: 20, solarI: 5.0, batteryV: 11.0, chargeI: 3.8, rain: 0, temperature: 40 } },
+    { label: "Normal", vals: { solarV: 22, solarI: 4.5, batteryV: 13.2, chargeI: 3.0, rain: 2, temperature: 35 } },
+    { label: "Cloudy", vals: { solarV: 12, solarI: 0.8, batteryV: 12.0, chargeI: 0.2, rain: 5, temperature: 28 } },
+    { label: "Rain", vals: { solarV: 8, solarI: 0.3, batteryV: 11.5, chargeI: 0.1, rain: 65, temperature: 22 } },
+    { label: "Overheat", vals: { solarV: 24, solarI: 7.0, batteryV: 14.5, chargeI: 4.5, rain: 0, temperature: 72 } },
+    { label: "Charging", vals: { solarV: 20, solarI: 5.0, batteryV: 11.0, chargeI: 3.8, rain: 0, temperature: 40 } },
   ];
 
   const applyScenario = (scenario) => {
@@ -223,9 +224,10 @@ export default function SolarMonitorSim() {
   return (
     <div className="sms-page">
       <div className="sms-header">
-        <h1 className="sms-title">🔌 Solar Monitor Simulation</h1>
+        <h1 className="sms-title">Solar Monitor Simulation</h1>
         <p className="sms-subtitle">
-          ESP32-based real-time solar monitoring system with fault detection — adjust sensors to see live responses.
+          ESP32-based real-time solar monitoring system with live sensor controls, fault detection, and LCD display.
+          Adjust the sliders to simulate different operating conditions.
         </p>
       </div>
 
@@ -235,7 +237,7 @@ export default function SolarMonitorSim() {
         <div className="sms-scenario-buttons">
           {presetScenarios.map(s => (
             <button key={s.label} className="sms-scenario-btn" onClick={() => applyScenario(s)}>
-              {s.icon} {s.label}
+              {s.label}
             </button>
           ))}
         </div>
@@ -247,26 +249,26 @@ export default function SolarMonitorSim() {
           className={`sms-autosim-btn ${autoSim ? "active" : ""}`}
           onClick={() => setAutoSim(!autoSim)}
         >
-          {autoSim ? "⏸️ Pause Simulation" : "▶️ Auto Simulate"}
+          {autoSim ? "Pause Simulation" : "Auto Simulate"}
         </button>
-        <span className="sms-autosim-time">⏱️ Elapsed: {time}s</span>
+        <span className="sms-autosim-time">Elapsed: {time}s</span>
       </div>
 
       <div className="sms-main-grid">
         {/* Left: Sensors */}
         <div className="sms-sensors-panel">
-          <h3 className="sms-panel-title">📡 Sensor Inputs</h3>
-          <SensorSlider label="Solar Voltage" unit="V" value={solarV} onChange={setSolarV} min={0} max={30} step={0.1} icon="☀️" color="#f59e0b" faultThreshold={15} faultDirection="below" />
-          <SensorSlider label="Solar Current" unit="A" value={solarI} onChange={setSolarI} min={0} max={10} step={0.1} icon="⚡" color="#f59e0b" faultThreshold={1} faultDirection="below" />
-          <SensorSlider label="Battery Voltage" unit="V" value={batteryV} onChange={setBatteryV} min={10} max={16} step={0.1} icon="🔋" color="#22c55e" faultThreshold={10.5} faultDirection="below" />
-          <SensorSlider label="Charge Current" unit="A" value={chargeI} onChange={setChargeI} min={0} max={5} step={0.05} icon="🔌" color="#3b82f6" faultThreshold={0.3} faultDirection="below" />
-          <SensorSlider label="Rain Wetness" unit="%" value={rain} onChange={setRain} min={0} max={100} step={1} icon="🌧️" color="#60a5fa" faultThreshold={20} faultDirection="above" />
-          <SensorSlider label="Temperature" unit="°C" value={temperature} onChange={setTemperature} min={15} max={80} step={0.5} icon="🌡️" color="#ef4444" faultThreshold={60} faultDirection="above" />
+          <h3 className="sms-panel-title">Sensor Inputs</h3>
+          <SensorSlider label="Solar Voltage" unit="V" value={solarV} onChange={setSolarV} min={0} max={30} step={0.1} icon="SV" color="#f59e0b" faultThreshold={15} faultDirection="below" />
+          <SensorSlider label="Solar Current" unit="A" value={solarI} onChange={setSolarI} min={0} max={10} step={0.1} icon="SI" color="#f59e0b" faultThreshold={1} faultDirection="below" />
+          <SensorSlider label="Battery Voltage" unit="V" value={batteryV} onChange={setBatteryV} min={10} max={16} step={0.1} icon="BV" color="#22c55e" faultThreshold={10.5} faultDirection="below" />
+          <SensorSlider label="Charge Current" unit="A" value={chargeI} onChange={setChargeI} min={0} max={5} step={0.05} icon="CC" color="#3b82f6" faultThreshold={0.3} faultDirection="below" />
+          <SensorSlider label="Rain Wetness" unit="%" value={rain} onChange={setRain} min={0} max={100} step={1} icon="RN" color="#60a5fa" faultThreshold={20} faultDirection="above" />
+          <SensorSlider label="Temperature" unit="°C" value={temperature} onChange={setTemperature} min={15} max={80} step={0.5} icon="TP" color="#ef4444" faultThreshold={60} faultDirection="above" />
         </div>
 
         {/* Center: ESP32 + LCD + Traffic Light */}
         <div className="sms-center-panel">
-          <h3 className="sms-panel-title">🔧 System Status</h3>
+          <h3 className="sms-panel-title">System Status</h3>
           
           <ESP32Chip pins={espPins} />
 
@@ -278,47 +280,45 @@ export default function SolarMonitorSim() {
           {/* Power Display */}
           <div className="sms-power-display">
             <div className="sms-power-card">
-              <span className="sms-power-icon">⚡</span>
-              <span className="sms-power-value">{powerW.toFixed(1)} W</span>
+              <span className="sms-power-value">{powerW.toFixed(1)} <small>W</small></span>
               <span className="sms-power-label">Solar Power</span>
             </div>
             <div className="sms-power-card">
-              <span className="sms-power-icon">📊</span>
-              <span className="sms-power-value">{(powerW * 5.5).toFixed(0)} Wh</span>
-              <span className="sms-power-label">Daily Est.</span>
+              <span className="sms-power-value">{(powerW * 5.5).toFixed(0)} <small>Wh</small></span>
+              <span className="sms-power-label">Daily Estimate</span>
             </div>
             <div className="sms-power-card">
-              <span className="sms-power-icon">🌱</span>
-              <span className="sms-power-value">{(powerW * 0.82 / 1000).toFixed(3)} t</span>
-              <span className="sms-power-label">CO₂ Saved/hr</span>
+              <span className="sms-power-value">{(powerW * 0.82 / 1000).toFixed(3)} <small>t</small></span>
+              <span className="sms-power-label">CO₂ Saved / hr</span>
             </div>
           </div>
         </div>
 
         {/* Right: Fault Status */}
         <div className="sms-faults-panel">
-          <h3 className="sms-panel-title">🚨 Fault Status</h3>
+          <h3 className="sms-panel-title">Fault Status</h3>
           <div className={`sms-status-banner ${operationalFault ? anyCritical ? "critical" : "warning" : "normal"}`}>
             {operationalFault
-              ? anyCritical ? "⚠️ SYSTEM: CRITICAL" : "⚠️ SYSTEM: WARNING"
-              : "✅ NORMAL OPERATION"}
+              ? anyCritical ? "SYSTEM: CRITICAL" : "SYSTEM: WARNING"
+              : "NORMAL OPERATION"}
           </div>
 
           <div className="sms-fault-list">
             {faults.length === 0 ? (
               <div className="sms-no-faults">
-                <span>✅ All systems normal</span>
+                <span className="sms-no-faults-icon">✓</span>
+                <span>All systems normal</span>
                 <small>No faults detected</small>
               </div>
             ) : (
               faults.map((f, i) => (
                 <div key={i} className={`sms-fault-item ${f.critical ? "critical" : "warning"}`}>
                   <div className="sms-fault-item-header">
-                    <span className="sms-fault-icon">{f.critical ? "🔴" : "🟡"}</span>
+                    <span className="sms-fault-icon">{f.critical ? "!" : "!"}</span>
                     <span className="sms-fault-msg">{f.msg}</span>
                     <span className="sms-fault-severity">{f.critical ? "CRITICAL" : "WARNING"}</span>
                   </div>
-                  <div className="sms-fault-rec">💡 {f.rec}</div>
+                  <div className="sms-fault-rec">{f.rec}</div>
                 </div>
               ))
             )}
@@ -326,7 +326,7 @@ export default function SolarMonitorSim() {
 
           {/* Serial Monitor */}
           <div className="sms-serial">
-            <div className="sms-serial-header">📟 Serial Monitor (115200 baud)</div>
+            <div className="sms-serial-header">Serial Monitor (115200 baud)</div>
             <div className="sms-serial-output">
               <div className="sms-serial-line">
                 [{time}s] Solar {solarV.toFixed(2)}V × {solarI.toFixed(2)}A = {powerW.toFixed(2)}W | Battery {batteryV.toFixed(2)}V | Charge {chargeI.toFixed(2)}A | Temp {temperature.toFixed(1)}°C | Rain {rain.toFixed(1)}%
@@ -349,18 +349,18 @@ export default function SolarMonitorSim() {
 
       {/* Circuit Info */}
       <div className="sms-circuit-info">
-        <h3>🔌 Circuit Connections</h3>
+        <h3>Circuit Connections</h3>
         <div className="sms-circuit-grid">
-          <div className="sms-circuit-item"><span className="sms-ci-pin">IO34</span> ← Solar Voltage Sensor (0-30V)</div>
-          <div className="sms-circuit-item"><span className="sms-ci-pin">IO35</span> ← Solar Current Sensor (0-10A)</div>
-          <div className="sms-circuit-item"><span className="sms-ci-pin">IO32</span> ← Battery Voltage Sensor (10-16V)</div>
-          <div className="sms-circuit-item"><span className="sms-ci-pin">IO33</span> ← Charge Current Sensor (0-5A)</div>
-          <div className="sms-circuit-item"><span className="sms-ci-pin">IO25</span> ← Rain/Wetness Sensor (0-100%)</div>
-          <div className="sms-circuit-item"><span className="sms-ci-pin">IO26</span> ← Temperature Sensor (15-80°C)</div>
-          <div className="sms-circuit-item"><span className="sms-ci-pin">IO27</span> → 🟢 Green LED (Normal)</div>
-          <div className="sms-circuit-item"><span className="sms-ci-pin">IO14</span> → 🔴 Red LED (Fault)</div>
-          <div className="sms-circuit-item"><span className="sms-ci-pin">IO13</span> → 🔊 Buzzer (Fault Alert)</div>
-          <div className="sms-circuit-item"><span className="sms-ci-pin">I2C</span> ↔ 16×2 LCD Display (0x27)</div>
+          <div className="sms-circuit-item"><span className="sms-ci-pin">IO34</span> Solar Voltage Sensor (0-30V)</div>
+          <div className="sms-circuit-item"><span className="sms-ci-pin">IO35</span> Solar Current Sensor (0-10A)</div>
+          <div className="sms-circuit-item"><span className="sms-ci-pin">IO32</span> Battery Voltage Sensor (10-16V)</div>
+          <div className="sms-circuit-item"><span className="sms-ci-pin">IO33</span> Charge Current Sensor (0-5A)</div>
+          <div className="sms-circuit-item"><span className="sms-ci-pin">IO25</span> Rain / Wetness Sensor (0-100%)</div>
+          <div className="sms-circuit-item"><span className="sms-ci-pin">IO26</span> Temperature Sensor (15-80°C)</div>
+          <div className="sms-circuit-item"><span className="sms-ci-pin">IO27</span> Green LED — Normal Operation</div>
+          <div className="sms-circuit-item"><span className="sms-ci-pin">IO14</span> Red LED — Fault Indicator</div>
+          <div className="sms-circuit-item"><span className="sms-ci-pin">IO13</span> Buzzer — Fault Alert</div>
+          <div className="sms-circuit-item"><span className="sms-ci-pin">I2C</span> 16×2 LCD Display (address 0x27)</div>
         </div>
       </div>
     </div>
