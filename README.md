@@ -17,15 +17,42 @@ RoofRay is a full-stack web application that helps homeowners and businesses eva
 | Feature | Description |
 |---|---|
 | **Solar Estimation** | Instant rooftop solar potential, cost, savings, and payback analysis |
-| **Rooftop Visualiser** | Satellite imagery-based roof drawing with automatic panel layout |
+| **Rooftop Visualiser** | Satellite imagery-based roof drawing with automatic panel layout — mirrors the PM Surya Ghar National Portal flow |
+| **Home Photo Upload** | Upload a photo of your house and see solar panels overlaid on your roof with instant savings |
 | **Solar Monitor Simulation** | Interactive ESP32-based simulation with live sensor controls, fault detection, and LCD display |
 | **Real-Time Monitoring** | Track solar generation, battery status, and energy consumption |
-| **Energy Sharing** | Sell surplus solar power to neighbours or export to the grid |
+| **Energy Sharing** | Sell surplus solar power to neighbours or export to the grid via Razorpay |
 | **Battery Optimizer** | Intelligent charge/discharge scheduling for maximum savings |
 | **Fault Detection** | Automated diagnostics with service request integration |
 | **AI Assistant** | Voice-enabled chatbot for queries, estimates, and support |
 | **Subsidy Lookup** | Local solar schemes and government incentives by region |
 | **3D Solar Visualisation** | Interactive 3D view of solar panel installation with hand gesture controls |
+
+---
+
+## Screenshots
+
+> *Coming soon — homepage hero, rooftop visualiser, solar simulation, and dashboard views.*
+
+---
+
+## How It Works
+
+1. **Call or Click** — Call our toll-free number or search your address online.
+2. **AI Analyzes** — Our AI evaluates your roof, energy use, and local schemes.
+3. **Get Your Estimate** — Instant solar potential, cost, savings & payback.
+4. **Monitor & Save** — Track generation, optimize with battery, share excess.
+
+### Rooftop Visualiser Flow
+
+The app mirrors the National Portal's rooftop-visualisation flow:
+
+1. **Rooftop Visualisation form** — State, District, DISCOM, Consumer No, Sanctioned Load, Latitude and Longitude.
+2. **View mode** — Best resolution, Google Solar analytics or Simple 2D.
+3. **Draw on your Rooftop** — Pan/zoom Esri satellite imagery, drag a rectangle over the roof, and see panels laid out automatically (500 W, 2 m × 1 m).
+4. **System Details** — Capacity, annual generation, cost, PM Surya Ghar subsidy, consumer share, payback, IRR, CUF, cumulative savings, monthly generation/bill charts, consumption table, and downloadable PDF report.
+
+Sizing follows the sanctioned load (about 1.2× the connection, capped at 10 kW for the residential subsidy). Demo values are pre-filled for Bengaluru.
 
 ---
 
@@ -86,8 +113,9 @@ Roof-Ray/
 │   └── src/
 │       ├── SolarMonitorSim.jsx   # ESP32 simulation
 │       ├── RoofVisualiser.jsx    # Satellite roof drawing
+│       ├── HomeImageUpload.jsx   # Home photo upload with solar overlay
 │       ├── Solar3DApp.tsx        # 3D visualisation
-│       └── solarshare/           # Energy sharing module
+│       └── solarshare/           # Energy sharing module (Razorpay)
 ├── engine/           # Solar generation & financial engine
 ├── modules/          # Battery, auditing, bill reading
 ├── config/           # YAML configuration files
