@@ -1,90 +1,108 @@
-# Rooftop Solar Estimator (CE 02)
+# RoofRay
 
-Independent estimate of solar generation, savings and payback as ranges, with stated assumptions.
+> AI-powered rooftop solar estimation, monitoring, and energy sharing platform.
 
-> Estimate only. Not financial advice. Not a quote.
+**Live:** [https://roof-ray.onrender.com](https://roof-ray.onrender.com)
 
-## Setup
-```
+---
+
+## Overview
+
+RoofRay is a full-stack web application that helps homeowners and businesses evaluate solar potential, monitor energy systems in real-time, and share excess electricity. Built with FastAPI + React.
+
+### Key Features
+
+| Feature | Description |
+|---|---|
+| **Solar Estimation** | Instant rooftop solar potential, cost, savings, and payback analysis |
+| **Rooftop Visualiser** | Satellite imagery-based roof drawing with automatic panel layout |
+| **Solar Monitor Simulation** | Interactive ESP32-based simulation with live sensor controls, fault detection, and LCD display |
+| **Real-Time Monitoring** | Track solar generation, battery status, and energy consumption |
+| **Energy Sharing** | Sell surplus solar power to neighbours or export to the grid |
+| **Battery Optimizer** | Intelligent charge/discharge scheduling for maximum savings |
+| **Fault Detection** | Automated diagnostics with service request integration |
+| **AI Assistant** | Voice-enabled chatbot for queries, estimates, and support |
+| **Subsidy Lookup** | Local solar schemes and government incentives by region |
+| **3D Solar Visualisation** | Interactive 3D view of solar panel installation with hand gesture controls |
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| **Frontend** | React 19, Vite, Tailwind CSS, Three.js, Recharts |
+| **Backend** | FastAPI (Python 3.12), Uvicorn |
+| **Engine** | pvlib, NumPy, Pandas |
+| **Database** | File-based (JSON / CSV) |
+| **Deployment** | Docker, Render |
+
+---
+
+## Quick Start
+
+### Prerequisites
+- Python 3.12+
+- Node.js 22+
+
+### Backend
+```bash
 python3 -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python -m pytest -q
-```
-
-## Run
-
-There are two frontends during the transition:
-
-| App | Stack | Run |
-|---|---|---|
-| Deployable app | FastAPI + React (`api/`, `web/`) | see [DEPLOYMENT.md](DEPLOYMENT.md) |
-| Legacy app | Streamlit (`app.py`) | `streamlit run app.py` |
-
-Quick local start for the deployable app:
-```
-# terminal 1
+source .venv/bin/activate
+pip install -r requirements-api.txt
 uvicorn api.main:app --reload --port 8000
-
-# terminal 2
-cd web && npm install && npm run dev
 ```
 
-For a single production URL, build the frontend and let FastAPI serve it:
+### Frontend
+```bash
+cd web
+npm install
+npm run dev
 ```
+
+Open [http://localhost:5173](http://localhost:5173) — the dev server proxies API calls to port 8000.
+
+### Production Build
+```bash
 cd web && npm ci && npm run build && cd ..
 uvicorn api.main:app --host 0.0.0.0 --port 8000
 ```
-Then open http://localhost:8000.
 
-Status: engine and API are implemented. The React app now exposes the full estimator plus ranges, sensitivity, shading, battery, quote audit, consumption, backup, sharing, commercial, complaints, voice input and multilingual summary. Streamlit remains available as the legacy UI.
+Open [http://localhost:8000](http://localhost:8000).
 
-## Phases
-| Phase | Work | Owner | Files |
-|---|---|---|---|
-| [1](docs/phases/phase-01-scope-research-data.md) | scope research data | A | config/*.yaml, settings.py, fetch_data.py, docs/sources.md, fixtures/x_case.json |
-| [2](docs/phases/phase-02-architecture-data-model.md) | architecture data model | B | schemas.py, engine/mock.py, engine/pipeline.py |
-| [3](docs/phases/phase-03-generation-engine.md) | generation engine | A | engine/generation.py, tests/test_generation.py |
-| [4](docs/phases/phase-04-load-tariff-netmetering.md) | load tariff netmetering | A | engine/tariff.py, tests/test_tariff.py |
-| [5](docs/phases/phase-05-finance-montecarlo.md) | finance montecarlo | A | engine/finance.py, engine/montecarlo.py, tests/test_finance.py |
-| [6](docs/phases/phase-06-shading-opencv.md) | shading opencv | B | engine/shading.py, tests/test_shading.py |
-| [7](docs/phases/phase-07-quote-auditor-battery.md) | quote auditor battery | A | modules/auditor.py, modules/battery.py, tests/test_auditor.py |
-| [8](docs/phases/phase-08-llm-readers-explainer.md) | llm readers explainer | B | modules/bill_reader.py, modules/explainer.py, tests/test_readers.py |
-| [9](docs/phases/phase-09-ui-report.md) | ui report | B | app.py |
-| [10](docs/phases/phase-10-validation-demo-deck.md) | validation demo deck | B | docs/validation.md, docs/demo-script.md |
+---
 
-## Round 1 split
-Person A: Phases 1, 3, 4. Person B: Phases 2, 5, 9.
-(Phase 5 belongs to A in the full plan, but B writes it in round 1.)
+## Project Structure
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/contract.md](docs/contract.md).
-
-## Frontend (React + Vite, deployed with FastAPI)
 ```
-cd web
-npm install
-npm run dev      # http://localhost:5173, /api proxied to :8000
+Roof-Ray/
+├── api/              # FastAPI backend
+│   ├── main.py       # App entry point with SPA serving
+│   ├── features.py   # Core API endpoints
+│   └── chatbot/      # AI chatbot with knowledge base
+├── web/              # React frontend
+│   └── src/
+│       ├── SolarMonitorSim.jsx   # ESP32 simulation
+│       ├── RoofVisualiser.jsx    # Satellite roof drawing
+│       ├── Solar3DApp.tsx        # 3D visualisation
+│       └── solarshare/           # Energy sharing module
+├── engine/           # Solar generation & financial engine
+├── modules/          # Battery, auditing, bill reading
+├── config/           # YAML configuration files
+├── Dockerfile        # Multi-stage Docker build
+└── render.yaml       # Render deployment config
 ```
-Build for production with `npm run build`; FastAPI serves `web/dist` at `/`. Deployment details: [DEPLOYMENT.md](DEPLOYMENT.md).
 
-## Rooftop visualiser (PM Surya Ghar style)
-The app now mirrors the National Portal's rooftop-visualisation flow:
+---
 
-1. **Rooftop Visualisation form** — State, District, DISCOM, Consumer No,
-   Sanctioned Load, Latitude and Longitude, with Clear / Find my Rooftop.
-2. **How would you like to view your roof?** — Best resolution, Google Solar
-   analytics or Simple 2D.
-3. **Draw on your Rooftop** — pan/zoom Esri satellite imagery, drag a rectangle
-   over the roof, and see panels laid out automatically (500 W, 2 m × 1 m).
-4. **Solar Rooftop System Details** — capacity, annual generation, cost,
-   PM Surya Ghar subsidy, consumer share, payback, IRR, CUF, cumulative savings,
-   monthly generation/bill charts, consumption table, costing parameters and
-   component details. Download report produces a PDF.
+## Deployment
 
-Sizing follows the sanctioned load (about 1.2× the connection, capped at 10 kW
-for the residential subsidy), not the entire drawn roof. Demo values are
-pre-filled for Bengaluru; change the latitude/longitude to use another roof.
-This is a visual clone for the project — it is not affiliated with the official
-portal, and consumer numbers are not verified. Imagery © Esri, Maxar, Earthstar
-Geographics. The previous detailed estimator remains under **Roof → Detailed
-Estimate**.
+The app is deployed on Render via Docker. Every push to `main` triggers an auto-deploy.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy)
+
+---
+
+## License
+
+MIT
