@@ -247,6 +247,37 @@ function HomePage({ onNavigate }) {
             </button>
           </div>
         </div>
+
+        {/* ── Hero Video ── */}
+        <div style={{ maxWidth: 960, margin: "32px auto 0", position: "relative", zIndex: 1 }}>
+          <video
+            src="/hero-video.mp4"
+            controls
+            playsInline
+            style={{
+              width: "100%",
+              borderRadius: 16,
+              boxShadow: "0 8px 32px rgba(0,0,0,0.12)",
+              display: "block",
+            }}
+          >
+            Your browser does not support the video tag.
+          </video>
+        </div>
+
+        {/* ── Hero Image ── */}
+        <div style={{ maxWidth: 960, margin: "20px auto 0", position: "relative", zIndex: 1 }}>
+          <img
+            src="/hero-image.png"
+            alt="RoofRay Solar Platform"
+            style={{
+              width: "100%",
+              borderRadius: 16,
+              boxShadow: "0 8px 32px rgba(0,0,0,0.12)",
+              display: "block",
+            }}
+          />
+        </div>
       </section>
 
       {/* ── Feature Grid ── */}
