@@ -1133,3 +1133,20 @@ body {
   color: rgba(255, 255, 255, 0.92);
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
 }
+
+/* home page flow diagram below the video */
+.home-how-it-works {
+  background: var(--rr-paper);
+  padding: clamp(28px, 5vw, 64px) 24px;
+  display: flex;
+  justify-content: center;
+}
+.home-how-it-works img {
+  width: 100%;
+  max-width: 1200px;
+  height: auto;
+  display: block;
+}
+@media (max-width: 640px) {
+  .home-how-it-works { padding: 20px 12px; }
+}

@@ -97,6 +97,7 @@ export default function Root() {
    ============================== */
 function HomePage() {
   return (
+    <>
     <section className="home-video-hero">
       <video
         className="home-video"
@@ -115,6 +116,14 @@ function HomePage() {
         <p>Independent rooftop solar estimates for Indian homes.</p>
       </div>
     </section>
+
+    <section className="home-how-it-works">
+      <img
+        src="/how-it-works.jpg"
+        alt="How RoofRay works: location analysis, weather, roof area, shading, solar potential, cost, battery, prediction, sizing, usage, subsidies, savings, simulator, AI chat and community solar"
+      />
+    </section>
+    </>
   );
 }
 
