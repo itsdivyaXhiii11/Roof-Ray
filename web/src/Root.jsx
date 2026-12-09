@@ -95,7 +95,7 @@ export default function Root() {
 /* ==============================
    HOME PAGE – Full Feature Hub
    ============================== */
-function HomePage() {
+function HomePage({ onNavigate }) {
   return (
     <>
     <section className="home-video-hero">
@@ -112,8 +112,12 @@ function HomePage() {
       </video>
 
       <div className="home-video-overlay">
-        <h1>Sunlight, made simple.</h1>
-        <p>Independent rooftop solar estimates for Indian homes.</p>
+        <span className="home-video-eyebrow">RoofRay · Independent solar estimates</span>
+        <h1>Sunlight,<br />made simple.</h1>
+        <p>See your roof's solar potential, savings and payback — no signup needed.</p>
+        <button className="home-video-cta" onClick={() => onNavigate("visualise")}>
+          Get your solar estimate
+        </button>
       </div>
     </section>
 
