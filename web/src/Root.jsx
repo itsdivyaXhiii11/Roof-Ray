@@ -1,26 +1,22 @@
 import { useEffect, useState } from "react";
 import App from "./App";
-import RoofVisualiser from "./RoofVisualiser";
 import Solar3DApp from "./Solar3DApp";
 import SolarShareApp from "./solarshare/SolarShareApp";
 import ChatWidget from "./ChatWidget";
-import HomeImageUpload from "./HomeImageUpload";
 import SolarMonitorSim from "./SolarMonitorSim";
 import { SiteFooter, SiteHeader, LoginModal, useSession } from "./GovChrome";
 import {
   Bar, BarChart, ResponsiveContainer,
   Tooltip, XAxis, YAxis, Legend,
 } from "recharts";
-import "./RoofVisualiser.css";
 import "./gov.css";
 import "./solar3d.css";
 import "./chat-widget.css";
-import "./HomeImageUpload.css";
 import "./SolarMonitorSim.css";
 
 const VIEWS = new Set([
-  "home", "estimate", "visualise", "solar3d", "solarshare",
-  "monitoring", "battery", "fault", "subsidies", "homeupload", "monitorsim",
+  "home", "estimate", "solar3d", "solarshare",
+  "monitoring", "battery", "fault", "subsidies", "monitorsim",
 ]);
 
 function viewFromHash() {
@@ -74,8 +70,6 @@ export default function Root() {
           <div className="gov-main">
             {view === "home" && <HomePage onNavigate={navigate} />}
             {view === "estimate" && <App />}
-            {view === "visualise" && <RoofVisualiser />}
-            {view === "homeupload" && <HomeImageUpload onNavigate={navigate} />}
             {view === "monitorsim" && <SolarMonitorSim />}
             {view === "monitoring" && <MonitoringPage />}
             {view === "battery" && <BatteryPage />}
@@ -115,7 +109,7 @@ function HomePage({ onNavigate }) {
         <span className="home-video-eyebrow">RoofRay · Independent solar estimates</span>
         <h1>Sunlight,<br />made simple.</h1>
         <p>See your roof's solar potential, savings and payback — no signup needed.</p>
-        <button className="home-video-cta" onClick={() => onNavigate("visualise")}>
+        <button className="home-video-cta" onClick={() => onNavigate("estimate")}>
           Get your solar estimate
         </button>
       </div>
@@ -806,7 +800,7 @@ function SubsidiesPage() {
         <p style={{ color: "var(--rr-muted)", fontSize: 14, margin: "0 0 16px" }}>
           Get a complete estimate with all applicable subsidies and schemes for your location.
         </p>
-        <button className="gov-btn" onClick={() => window.location.hash = "#visualise"}
+        <button className="gov-btn" onClick={() => window.location.hash = "#estimate"}
           style={{ padding: "12px 24px", fontSize: 15 }}>
           ☀️ Get Your Estimate
         </button>

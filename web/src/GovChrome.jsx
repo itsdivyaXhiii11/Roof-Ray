@@ -3,8 +3,6 @@ import { useEffect, useState } from "react";
 const NAV = [
   { label: "Home", view: "home" },
   { label: "Solar Estimate", view: "estimate" },
-  { label: "Home Photo", view: "homeupload" },
-  { label: "Rooftop Visualiser", view: "visualise" },
   { label: "3D Visualiser", view: "solar3d" },
   { label: "Monitoring", view: "monitoring" },
   { label: "Simulation", view: "monitorsim" },
@@ -144,8 +142,6 @@ export function SiteFooter({ onNavigate }) {
           <h4>Tools</h4>
           <button onClick={() => onNavigate("home")}>Home</button>
           <button onClick={() => onNavigate("estimate")}>Solar Estimate</button>
-          <button onClick={() => onNavigate("visualise")}>Rooftop Visualiser</button>
-          <button onClick={() => onNavigate("homeupload")}>Home Photo</button>
           <button onClick={() => onNavigate("solar3d")}>3D Visualiser</button>
           <button onClick={() => onNavigate("monitoring")}>Monitoring</button>
           <button onClick={() => onNavigate("monitorsim")}>Simulation</button>
