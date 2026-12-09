@@ -109,6 +109,11 @@ function HomePage() {
       >
         Your browser does not support the video tag.
       </video>
+
+      <div className="home-video-overlay">
+        <h1>Sunlight, made simple.</h1>
+        <p>Independent rooftop solar estimates for Indian homes.</p>
+      </div>
     </section>
   );
 }
