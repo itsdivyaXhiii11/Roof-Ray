@@ -100,6 +100,7 @@ body {
   transition: opacity 0.15s;
 }
 .rr-brand:hover { opacity: 0.85; }
+.rr-brand-logo { height: 46px; width: auto; display: block; }
 .rr-brand-mark { width: 32px; height: 32px; flex: none; }
 .rr-brand-text { display: flex; flex-direction: column; gap: 1px; }
 .rr-wordmark {
@@ -1180,4 +1181,27 @@ body {
 }
 @media (max-width: 640px) {
   .home-how-it-works { padding: 20px 12px; }
+}
+
+/* brand logo (header + footer) */
+.rr-footer-logo-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-radius: 10px;
+  padding: 6px 12px;
+}
+.rr-footer-logo {
+  height: 46px;
+  width: auto;
+  display: block;
+}
+@media (max-width: 860px) {
+  .rr-brand-logo { height: 40px; }
+  .rr-footer-logo { height: 42px; }
+}
+@media (max-width: 420px) {
+  .rr-brand-logo { height: 34px; }
+  .rr-footer-logo { height: 38px; }
 }

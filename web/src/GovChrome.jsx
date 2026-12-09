@@ -40,24 +40,6 @@ export function useSession() {
   return { user, login, logout };
 }
 
-/* ------------------------------ SVG mark ------------------------------ */
-function RoofRayMark({ className = "" }) {
-  return (
-    <svg className={className} viewBox="0 0 48 48" aria-hidden="true">
-      <defs>
-        <linearGradient id="sun-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#e8912a" />
-          <stop offset="100%" stopColor="#f59e0b" />
-        </linearGradient>
-      </defs>
-      <circle cx="35" cy="12" r="6.5" className="rr-mark-sun" />
-      <path d="M5 26.5 24 9l19 17.5" className="rr-mark-line" />
-      <path d="M10.5 25v14h27V25" className="rr-mark-line" />
-      <path d="M20 39V29h8v10" className="rr-mark-line" />
-    </svg>
-  );
-}
-
 /* ------------------------------ SiteHeader ------------------------------ */
 export function SiteHeader({ view, onNavigate, session, onLogin, onLoginOpen }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -65,12 +47,8 @@ export function SiteHeader({ view, onNavigate, session, onLogin, onLoginOpen }) 
   return (
     <header className="rr-header">
       <div className="rr-header-in">
-        <button className="rr-brand" onClick={() => onNavigate("estimate")}>
-          <RoofRayMark className="rr-brand-mark" />
-          <div className="rr-brand-text">
-            <span className="rr-wordmark">Roof<span>Ray</span></span>
-            <span className="rr-tagline">Solar estimates you can trust</span>
-          </div>
+        <button className="rr-brand" onClick={() => onNavigate("estimate")} aria-label="RoofRay home">
+          <img src="/logo.png" alt="RoofRay" className="rr-brand-logo" />
         </button>
 
         <nav className="rr-nav">
@@ -129,8 +107,9 @@ export function SiteFooter({ onNavigate }) {
       <div className="rr-footer-in">
         <div className="rr-footer-brand">
           <div className="rr-footer-lockup">
-            <RoofRayMark className="rr-footer-mark" />
-            <span className="rr-footer-word">Roof<span>Ray</span></span>
+            <span className="rr-footer-logo-chip">
+              <img src="/logo.png" alt="RoofRay" className="rr-footer-logo" />
+            </span>
           </div>
           <p>
             Your personal rooftop solar companion. Clear numbers, transparent
