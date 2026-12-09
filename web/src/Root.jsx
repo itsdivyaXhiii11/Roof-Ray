@@ -66,19 +66,18 @@ export default function Root() {
           <SolarShareApp />
         </div>
       ) : (
-        <>
-          <div className="gov-main">
-            {view === "home" && <HomePage onNavigate={navigate} />}
-            {view === "estimate" && <App />}
-            {view === "monitorsim" && <SolarMonitorSim />}
-            {view === "monitoring" && <MonitoringPage />}
-            {view === "battery" && <BatteryPage />}
-            {view === "fault" && <FaultDetectionPage />}
-            {view === "subsidies" && <SubsidiesPage />}
-          </div>
-          {view !== "home" && <SiteFooter onNavigate={navigate} />}
-        </>
+        <div className="gov-main">
+          {view === "home" && <HomePage onNavigate={navigate} />}
+          {view === "estimate" && <App />}
+          {view === "monitorsim" && <SolarMonitorSim />}
+          {view === "monitoring" && <MonitoringPage />}
+          {view === "battery" && <BatteryPage />}
+          {view === "fault" && <FaultDetectionPage />}
+          {view === "subsidies" && <SubsidiesPage />}
+        </div>
       )}
+
+      <SiteFooter onNavigate={navigate} />
 
       <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} onLogin={handleLogin} />
       {!isSpecial && view !== "home" && <ChatWidget />}
