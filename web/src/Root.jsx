@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import App from "./App";
 import Solar3DApp from "./Solar3DApp";
 import SolarShareApp from "./solarshare/SolarShareApp";
@@ -6,7 +6,7 @@ import ChatWidget from "./ChatWidget";
 import SolarMonitorSim from "./SolarMonitorSim";
 import { SiteFooter, SiteHeader, LoginModal, useSession } from "./GovChrome";
 import {
-  Bar, BarChart, ResponsiveContainer,
+  Bar, BarChart, CartesianGrid, ResponsiveContainer,
   Tooltip, XAxis, YAxis, Legend,
 } from "recharts";
 import "./gov.css";
@@ -25,19 +25,39 @@ function viewFromHash() {
   return "home";
 }
 
+const VIEW_TITLES = {
+  home: "RoofRay — Independent rooftop solar estimates",
+  estimate: "Solar Estimate · RoofRay",
+  solar3d: "3D Visualiser · RoofRay",
+  solarshare: "SolarShare · RoofRay",
+  monitoring: "Live Monitoring · RoofRay",
+  monitorsim: "Solar Monitor Simulation · RoofRay",
+  battery: "Battery Optimizer · RoofRay",
+  fault: "Fault Detection & Service · RoofRay",
+  subsidies: "Subsidies & Schemes · RoofRay",
+};
+
 export default function Root() {
   const [view, setView] = useState(viewFromHash);
   const { user, login, logout } = useSession();
   const [loginOpen, setLoginOpen] = useState(false);
 
   useEffect(() => {
-    const onHashChange = () => setView(viewFromHash());
+    document.title = VIEW_TITLES[view] || VIEW_TITLES.home;
+  }, [view]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setView(viewFromHash());
+      window.scrollTo(0, 0);
+    };
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
   const navigate = (nextView) => {
     setView(nextView);
+    window.scrollTo(0, 0);
     const hash = nextView === "home" ? "" : `#${nextView}`;
     if (window.location.hash !== hash) {
       window.history.replaceState(null, "", hash || window.location.pathname + window.location.search);
@@ -130,20 +150,23 @@ function HomePage({ onNavigate }) {
 function MonitoringPage() {
   const [timeframe, setTimeframe] = useState("day");
 
-  // Mock data for demo
-  const now = new Date();
+  // Stable demo series (no random values, so the chart doesn't jump on re-render)
+  const hours = useMemo(() => Array.from({ length: 24 }, (_, i) => {
+    const solar = Math.max(0, Math.sin(((i - 6) / 12) * Math.PI)) * 2.9 + 0.1;
+    const use = 0.6 + Math.abs(Math.sin(i / 2.6)) * 1.3;
+    return {
+      time: `${String(i).padStart(2, "0")}:00`,
+      gen: +solar.toFixed(2),
+      use: +use.toFixed(2),
+    };
+  }), []);
+
   const todayGen = 24.7;
   const todayUse = 18.2;
   const todayExport = 6.5;
   const totalGen = 8420;
   const totalSavings = 58940;
   const co2Saved = 6.9;
-
-  const hours = Array.from({ length: 24 }, (_, i) => ({
-    time: `${i}:00`,
-    gen: Math.random() * 2.5 + 0.2,
-    use: Math.random() * 1.8 + 0.3,
-  }));
 
   return (
     <div className="gov-page">
@@ -155,7 +178,7 @@ function MonitoringPage() {
           <div className="gov-page-title" style={{ fontSize: 28, marginBottom: 4 }}>
             📊 Real-Time Monitoring
           </div>
-          <p style={{ color: "var(--rr-muted)", fontSize: 14, margin: 0 }}>
+          <p className="gov-page-sub" style={{ margin: 0 }}>
             Live solar generation, consumption & savings
           </p>
         </div>
@@ -299,9 +322,12 @@ function BatteryPage() {
 
   return (
     <div className="gov-page">
-      <div className="gov-page-title" style={{ fontSize: 28, marginBottom: 24 }}>
+      <div className="gov-page-title" style={{ fontSize: 28, marginBottom: 4 }}>
         🔋 Battery Optimizer
       </div>
+      <p className="gov-page-sub">
+        Size a home battery, see how much grid power it can offset, and understand the payback.
+      </p>
 
       <div className="rtse-panels" style={{ marginBottom: 20 }}>
         <div className="gov-card">
@@ -424,9 +450,12 @@ function FaultDetectionPage() {
 
   return (
     <div className="gov-page">
-      <div className="gov-page-title" style={{ fontSize: 28, marginBottom: 24 }}>
+      <div className="gov-page-title" style={{ fontSize: 28, marginBottom: 4 }}>
         🛠️ Fault Detection & Service
       </div>
+      <p className="gov-page-sub">
+        Run a diagnostic check on your rooftop system and find authorized service support near you.
+      </p>
 
       <div className="gov-card" style={{ marginBottom: 20 }}>
         <div style={{ display: "flex", gap: 16, alignItems: "flex-end", flexWrap: "wrap" }}>
@@ -654,9 +683,12 @@ function SubsidiesPage() {
 
   return (
     <div className="gov-page">
-      <div className="gov-page-title" style={{ fontSize: 28, marginBottom: 24 }}>
+      <div className="gov-page-title" style={{ fontSize: 28, marginBottom: 4 }}>
         💰 Local Subsidies & Schemes
       </div>
+      <p className="gov-page-sub">
+        Explore central and state incentives available for residential rooftop solar in your area.
+      </p>
 
       <div className="gov-card" style={{ marginBottom: 20 }}>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>

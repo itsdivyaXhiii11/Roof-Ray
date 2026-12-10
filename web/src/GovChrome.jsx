@@ -47,7 +47,7 @@ export function SiteHeader({ view, onNavigate, session, onLogin, onLoginOpen }) 
   return (
     <header className="rr-header">
       <div className="rr-header-in">
-        <button className="rr-brand" onClick={() => onNavigate("estimate")} aria-label="RoofRay home">
+        <button className="rr-brand" onClick={() => onNavigate("home")} aria-label="RoofRay home">
           <img src="/logo.png" alt="RoofRay" className="rr-brand-logo" />
         </button>
 

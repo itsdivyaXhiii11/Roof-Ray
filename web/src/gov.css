@@ -333,18 +333,12 @@ body {
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
-.gov-page-title::after {
-  content: "Enter a few details, then draw your roof on the map. You will see an indicative system size, cost and savings before sharing anything.";
-  display: block;
-  max-width: 65ch;
-  margin-top: 10px;
+.gov-page-sub {
+  max-width: 66ch;
+  margin: 0 0 24px;
   color: var(--rr-muted);
-  font-family: "Inter", system-ui, sans-serif;
   font-size: 15px;
-  font-weight: 400;
   line-height: 1.6;
-  -webkit-text-fill-color: var(--rr-muted);
-  background: none;
 }
 .gov-card {
   background: var(--grad-card);
@@ -1204,4 +1198,11 @@ body {
 @media (max-width: 420px) {
   .rr-brand-logo { height: 34px; }
   .rr-footer-logo { height: 38px; }
+}
+
+/* accessibility: visible keyboard focus */
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--rr-sky);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
