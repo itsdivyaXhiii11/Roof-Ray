@@ -54,6 +54,7 @@ export function SiteHeader({ view, onNavigate, session, onLogin, onLoginOpen }) 
         <nav className="rr-nav">
           {NAV.map((item) => (
             <button key={item.view} className={view === item.view ? "on" : ""}
+              aria-current={view === item.view ? "page" : undefined}
               onClick={() => onNavigate(item.view)}>
               {item.label}
             </button>
@@ -81,6 +82,7 @@ export function SiteHeader({ view, onNavigate, session, onLogin, onLoginOpen }) 
         <div className="rr-mobile">
           {NAV.map((item) => (
             <button key={item.view} className={view === item.view ? "on" : ""}
+              aria-current={view === item.view ? "page" : undefined}
               onClick={() => { onNavigate(item.view); setMobileOpen(false); }}>
               {item.label}
             </button>
@@ -119,15 +121,17 @@ export function SiteFooter({ onNavigate }) {
         </div>
         <div className="rr-footer-col">
           <h4>Tools</h4>
-          <button onClick={() => onNavigate("home")}>Home</button>
-          <button onClick={() => onNavigate("estimate")}>Solar Estimate</button>
-          <button onClick={() => onNavigate("solar3d")}>3D Visualiser</button>
-          <button onClick={() => onNavigate("monitoring")}>Monitoring</button>
-          <button onClick={() => onNavigate("monitorsim")}>Simulation</button>
-          <button onClick={() => onNavigate("battery")}>Battery Optimizer</button>
-          <button onClick={() => onNavigate("solarshare")}>SolarShare</button>
-          <button onClick={() => onNavigate("fault")}>Fault Detection</button>
-          <button onClick={() => onNavigate("subsidies")}>Subsidies</button>
+          <div className="rr-footer-links-grid">
+            <button onClick={() => onNavigate("home")}>Home</button>
+            <button onClick={() => onNavigate("estimate")}>Solar Estimate</button>
+            <button onClick={() => onNavigate("solar3d")}>3D Visualiser</button>
+            <button onClick={() => onNavigate("monitoring")}>Monitoring</button>
+            <button onClick={() => onNavigate("monitorsim")}>Simulation</button>
+            <button onClick={() => onNavigate("battery")}>Battery Optimizer</button>
+            <button onClick={() => onNavigate("solarshare")}>SolarShare</button>
+            <button onClick={() => onNavigate("fault")}>Fault Detection</button>
+            <button onClick={() => onNavigate("subsidies")}>Subsidies</button>
+          </div>
         </div>
         <div className="rr-footer-col">
           <h4>Resources</h4>

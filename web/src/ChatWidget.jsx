@@ -23,7 +23,7 @@ export default function ChatWidget() {
   const [messages, setMessages] = useState([
     {
       role: "assistant",
-      text: "Hey there! ☀️ I'm SUNBOT, your solar buddy! \n\nDon't know anything about solar? No problem at all! 🙌 Just tell me your monthly electricity bill amount and I'll tell you exactly what solar can do for you. Or ask me anything — I keep it simple! \n\nTry tapping one of the buttons below 👇",
+      text: "Hello! I'm SUNBOT, your solar assistant. Tell me your monthly electricity bill and I'll show what solar could save you. Or ask me anything about rooftop solar — I keep it simple.",
     },
   ]);
   const [input, setInput] = useState("");
@@ -151,7 +151,9 @@ export default function ChatWidget() {
         {open ? (
           "✕"
         ) : (
-          <img src="/chatbot-logo.png" alt="SUNBOT" className="cw-bubble-logo" />
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+          </svg>
         )}
       </button>
 
@@ -163,7 +165,7 @@ export default function ChatWidget() {
             <div className="cw-header-left">
               <img src="/chatbot-logo.png" alt="SUNBOT" className="cw-avatar-img" />
               <div>
-                <span className="cw-title">SUNBOT Solar Assistant</span>
+                <span className="cw-title">Solar Assistant</span>
                 <span className="cw-status">Online</span>
               </div>
             </div>
@@ -241,7 +243,7 @@ export default function ChatWidget() {
             )}
             {error && (
               <div className="cw-error-bar">
-                ⚠️ Connection issue — check that the chatbot server is running on port 8001
+                Couldn't reach the assistant. Please try again in a moment.
               </div>
             )}
             <div ref={messagesEndRef} />

@@ -169,21 +169,6 @@ export default function SolarShareApp() {
         </div>
       )}
 
-      {/* Footer */}
-      <footer className="ss-footer">
-        <div className="ss-footer-inner">
-          <div className="ss-footer-brand">
-            <span>☀️ SolarShare</span>
-            <p className="ss-footer-tagline">Share the Sun. Power Your Neighbourhood.</p>
-          </div>
-          <div className="ss-footer-links">
-            <span>© 2025 SolarShare</span>
-            <button onClick={() => navigate('home')}>Home</button>
-            <button onClick={() => navigate('marketplace')}>Marketplace</button>
-            <button onClick={() => navigate('profile')}>Profile</button>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

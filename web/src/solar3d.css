@@ -223,7 +223,7 @@ input[type="range"] {
 
 input[type="range"]::-webkit-slider-runnable-track {
   height: 4px;
-  background: linear-gradient(90deg, #334155, #2563eb);
+  background: linear-gradient(90deg, #b8d9c8, #2d6a4f);
   border-radius: 2px;
 }
 
@@ -233,15 +233,15 @@ input[type="range"]::-webkit-slider-thumb {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #e8912a, #f59e0b);
+  background: #e8912a;
   margin-top: -5px;
-  border: 2px solid #0a1628;
+  border: 2px solid #fff;
   box-shadow: 0 0 8px rgba(232, 145, 42, 0.4);
 }
 
 input[type="range"]::-moz-range-track {
   height: 4px;
-  background: linear-gradient(90deg, #334155, #2563eb);
+  background: linear-gradient(90deg, #b8d9c8, #2d6a4f);
   border-radius: 2px;
 }
 
@@ -249,8 +249,8 @@ input[type="range"]::-moz-range-thumb {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #e8912a, #f59e0b);
-  border: 2px solid #0a1628;
+  background: #e8912a;
+  border: 2px solid #fff;
 }
 
 /* ── Upload Photo Button (always visible in header) ── */

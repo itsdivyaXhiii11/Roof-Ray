@@ -225,7 +225,7 @@ export default function App() {
                     <ResponsiveContainer width="100%" height={260}>
                       <BarChart data={monthly}>
                         <CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="month" /><YAxis /><Tooltip /><Legend />
-                        <Bar dataKey="used_kwh" name="Used kWh" fill="#c7deee" />
+                        <Bar dataKey="used_kwh" name="Used kWh" fill="#cfe4d8" />
                         <Bar dataKey="solar_kwh" name="Solar kWh" fill="#2d6a4f" />
                       </BarChart>
                     </ResponsiveContainer>
@@ -235,7 +235,7 @@ export default function App() {
                       <BarChart data={monthly}>
                         <CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="month" /><YAxis /><Tooltip /><Legend />
                         <Bar dataKey="bill_now" name="Bill now ₹" fill="#e8912a" />
-                        <Bar dataKey="bill_with_solar" name="Bill with solar ₹" fill="#2563eb" />
+                        <Bar dataKey="bill_with_solar" name="Bill with solar ₹" fill="#2d6a4f" />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>

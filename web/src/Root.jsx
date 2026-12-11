@@ -135,10 +135,13 @@ function HomePage({ onNavigate }) {
     </section>
 
     <section className="home-how-it-works">
-      <img
-        src="/how-it-works.jpg"
-        alt="How RoofRay works: location analysis, weather, roof area, shading, solar potential, cost, battery, prediction, sizing, usage, subsidies, savings, simulator, AI chat and community solar"
-      />
+      <div className="home-how-scroll">
+        <img
+          src="/how-it-works.jpg"
+          alt="How RoofRay works: location analysis, weather, roof area, shading, solar potential, cost, battery, prediction, sizing, usage, subsidies, savings, simulator, AI chat and community solar"
+        />
+      </div>
+      <p className="home-how-hint">Swipe to explore the full flow</p>
     </section>
     </>
   );
@@ -176,7 +179,7 @@ function MonitoringPage() {
       }}>
         <div>
           <div className="gov-page-title" style={{ fontSize: 28, marginBottom: 4 }}>
-            📊 Real-Time Monitoring
+            Real-Time Monitoring
           </div>
           <p className="gov-page-sub" style={{ margin: 0 }}>
             Live solar generation, consumption & savings
@@ -251,8 +254,8 @@ function MonitoringPage() {
             <YAxis />
             <Tooltip />
             <Legend />
-            <Bar dataKey="gen" name="Solar Generation (kWh)" fill="#e8912a" />
-            <Bar dataKey="use" name="Consumption (kWh)" fill="#2563eb" />
+            <Bar dataKey="gen" name="Solar generation (kWh)" fill="#e8912a" />
+            <Bar dataKey="use" name="Consumption (kWh)" fill="#2d6a4f" />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -261,36 +264,48 @@ function MonitoringPage() {
       <div className="rtse-panels">
         <div className="gov-card">
           <h3>Monthly Performance</h3>
-          <div style={{ fontSize: 28, fontWeight: 700, color: "var(--rr-forest)" }}>
+          <div style={{ fontSize: 30, fontWeight: 700, color: "var(--rr-forest)" }}>
             720 kWh
           </div>
-          <p>This month's generation<br />
-            <span style={{ color: "var(--rr-leaf)" }}>↑ 12%</span> vs last month
+          <p style={{ margin: "4px 0 18px" }}>
+            This month's generation
+            <span style={{ color: "var(--rr-leaf)", marginLeft: 8, fontWeight: 600 }}>↑ 12%</span>
+            <span style={{ color: "var(--rr-dim)" }}> vs last month</span>
           </p>
+          <div className="mon-metrics">
+            <div>
+              <span>Best day</span>
+              <b>26.4 kWh</b>
+            </div>
+            <div>
+              <span>Daily average</span>
+              <b>23.2 kWh</b>
+            </div>
+            <div>
+              <span>Peak output</span>
+              <b>3.2 kW</b>
+            </div>
+          </div>
         </div>
         <div className="gov-card">
           <h3>System Health</h3>
-          <div style={{ display: "flex", gap: 12, flexDirection: "column" }}>
+          <div className="mon-health">
             {[
-              { label: "Inverter", status: "✅ Online", pct: 100 },
-              { label: "Panels", status: "✅ Clean", pct: 98 },
-              { label: "Battery", status: "✅ 78% charged", pct: 78 },
-              { label: "Grid Connection", status: "✅ Active", pct: 100 },
+              { label: "Inverter", status: "Online", pct: 100 },
+              { label: "Panels", status: "Clean", pct: 98 },
+              { label: "Battery", status: "78% charged", pct: 78 },
+              { label: "Grid connection", status: "Active", pct: 100 },
             ].map((item) => (
-              <div key={item.label}>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 }}>
+              <div key={item.label} className="mon-health-row">
+                <div className="mon-health-top">
                   <span>{item.label}</span>
-                  <span style={{ color: "var(--rr-leaf)" }}>{item.status}</span>
+                  <span className="mon-health-status">
+                    <i aria-hidden="true" />
+                    {item.status}
+                  </span>
                 </div>
-                <div style={{
-                  height: 4, background: "var(--rr-line)", borderRadius: 2,
-                  overflow: "hidden",
-                }}>
-                  <div style={{
-                    width: `${item.pct}%`, height: "100%",
-                    background: "linear-gradient(90deg, var(--rr-leaf), var(--rr-amber))",
-                    borderRadius: 2,
-                  }} />
+                <div className="mon-health-track">
+                  <div style={{ width: `${item.pct}%` }} />
                 </div>
               </div>
             ))}
@@ -323,7 +338,7 @@ function BatteryPage() {
   return (
     <div className="gov-page">
       <div className="gov-page-title" style={{ fontSize: 28, marginBottom: 4 }}>
-        🔋 Battery Optimizer
+        Battery Optimizer
       </div>
       <p className="gov-page-sub">
         Size a home battery, see how much grid power it can offset, and understand the payback.
@@ -379,9 +394,9 @@ function BatteryPage() {
         }}>
           {[
             { label: "Solar Panels", icon: "☀️", value: `${solarSize} kW`, color: "#e8912a" },
-            { label: "Battery Storage", icon: "🔋", value: `${batterySize} kWh`, color: "#2563eb" },
+            { label: "Battery Storage", icon: "🔋", value: `${batterySize} kWh`, color: "#2f7d63" },
             { label: "Home Usage", icon: "🏠", value: `${nightUsage} kWh/night`, color: "#2d6a4f" },
-            { label: "Grid Export", icon: "⚡", value: `${gridDepend}%`, color: "#7c3aed" },
+            { label: "Grid Export", icon: "⚡", value: `${gridDepend}%`, color: "#b45309" },
           ].map((item) => (
             <div key={item.label} style={{
               textAlign: "center", padding: 16,
@@ -451,7 +466,7 @@ function FaultDetectionPage() {
   return (
     <div className="gov-page">
       <div className="gov-page-title" style={{ fontSize: 28, marginBottom: 4 }}>
-        🛠️ Fault Detection & Service
+        Fault Detection & Service
       </div>
       <p className="gov-page-sub">
         Run a diagnostic check on your rooftop system and find authorized service support near you.
@@ -466,16 +481,15 @@ function FaultDetectionPage() {
           </div>
           <button className="gov-btn" onClick={runDiagnostic} disabled={scanning}
             style={{ padding: "10px 24px", height: 44 }}>
-            {scanning ? "🔍 Scanning..." : "🔍 Run Diagnostic"}
+            {scanning ? "Running diagnostic…" : "Run diagnostic"}
           </button>
         </div>
       </div>
 
       {scanning && (
         <div className="gov-card" style={{ textAlign: "center", padding: "40px 32px", marginBottom: 20 }}>
-          <div style={{ fontSize: 40, marginBottom: 12 }}>🔍</div>
           <div style={{ fontSize: 15, color: "var(--rr-muted)" }}>
-            Running full system diagnostic...
+            Running full system diagnostic…
           </div>
           <div style={{
             width: "100%", maxWidth: 300, height: 4,
@@ -509,9 +523,9 @@ function FaultDetectionPage() {
                   ? "linear-gradient(135deg, #2d6a4f, #40916c)"
                   : "linear-gradient(135deg, #e8912a, #f59e0b)",
                 display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: 28,
+                fontSize: 26, color: "#fff", fontWeight: 700,
               }}>
-                {results.status === "healthy" ? "✅" : "⚠️"}
+                {results.status === "healthy" ? "✓" : "!"}
               </div>
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 18, fontWeight: 700, color: "var(--rr-forest)" }}>
@@ -540,8 +554,12 @@ function FaultDetectionPage() {
                     check.status === "pass" ? "var(--rr-leaf-border)" : "var(--rr-amber-border)"
                   }`,
                 }}>
-                  <span style={{ fontSize: 20 }}>
-                    {check.status === "pass" ? "✅" : "⚠️"}
+                  <span style={{
+                    fontSize: 14, fontWeight: 700,
+                    color: check.status === "pass" ? "var(--rr-leaf)" : "var(--rr-amber)",
+                    width: 20, textAlign: "center", flex: "none",
+                  }}>
+                    {check.status === "pass" ? "✓" : "!"}
                   </span>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: 14, color: "var(--rr-forest)" }}>
@@ -558,7 +576,7 @@ function FaultDetectionPage() {
 
           {/* Service Centers */}
           <div className="gov-card">
-            <h3>🔧 Authorized Service Centres Near You</h3>
+            <h3>Authorized service centres near you</h3>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {serviceCenters.map((sc) => (
                 <div key={sc.name} style={{
@@ -585,12 +603,12 @@ function FaultDetectionPage() {
                       )}
                     </div>
                     <div style={{ fontSize: 13, color: "var(--rr-muted)", marginTop: 2 }}>
-                      {sc.dist} · ⭐ {sc.rating} · {sc.phone}
+                      {sc.dist} · {sc.rating} rating · {sc.phone}
                     </div>
                   </div>
                   <button className="gov-btn" style={{ padding: "8px 16px", fontSize: 13 }}
                     onClick={() => window.open(`tel:${sc.phone}`)}>
-                    📞 Call Now
+                    Call
                   </button>
                 </div>
               ))}
@@ -598,6 +616,31 @@ function FaultDetectionPage() {
           </div>
         </>
       )}
+
+      <div className="gov-card" style={{ marginTop: 20 }}>
+        <h3>What the diagnostic checks</h3>
+        <p style={{ margin: "0 0 18px", fontSize: 14, color: "var(--rr-muted)", maxWidth: "68ch" }}>
+          A six-point inspection of the equipment, wiring and data connection that keeps your system running safely.
+        </p>
+        <div className="fault-grid">
+          {[
+            ["Inverter", "Efficiency and fault codes"],
+            ["Solar panels", "Output and soiling"],
+            ["Battery", "Charge level and health"],
+            ["Grid connection", "Net metering status"],
+            ["Wiring", "Connections and voltage"],
+            ["Communication", "Monitoring data sync"],
+          ].map(([name, detail]) => (
+            <div key={name} className="fault-item">
+              <span className="fault-check" aria-hidden="true">✓</span>
+              <div>
+                <b>{name}</b>
+                <span>{detail}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
 
       <p className="gov-disclaimer">
         Fault detection is for demo purposes. Always consult a certified technician for actual system issues.
@@ -684,7 +727,7 @@ function SubsidiesPage() {
   return (
     <div className="gov-page">
       <div className="gov-page-title" style={{ fontSize: 28, marginBottom: 4 }}>
-        💰 Local Subsidies & Schemes
+        Local Subsidies & Schemes
       </div>
       <p className="gov-page-sub">
         Explore central and state incentives available for residential rooftop solar in your area.
@@ -713,7 +756,11 @@ function SubsidiesPage() {
       {/* Central Subsidy */}
       <div className="gov-card" style={{ marginBottom: 16, borderLeft: "3px solid var(--rr-sky)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
-          <span style={{ fontSize: 28 }}>🏛️</span>
+          <span className="subsidy-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M3 20h18M12 3l9 5H3z" />
+            </svg>
+          </span>
           <div>
             <h3 style={{ margin: 0 }}>{current.central.name}</h3>
             <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--rr-muted)" }}>
@@ -741,7 +788,11 @@ function SubsidiesPage() {
       {/* State Subsidy */}
       <div className="gov-card" style={{ marginBottom: 16, borderLeft: "3px solid var(--rr-amber)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
-          <span style={{ fontSize: 28 }}>🏗️</span>
+          <span className="subsidy-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4M10 12h5M10 16h5" />
+            </svg>
+          </span>
           <div>
             <h3 style={{ margin: 0 }}>{current.state.name}</h3>
             <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--rr-muted)" }}>
@@ -759,7 +810,11 @@ function SubsidiesPage() {
       {/* DISCOM Benefits */}
       <div className="gov-card" style={{ marginBottom: 20, borderLeft: "3px solid var(--rr-leaf)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
-          <span style={{ fontSize: 28 }}>⚡</span>
+          <span className="subsidy-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M13 2L4 14h6l-1 8 9-12h-6z" />
+            </svg>
+          </span>
           <div>
             <h3 style={{ margin: 0 }}>{current.discom.name}</h3>
             <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--rr-muted)" }}>
@@ -776,7 +831,7 @@ function SubsidiesPage() {
 
       {/* Tax Benefits */}
       <div className="gov-card" style={{ marginBottom: 20 }}>
-        <h3>💰 Tax Benefits</h3>
+        <h3>Tax Benefits</h3>
         <div style={{ display: "grid", gap: 12 }}>
           {[
             {
@@ -833,7 +888,7 @@ function SubsidiesPage() {
         </p>
         <button className="gov-btn" onClick={() => window.location.hash = "#estimate"}
           style={{ padding: "12px 24px", fontSize: 15 }}>
-          ☀️ Get Your Estimate
+          Get your estimate
         </button>
       </div>
 
